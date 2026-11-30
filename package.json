@@ -1,7 +1,7 @@
 {
   "name": "he-thong-quan-ly-doan-vien",
-  "version": "5.0.0",
-  "description": "Hệ thống quản lý đoàn viên triển khai trên Render và lưu cơ sở dữ liệu trên Turso (Updated user management)",
+  "version": "6.0.0",
+  "description": "Hệ thống quản lý đoàn viên: cây thư mục Đơn vị & Chức vụ, chọn ĐV/CV động, tìm kiếm, gọn 1 trang, phân trang tối đa 5 người/trang",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"

@@ -35,6 +35,7 @@ function createToken(user) {
     fullName: user.fullName,
     role: user.role,
     branch: user.branch,
+    position: user.position || '',
     exp: Date.now() + 7 * 24 * 60 * 60 * 1000
   })).toString('base64url');
   const sig = crypto.createHmac('sha256', SECRET_KEY).update(payload).digest('base64url');
@@ -90,8 +91,34 @@ async function initDatabase() {
         fullName TEXT NOT NULL,
         role TEXT NOT NULL,
         branch TEXT NOT NULL,
+        position TEXT DEFAULT 'Đoàn viên',
         active INTEGER DEFAULT 1,
         createdAt TEXT DEFAULT CURRENT_TIMESTAMP
+      )
+    `,
+    args: []
+  });
+
+  // Safe migration if users table existed without position column
+  try {
+    await db.execute({ sql: "ALTER TABLE users ADD COLUMN position TEXT DEFAULT 'Đoàn viên'", args: [] });
+  } catch (e) {}
+
+  await db.execute({
+    sql: `
+      CREATE TABLE IF NOT EXISTS units (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT UNIQUE NOT NULL
+      )
+    `,
+    args: []
+  });
+
+  await db.execute({
+    sql: `
+      CREATE TABLE IF NOT EXISTS positions (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT UNIQUE NOT NULL
       )
     `,
     args: []
@@ -121,24 +148,38 @@ async function initDatabase() {
   });
 
   const existingUsers = await db.execute({ sql: 'SELECT COUNT(*) AS cnt FROM users', args: [] });
-  const userCount = Number(existingUsers.rows?.[0]?.cnt || 0);
-
-  if (userCount === 0) {
+  if (Number(existingUsers.rows?.[0]?.cnt || 0) === 0) {
     const defaultUsers = [
-      ['admin', hashPassword('123456'), 'Nguyễn Minh Tuấn', 'admin', 'Ban Chấp Hành', 1],
-      ['duyetbai', hashPassword('123456'), 'Trần Thu Hà', 'approver', 'Ban Thường Vụ', 1],
-      ['dangbai1', hashPassword('123456'), 'Lê Hoàng Nam', 'poster', 'Chi Đoàn Khối 1', 1],
-      ['dangbai2', hashPassword('123456'), 'Phạm Thị Lan', 'poster', 'Chi Đoàn Khối 2', 1]
+      ['admin', hashPassword('123456'), 'Nguyễn Minh Tuấn', 'admin', 'Ban Chấp Hành', 'Bí thư Đoàn', 1],
+      ['duyetbai', hashPassword('123456'), 'Trần Thu Hà', 'approver', 'Ban Thường Vụ', 'Phó Bí thư', 1],
+      ['dangbai1', hashPassword('123456'), 'Lê Hoàng Nam', 'poster', 'Chi Đoàn Khối 1', 'Ủy viên BCH', 1],
+      ['dangbai2', hashPassword('123456'), 'Phạm Thị Lan', 'poster', 'Chi Đoàn Khối 2', 'Đoàn viên', 1]
     ];
     for (const u of defaultUsers) {
       await db.execute({
-        sql: 'INSERT OR IGNORE INTO users (username, password, fullName, role, branch, active) VALUES (?, ?, ?, ?, ?, ?)',
+        sql: 'INSERT OR IGNORE INTO users (username, password, fullName, role, branch, position, active) VALUES (?, ?, ?, ?, ?, ?, ?)',
         args: u
       });
     }
   }
 
-  console.log('[TURSO] Kết nối và kiểm tra bảng thành công.');
+  const existingUnits = await db.execute({ sql: 'SELECT COUNT(*) AS cnt FROM units', args: [] });
+  if (Number(existingUnits.rows?.[0]?.cnt || 0) === 0) {
+    const defaultUnits = ['Ban Chấp Hành', 'Ban Thường Vụ', 'Chi Đoàn Khối 1', 'Chi Đoàn Khối 2'];
+    for (const name of defaultUnits) {
+      await db.execute({ sql: 'INSERT OR IGNORE INTO units (name) VALUES (?)', args: [name] });
+    }
+  }
+
+  const existingPos = await db.execute({ sql: 'SELECT COUNT(*) AS cnt FROM positions', args: [] });
+  if (Number(existingPos.rows?.[0]?.cnt || 0) === 0) {
+    const defaultPos = ['Bí thư Đoàn', 'Phó Bí thư', 'Ủy viên BCH', 'Chi đoàn trưởng', 'Đoàn viên'];
+    for (const name of defaultPos) {
+      await db.execute({ sql: 'INSERT OR IGNORE INTO positions (name) VALUES (?)', args: [name] });
+    }
+  }
+
+  console.log('[TURSO] Kết nối và khởi tạo bảng thành công.');
 }
 
 // Đăng nhập
@@ -149,7 +190,7 @@ app.post('/api/login', async (req, res) => {
       return res.status(400).json({ error: 'Vui lòng nhập đầy đủ tên đăng nhập và mật khẩu.' });
     }
     const result = await db.execute({
-      sql: 'SELECT id, username, fullName, role, branch, active FROM users WHERE username = ? AND password = ?',
+      sql: 'SELECT id, username, fullName, role, branch, position, active FROM users WHERE username = ? AND password = ?',
       args: [String(username).trim(), hashPassword(password)]
     });
     const user = result.rows?.[0];
@@ -167,7 +208,7 @@ app.post('/api/login', async (req, res) => {
 app.get('/api/me', authMiddleware, async (req, res) => {
   try {
     const result = await db.execute({
-      sql: 'SELECT id, username, fullName, role, branch, active, createdAt FROM users WHERE id = ?',
+      sql: 'SELECT id, username, fullName, role, branch, position, active, createdAt FROM users WHERE id = ?',
       args: [req.user.id]
     });
     const user = result.rows?.[0];
@@ -178,11 +219,77 @@ app.get('/api/me', authMiddleware, async (req, res) => {
   }
 });
 
+// [ADMIN] Danh sách Đơn vị & Chức vụ
+app.get('/api/catalog', authMiddleware, requireRole('admin'), async (req, res) => {
+  try {
+    const uRes = await db.execute({ sql: 'SELECT id, name FROM units ORDER BY id ASC', args: [] });
+    const pRes = await db.execute({ sql: 'SELECT id, name FROM positions ORDER BY id ASC', args: [] });
+    res.json({
+      units: uRes.rows || [],
+      positions: pRes.rows || []
+    });
+  } catch (err) {
+    res.status(500).json({ error: 'Lỗi tải danh mục Đơn vị và Chức vụ.' });
+  }
+});
+
+// [ADMIN] Thêm Đơn vị
+app.post('/api/units', authMiddleware, requireRole('admin'), async (req, res) => {
+  try {
+    const name = String(req.body?.name || '').trim();
+    if (!name) return res.status(400).json({ error: 'Vui lòng nhập tên đơn vị.' });
+    const ins = await db.execute({ sql: 'INSERT INTO units (name) VALUES (?)', args: [name] });
+    res.status(201).json({ id: Number(ins.lastInsertRowid), name });
+  } catch (err) {
+    if (String(err?.message || '').includes('UNIQUE')) {
+      return res.status(409).json({ error: 'Đơn vị này đã tồn tại.' });
+    }
+    res.status(500).json({ error: 'Không thể thêm đơn vị.' });
+  }
+});
+
+// [ADMIN] Xóa Đơn vị
+app.delete('/api/units/:id', authMiddleware, requireRole('admin'), async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    await db.execute({ sql: 'DELETE FROM units WHERE id = ?', args: [id] });
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ error: 'Lỗi xóa đơn vị.' });
+  }
+});
+
+// [ADMIN] Thêm Chức vụ
+app.post('/api/positions', authMiddleware, requireRole('admin'), async (req, res) => {
+  try {
+    const name = String(req.body?.name || '').trim();
+    if (!name) return res.status(400).json({ error: 'Vui lòng nhập tên chức vụ.' });
+    const ins = await db.execute({ sql: 'INSERT INTO positions (name) VALUES (?)', args: [name] });
+    res.status(201).json({ id: Number(ins.lastInsertRowid), name });
+  } catch (err) {
+    if (String(err?.message || '').includes('UNIQUE')) {
+      return res.status(409).json({ error: 'Chức vụ này đã tồn tại.' });
+    }
+    res.status(500).json({ error: 'Không thể thêm chức vụ.' });
+  }
+});
+
+// [ADMIN] Xóa Chức vụ
+app.delete('/api/positions/:id', authMiddleware, requireRole('admin'), async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    await db.execute({ sql: 'DELETE FROM positions WHERE id = ?', args: [id] });
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ error: 'Lỗi xóa chức vụ.' });
+  }
+});
+
 // [ADMIN] Danh sách tài khoản
 app.get('/api/users', authMiddleware, requireRole('admin'), async (req, res) => {
   try {
     const result = await db.execute({
-      sql: 'SELECT id, username, fullName, role, branch, active, createdAt FROM users ORDER BY id ASC',
+      sql: 'SELECT id, username, fullName, role, branch, position, active, createdAt FROM users ORDER BY id ASC',
       args: []
     });
     res.json(result.rows || []);
@@ -191,10 +298,10 @@ app.get('/api/users', authMiddleware, requireRole('admin'), async (req, res) => 
   }
 });
 
-// [ADMIN] Tạo tài khoản mới & phân quyền
+// [ADMIN] Tạo tài khoản mới & phân quyền + chức vụ + đơn vị
 app.post('/api/users', authMiddleware, requireRole('admin'), async (req, res) => {
   try {
-    const { username, password, fullName, role, branch } = req.body || {};
+    const { username, password, fullName, role, branch, position } = req.body || {};
     if (!username || !password || !fullName || !role) {
       return res.status(400).json({ error: 'Vui lòng nhập đủ tên đăng nhập, mật khẩu, họ tên và vai trò.' });
     }
@@ -204,10 +311,11 @@ app.post('/api/users', authMiddleware, requireRole('admin'), async (req, res) =>
     const cleanUsername = String(username).trim();
     const cleanName = String(fullName).trim();
     const cleanBranch = String(branch || 'Chi Đoàn Cơ Sở').trim();
+    const cleanPosition = String(position || 'Đoàn viên').trim();
 
     const ins = await db.execute({
-      sql: 'INSERT INTO users (username, password, fullName, role, branch, active) VALUES (?, ?, ?, ?, ?, 1)',
-      args: [cleanUsername, hashPassword(password), cleanName, role, cleanBranch]
+      sql: 'INSERT INTO users (username, password, fullName, role, branch, position, active) VALUES (?, ?, ?, ?, ?, ?, 1)',
+      args: [cleanUsername, hashPassword(password), cleanName, role, cleanBranch, cleanPosition]
     });
 
     res.status(201).json({
@@ -216,6 +324,7 @@ app.post('/api/users', authMiddleware, requireRole('admin'), async (req, res) =>
       fullName: cleanName,
       role,
       branch: cleanBranch,
+      position: cleanPosition,
       active: 1
     });
   } catch (err) {
@@ -231,7 +340,7 @@ app.post('/api/users', authMiddleware, requireRole('admin'), async (req, res) =>
 app.patch('/api/users/:id', authMiddleware, requireRole('admin'), async (req, res) => {
   try {
     const userId = Number(req.params.id);
-    const { fullName, role, branch, active, password } = req.body || {};
+    const { fullName, role, branch, position, active, password } = req.body || {};
 
     const found = await db.execute({ sql: 'SELECT * FROM users WHERE id = ?', args: [userId] });
     const target = found.rows?.[0];
@@ -240,6 +349,7 @@ app.patch('/api/users/:id', authMiddleware, requireRole('admin'), async (req, re
     const nextFullName = fullName ? String(fullName).trim() : target.fullName;
     const nextRole = role && ['admin', 'approver', 'poster'].includes(role) ? role : target.role;
     const nextBranch = branch !== undefined ? String(branch).trim() : target.branch;
+    const nextPosition = position !== undefined ? String(position).trim() : (target.position || 'Đoàn viên');
     const nextActive = active !== undefined ? (active ? 1 : 0) : Number(target.active);
     const nextPassword = password ? hashPassword(password) : target.password;
 
@@ -248,8 +358,8 @@ app.patch('/api/users/:id', authMiddleware, requireRole('admin'), async (req, re
     }
 
     await db.execute({
-      sql: 'UPDATE users SET fullName = ?, role = ?, branch = ?, active = ?, password = ? WHERE id = ?',
-      args: [nextFullName, nextRole, nextBranch, nextActive, nextPassword, userId]
+      sql: 'UPDATE users SET fullName = ?, role = ?, branch = ?, position = ?, active = ?, password = ? WHERE id = ?',
+      args: [nextFullName, nextRole, nextBranch, nextPosition, nextActive, nextPassword, userId]
     });
 
     res.json({
@@ -258,6 +368,7 @@ app.patch('/api/users/:id', authMiddleware, requireRole('admin'), async (req, re
       fullName: nextFullName,
       role: nextRole,
       branch: nextBranch,
+      position: nextPosition,
       active: nextActive
     });
   } catch (err) {
@@ -265,14 +376,13 @@ app.patch('/api/users/:id', authMiddleware, requireRole('admin'), async (req, re
   }
 });
 
-// [ADMIN] Reset mật khẩu tài khoản về mặc định 123456
+// [ADMIN] Reset mật khẩu về 123456
 app.post('/api/users/:id/reset-password', authMiddleware, requireRole('admin'), async (req, res) => {
   try {
     const userId = Number(req.params.id);
-    const defaultPw = '123456';
     const upd = await db.execute({
       sql: 'UPDATE users SET password = ? WHERE id = ?',
-      args: [hashPassword(defaultPw), userId]
+      args: [hashPassword('123456'), userId]
     });
     if (!upd.rowsAffected) return res.status(404).json({ error: 'Không tìm thấy tài khoản.' });
     res.json({ success: true, message: 'Đã đặt lại mật khẩu về 123456.' });
@@ -408,7 +518,6 @@ app.delete('/api/activities/:id', authMiddleware, requireRole('admin'), async (r
   }
 });
 
-// Fallback SPA
 app.get('*', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
