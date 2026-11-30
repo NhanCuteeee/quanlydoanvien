@@ -1020,7 +1020,7 @@
       if (currentUser && currentUser.role === 'admin') {
         loadCatalogAndUsers();
       }
-      showNotice('Đã làm mới dữ liệu.');
+      showPopup('Đã làm mới dữ liệu.', 'success');
     }
 
     function setUsersSubMenuOpen(open) {
@@ -1134,10 +1134,10 @@
       try {
         if (editId) {
           await fetchAPI(`/api/activities/${editId}`, { method: 'PUT', body: JSON.stringify(payload) });
-          showNotice('Đã cập nhật hoạt động.');
+          showPopup('Đã cập nhật hoạt động.', 'success');
         } else {
           await fetchAPI('/api/activities', { method: 'POST', body: JSON.stringify(payload) });
-          showNotice('Đã đăng hoạt động mới.');
+          showPopup('Đã đăng hoạt động thành công.', 'success');
         }
         cancelEditing();
         await loadActivities();
@@ -1212,7 +1212,7 @@
           })
         });
         closeReviewModal();
-        showNotice('Đã lưu quyết định duyệt.');
+        showPopup('Đã lưu quyết định duyệt.', 'success');
         await loadActivities();
       } catch (err) {
         showNotice(err.message, true);
@@ -1268,7 +1268,7 @@
       try {
         await fetchAPI('/api/units', { method: 'POST', body: JSON.stringify({ name: document.getElementById('newUnitName').value.trim() }) });
         document.getElementById('newUnitName').value = '';
-        showNotice('Đã thêm Đơn vị.');
+        showPopup('Đã thêm đơn vị thành công.', 'success');
         await loadCatalogAndUsers();
       } catch (err) {
         showNotice(err.message, true);
@@ -1292,7 +1292,7 @@
       try {
         await fetchAPI('/api/positions', { method: 'POST', body: JSON.stringify({ name: document.getElementById('newPositionName').value.trim() }) });
         document.getElementById('newPositionName').value = '';
-        showNotice('Đã thêm Chức vụ.');
+        showPopup('Đã thêm chức vụ thành công.', 'success');
         await loadCatalogAndUsers();
       } catch (err) {
         showNotice(err.message, true);
@@ -1415,7 +1415,7 @@
         document.getElementById('newFullName').value = '';
         document.getElementById('newUsername').value = '';
         document.getElementById('newPassword').value = '123456';
-        showNotice('Đã tạo tài khoản thành công.');
+        showPopup('Đã tạo tài khoản thành công.', 'success');
         await loadCatalogAndUsers();
       } catch (err) {
         showNotice(err.message, true);
@@ -1452,7 +1452,7 @@
           })
         });
         closeEditUserModal();
-        showNotice('Đã cập nhật tài khoản.');
+        showPopup('Đã lưu thay đổi.', 'success');
         await loadCatalogAndUsers();
       } catch (err) {
         showNotice(err.message, true);
@@ -1485,7 +1485,7 @@
     async function toggleUserStatus(id, active) {
       try {
         await fetchAPI(`/api/users/${id}`, { method: 'PATCH', body: JSON.stringify({ active }) });
-        showNotice(active ? 'Đã mở khóa tài khoản.' : 'Đã khóa tài khoản.');
+        showPopup(active ? 'Đã mở khóa tài khoản.' : 'Đã khóa tài khoản.', 'success');
         await loadCatalogAndUsers();
       } catch (err) {
         showNotice(err.message, true);
@@ -1512,9 +1512,8 @@
 
       toast.innerHTML = `
         <div class="popup-toast-icon">${icon}</div>
-        <div class="popup-toast-content">
-          <div class="popup-toast-title">${escapeHtml(title || defTitle)}</div>
-          <div class="popup-toast-msg">${escapeHtml(msg)}</div>
+        <div class="popup-toast-content" style="display:flex;align-items:center;">
+          <div class="popup-toast-msg" style="font-weight:600;font-size:14px;color:#0f172a;">${escapeHtml(msg)}</div>
         </div>
         <button type="button" class="popup-toast-close" onclick="closeToast(this)">&times;</button>
       `;
@@ -1563,16 +1562,16 @@
       if (cb) cb();
     });
 
-    // TẢI FILE EXCEL ĐỘNG TỪ SERVER VỚI DROPDOWN THẬT
+    // TẢI FILE EXCEL ĐỘNG TỪ SERVER
     async function downloadFileFromApi(url, defaultFilename) {
       try {
-        showPopup('Đang tạo file Excel có sẵn Dropdown Đơn vị & Chức vụ...', 'info', 'Đang xử lý');
+        showPopup('Đang chuẩn bị file...', 'info');
         const res = await fetch(API + url + '?token=' + encodeURIComponent(authToken), {
           headers: { 'Authorization': 'Bearer ' + authToken }
         });
         if (!res.ok) {
           const err = await res.json().catch(() => ({}));
-          throw new Error(err.error || 'Lỗi tải file từ máy chủ.');
+          throw new Error(err.error || 'Không thể tải file.');
         }
         const blob = await res.blob();
         const blobUrl = window.URL.createObjectURL(blob);
@@ -1583,9 +1582,9 @@
         a.click();
         document.body.removeChild(a);
         window.URL.revokeObjectURL(blobUrl);
-        showPopup('Đã tải file Excel thành công! Mở file để chọn Dropdown.', 'success', 'Hoàn tất');
+        showPopup('Đã tải file thành công.', 'success');
       } catch (err) {
-        showPopup(err.message, 'error', 'Lỗi xuất file');
+        showPopup(err.message, 'error');
       }
     }
 

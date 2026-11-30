@@ -523,32 +523,38 @@ async function buildUserWorkbook(isTemplate = false) {
       cell.alignment = { vertical: 'middle', horizontal: (c === 1 || c === 4) ? 'center' : 'left' };
     }
 
-    // Dropdown for Column E: DonVi
+    // Dropdown for Column E: DonVi (Khóa không cho nhập tay, chỉ được chọn dropdown)
     row.getCell('E').dataValidation = {
       type: 'list',
       allowBlank: true,
       formulae: [`DonVi!$B$2:$B$${uMaxRow}`],
       showErrorMessage: true,
-      errorTitle: 'Đơn vị không hợp lệ',
-      error: 'Vui lòng chọn đơn vị từ danh sách xổ xuống.',
+      errorStyle: 'stop',
+      errorTitle: 'Không được nhập tay',
+      error: 'Mục này chỉ được phép chọn từ danh sách xổ xuống, không được nhập tay.',
       showInputMessage: true,
       promptTitle: 'Chọn Đơn vị',
-      prompt: 'Bấm mũi tên để chọn đơn vị.'
+      prompt: 'Bấm vào mũi tên bên phải ô để chọn đơn vị.'
     };
 
-    // Dropdown for Column F: ChucVu
+    // Dropdown for Column F: ChucVu (Khóa không cho nhập tay, chỉ được chọn dropdown)
     row.getCell('F').dataValidation = {
       type: 'list',
       allowBlank: true,
       formulae: [`ChucVu!$B$2:$B$${pMaxRow}`],
       showErrorMessage: true,
-      errorTitle: 'Chức vụ không hợp lệ',
-      error: 'Vui lòng chọn chức vụ từ danh sách xổ xuống.',
+      errorStyle: 'stop',
+      errorTitle: 'Không được nhập tay',
+      error: 'Mục này chỉ được phép chọn từ danh sách xổ xuống, không được nhập tay.',
       showInputMessage: true,
       promptTitle: 'Chọn Chức vụ',
-      prompt: 'Bấm mũi tên để chọn chức vụ.'
+      prompt: 'Bấm vào mũi tên bên phải ô để chọn chức vụ.'
     };
   }
+
+  // Khóa 2 sheet DonVi và ChucVu để người dùng chỉ được xem danh sách, không chỉnh sửa
+  wsUnits.protect('doanthanhnien2026', { selectLockedCells: true, selectUnlockedCells: true });
+  wsPos.protect('doanthanhnien2026', { selectLockedCells: true, selectUnlockedCells: true });
 
   return wb;
 }
