@@ -6,7 +6,7 @@
   <title>Hệ Thống Quản Lý Đoàn Viên</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <style>
     :root {
       --primary: #0284c7;
@@ -29,8 +29,8 @@
       --radius-pill: 9999px;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { background-color: var(--bg); color: var(--text-main); min-height: 100vh; display: flex; flex-direction: column; overflow-x: hidden; font-size: 13px; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Times New Roman", Times, serif; -webkit-tap-highlight-color: transparent; }
+    body { background-color: var(--bg); color: var(--text-main); min-height: 100vh; display: flex; flex-direction: column; overflow-x: hidden; font-size: 17.5px; line-height: 1.35; }
     .hidden { display: none !important; }
 
     .icon { width: 15px; height: 15px; stroke-width: 2; stroke: currentColor; fill: none; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle; flex-shrink: 0; }
@@ -59,21 +59,21 @@
       gap: 6px;
       background: #e0f2fe;
       color: #0369a1;
-      font-size: 11px;
+      font-size: 16px;
       font-weight: 700;
       padding: 3px 10px;
       border-radius: var(--radius-pill);
       margin-bottom: 10px;
     }
-    .login-box h1 { font-size: 19px; font-weight: 800; color: #0f172a; margin-bottom: 4px; }
-    .login-box p.sub { font-size: 12.5px; color: var(--text-sub); margin-bottom: 18px; }
+    .login-box h1 { font-size: 22px; font-weight: 800; color: #0f172a; margin-bottom: 4px; }
+    .login-box p.sub { font-size: 17.5px; color: var(--text-sub); margin-bottom: 18px; }
 
     .form-group { margin-bottom: 10px; width: 100%; }
-    .form-group label { display: block; font-size: 12px; font-weight: 600; color: #334155; margin-bottom: 4px; }
+    .form-group label { display: block; font-size: 14.5px; font-weight: 600; color: #334155; margin-bottom: 4px; }
     .input-control, select.input-control, textarea.input-control {
       width: 100%;
       padding: 7px 10px;
-      font-size: 12.5px;
+      font-size: 17.5px;
       border: 1.2px solid var(--border);
       border-radius: var(--radius-sm);
       background: #fff;
@@ -88,7 +88,7 @@
       gap: 5px;
       padding: 7px 12px;
       border-radius: var(--radius-sm);
-      font-size: 12.5px;
+      font-size: 17.5px;
       font-weight: 600;
       cursor: pointer;
       border: none;
@@ -104,19 +104,19 @@
     .btn-info { background: #0284c7; color: #fff; }
     .btn-outline { background: #fff; color: #334155; border: 1.2px solid var(--border); }
     .btn-outline:hover { background: #f8fafc; }
-    .btn-sm { padding: 4px 8px; font-size: 11.5px; border-radius: 5px; }
+    .btn-sm { padding: 4px 8px; font-size: 16.5px; border-radius: 5px; }
 
     .quick-logins { margin-top: 16px; padding-top: 12px; border-top: 1px dashed var(--border); }
-    .quick-logins span { font-size: 11.5px; font-weight: 600; color: var(--text-sub); display: block; margin-bottom: 6px; }
+    .quick-logins span { font-size: 16.5px; font-weight: 600; color: var(--text-sub); display: block; margin-bottom: 6px; }
     .chips-group { display: flex; flex-wrap: wrap; gap: 6px; }
-    .chip { background: #f1f5f9; border: 1px solid var(--border); color: #334155; font-size: 11.5px; padding: 4px 9px; border-radius: var(--radius-pill); cursor: pointer; font-weight: 600; }
+    .chip { background: #f1f5f9; border: 1px solid var(--border); color: #334155; font-size: 16.5px; padding: 4px 9px; border-radius: var(--radius-pill); cursor: pointer; font-weight: 600; }
 
     /* APP SHELL */
     .app-root { display: flex; min-height: 100vh; width: 100%; }
 
     /* Sidebar */
     .desktop-sidebar {
-      width: 220px;
+      width: 245px;
       background: var(--sidebar-bg);
       color: #e2e8f0;
       display: flex;
@@ -125,9 +125,9 @@
       z-index: 30;
     }
     .sidebar-brand { padding: 14px 14px; border-bottom: 1px solid rgba(255,255,255,0.08); display: flex; align-items: center; gap: 10px; }
-    .brand-icon-box { width: 34px; height: 34px; background: var(--primary-gradient); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 800; font-size: 15px; flex-shrink: 0; }
+    .brand-icon-box { width: 34px; height: 34px; background: var(--primary-gradient); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 800; font-size: 17.5px; flex-shrink: 0; }
     .brand-text h2 { font-size: 13px; font-weight: 800; color: #fff; line-height: 1.2; }
-    .brand-text span { font-size: 11px; color: #94a3b8; display: block; }
+    .brand-text span { font-size: 16px; color: #94a3b8; display: block; }
 
     .sidebar-menu { padding: 10px 8px; flex: 1; }
     .nav-item {
@@ -140,7 +140,7 @@
       border: none;
       color: #94a3b8;
       border-radius: var(--radius-sm);
-      font-size: 12.5px;
+      font-size: 17.5px;
       font-weight: 600;
       cursor: pointer;
       text-align: left;
@@ -150,9 +150,9 @@
     .nav-item.active { background: var(--primary); color: #fff; }
 
     .sidebar-profile { padding: 12px; border-top: 1px solid rgba(255,255,255,0.08); display: flex; align-items: center; gap: 9px; }
-    .user-avatar { width: 32px; height: 32px; border-radius: var(--radius-pill); background: #334155; color: #38bdf8; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 12.5px; border: 1.5px solid #38bdf8; flex-shrink: 0; }
-    .user-meta h4 { font-size: 12px; color: #fff; font-weight: 700; line-height: 1.2; }
-    .user-meta span { font-size: 10.5px; color: #7dd3fc; }
+    .user-avatar { width: 32px; height: 32px; border-radius: var(--radius-pill); background: #334155; color: #38bdf8; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 17.5px; border: 1.5px solid #38bdf8; flex-shrink: 0; }
+    .user-meta h4 { font-size: 14.5px; color: #fff; font-weight: 700; line-height: 1.2; }
+    .user-meta span { font-size: 13px; color: #7dd3fc; }
 
     /* Main Viewport */
     .main-viewport { flex: 1; display: flex; flex-direction: column; min-width: 0; height: 100vh; overflow-y: auto; }
@@ -172,7 +172,7 @@
     }
     .topbar-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .mobile-menu-btn { display: none; background: none; border: none; padding: 5px; color: var(--text-main); cursor: pointer; }
-    .header-main-title { font-size: 15px; font-weight: 800; color: #003d82; display: flex; align-items: center; gap: 7px; text-transform: uppercase; }
+    .header-main-title { font-size: 17.5px; font-weight: 800; color: #003d82; display: flex; align-items: center; gap: 7px; text-transform: uppercase; }
 
     /* Top-right User Dropdown */
     .user-profile-menu-container { position: relative; }
@@ -186,10 +186,10 @@
       background: #fff;
       cursor: pointer;
     }
-    .user-top-avatar { width: 28px; height: 28px; border-radius: var(--radius-pill); background: var(--primary-gradient); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 12px; }
+    .user-top-avatar { width: 28px; height: 28px; border-radius: var(--radius-pill); background: var(--primary-gradient); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14.5px; }
     .user-top-info { display: flex; flex-direction: column; text-align: left; }
-    .user-top-name { font-size: 12.5px; font-weight: 700; color: #0f172a; line-height: 1.15; }
-    .user-top-role { font-size: 10.5px; font-weight: 600; color: var(--primary-dark); }
+    .user-top-name { font-size: 17.5px; font-weight: 700; color: #0f172a; line-height: 1.15; }
+    .user-top-role { font-size: 13px; font-weight: 600; color: var(--primary-dark); }
 
     .user-dropdown-popover {
       position: absolute;
@@ -207,7 +207,7 @@
     .user-dropdown-popover.open { display: block; }
     .dropdown-header-info { padding: 8px 10px; border-bottom: 1px solid var(--border); margin-bottom: 4px; }
     .dropdown-header-info .dd-name { font-size: 13px; font-weight: 700; }
-    .dropdown-header-info .dd-branch { font-size: 11.5px; color: var(--text-sub); }
+    .dropdown-header-info .dd-branch { font-size: 16.5px; color: var(--text-sub); }
     .dropdown-action-btn {
       width: 100%;
       display: flex;
@@ -217,7 +217,7 @@
       border: none;
       background: transparent;
       border-radius: 6px;
-      font-size: 12.5px;
+      font-size: 17.5px;
       font-weight: 600;
       color: #334155;
       cursor: pointer;
@@ -233,7 +233,7 @@
     .alert-banner {
       padding: 8px 12px;
       border-radius: var(--radius-sm);
-      font-size: 12px;
+      font-size: 14.5px;
       font-weight: 600;
       margin-bottom: 10px;
     }
@@ -267,7 +267,7 @@
       border: 1.2px solid var(--border);
       background: #f8fafc;
       color: #334155;
-      font-size: 12px;
+      font-size: 14.5px;
       font-weight: 700;
       cursor: pointer;
     }
@@ -292,8 +292,8 @@
       align-items: end;
     }
     .create-grid-6 .form-group { margin-bottom: 0; }
-    .create-grid-6 label { font-size: 11px; margin-bottom: 3px; }
-    .create-grid-6 .input-control { padding: 6px 8px; font-size: 12px; }
+    .create-grid-6 label { font-size: 16px; margin-bottom: 3px; }
+    .create-grid-6 .input-control { padding: 6px 8px; font-size: 14.5px; }
 
     /* Search & Toolbar above User Table */
     .list-toolbar {
@@ -321,25 +321,25 @@
       padding: 6px 10px 6px 30px;
       border: 1.2px solid var(--border);
       border-radius: var(--radius-sm);
-      font-size: 12px;
+      font-size: 14.5px;
       background: #fff;
     }
 
     /* Badges */
-    .status-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: var(--radius-pill); font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .status-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: var(--radius-pill); font-size: 16px; font-weight: 700; white-space: nowrap; }
     .status-pending { background: #fef3c7; color: #b45309; }
     .status-approved { background: #dcfce7; color: #15803d; }
     .status-rejected { background: #fee2e2; color: #b91c1c; }
 
-    .role-badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: var(--radius-pill); font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .role-badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: var(--radius-pill); font-size: 16px; font-weight: 700; white-space: nowrap; }
     .role-badge-admin { background: #fee2e2; color: #b91c1c; }
     .role-badge-approver { background: #fef3c7; color: #b45309; }
     .role-badge-poster { background: #e0f2fe; color: #0369a1; }
 
     /* Table */
     .table-container { width: 100%; overflow-x: auto; border-radius: var(--radius-sm); border: 1px solid var(--border); }
-    table.data-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 12.5px; }
-    table.data-table th { background: #f8fafc; padding: 7px 10px; font-weight: 700; color: #475569; border-bottom: 1px solid var(--border); white-space: nowrap; font-size: 11.5px; }
+    table.data-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 17.5px; }
+    table.data-table th { background: #f8fafc; padding: 7px 10px; font-weight: 700; color: #475569; border-bottom: 1px solid var(--border); white-space: nowrap; font-size: 16.5px; }
     table.data-table td { padding: 6px 10px; border-bottom: 1px solid var(--border); vertical-align: middle; color: #1e293b; }
     table.data-table tbody tr:last-child td { border-bottom: none; }
     .table-actions-cell { display: flex; align-items: center; justify-content: flex-end; gap: 5px; }
@@ -350,7 +350,7 @@
       align-items: center;
       justify-content: space-between;
       margin-top: 8px;
-      font-size: 11.5px;
+      font-size: 16.5px;
       color: var(--text-sub);
       flex-wrap: wrap;
       gap: 8px;
@@ -362,7 +362,7 @@
       border: 1px solid var(--border);
       background: #fff;
       color: #334155;
-      font-size: 11.5px;
+      font-size: 16.5px;
       font-weight: 600;
       cursor: pointer;
     }
@@ -372,7 +372,7 @@
     /* Tree directory layout for Đơn vị & Chức vụ */
     .tree-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
     .tree-card { border: 1.2px solid var(--border); border-radius: var(--radius-sm); padding: 12px; background: #f8fafc; }
-    .tree-card h3 { font-size: 13.5px; font-weight: 800; color: #0f172a; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+    .tree-card h3 { font-size: 16px; font-weight: 800; color: #0f172a; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
     .tree-list { list-style: none; padding-left: 10px; border-left: 2px solid #cbd5e1; margin-top: 8px; }
     .tree-node {
       display: flex;
@@ -383,7 +383,7 @@
       background: #fff;
       border: 1px solid var(--border);
       border-radius: 6px;
-      font-size: 12.5px;
+      font-size: 17.5px;
       font-weight: 600;
     }
 
@@ -398,13 +398,13 @@
     .modal-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); display: flex; align-items: center; justify-content: center; padding: 14px; z-index: 999; }
     .modal-dialog { background: #fff; border-radius: var(--radius-md); width: 100%; max-width: 460px; padding: 18px 20px; box-shadow: var(--shadow-lg); }
     .modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
-    .modal-header h3 { font-size: 15px; font-weight: 800; }
+    .modal-header h3 { font-size: 17.5px; font-weight: 800; }
     .close-btn { background: none; border: none; font-size: 20px; color: #94a3b8; cursor: pointer; }
 
     /* Mobile Bottom Nav */
     .mobile-bottom-nav { display: none; position: fixed; bottom: 0; left: 0; right: 0; height: 54px; background: #fff; border-top: 1px solid var(--border); z-index: 40; }
     .bottom-nav-inner { display: flex; height: 100%; align-items: center; justify-content: space-around; }
-    .bottom-nav-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; background: none; border: none; color: #64748b; font-size: 10.5px; font-weight: 600; gap: 2px; flex: 1; }
+    .bottom-nav-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; background: none; border: none; color: #64748b; font-size: 13px; font-weight: 600; gap: 2px; flex: 1; }
     .bottom-nav-btn.active { color: var(--primary); font-weight: 700; }
     .mobile-drawer-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5); z-index: 49; display: none; }
 
@@ -418,7 +418,7 @@
       .mobile-drawer-overlay.active { display: block; }
       .mobile-menu-btn { display: inline-flex; }
       .main-viewport { height: auto; min-height: 100vh; }
-      .header-main-title { font-size: 13.5px; }
+      .header-main-title { font-size: 16px; }
       .user-top-info { display: none; }
       .mobile-bottom-nav { display: block; }
       .app-content { padding: 10px 12px 68px 12px; }
@@ -662,13 +662,18 @@
             </form>
           </div>
 
-          <div class="list-toolbar">
-            <div class="search-box-sm">
-              <svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-              <input id="searchUserInput" type="text" placeholder="Tìm tài khoản, họ tên, đơn vị, chức vụ..." oninput="onSearchUser()" />
+                      <div class="list-toolbar">
+              <div class="search-box-sm">
+                <svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                <input id="searchUserInput" type="text" placeholder="Tìm tài khoản, họ tên, đơn vị, chức vụ..." oninput="onSearchUser()" />
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span id="userCountSummary" style="color:var(--text-sub);font-weight:600;"></span>
+                <button type="button" class="btn btn-success btn-sm" onclick="exportUsersExcel()">Xuất Excel</button>
+                <button type="button" class="btn btn-info btn-sm" onclick="triggerImportUsersExcel()">Nhập Excel</button>
+                <input type="file" id="importUsersFileInput" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleImportUsersExcel(event)" />
+              </div>
             </div>
-            <span id="userCountSummary" style="font-size:11.5px;color:var(--text-sub);font-weight:600;"></span>
-          </div>
 
           <div class="table-container">
             <table class="data-table">
@@ -1400,6 +1405,93 @@
         await loadCatalogAndUsers();
       } catch (err) {
         showNotice(err.message, true);
+      }
+    }
+
+    function exportUsersExcel() {
+      if (typeof XLSX === 'undefined') {
+        showNotice('Không tải được thư viện Excel.', true);
+        return;
+      }
+      const rows = usersData.map((u, idx) => ({
+        'STT': idx + 1,
+        'Họ và tên': u.fullName || '',
+        'Tên đăng nhập': u.username || '',
+        'Mật khẩu': '123456',
+        'Đơn vị': u.branch || '',
+        'Chức vụ': u.position || 'Đoàn viên',
+        'Phân quyền': u.role || 'poster',
+        'Trạng thái': Number(u.active) ? 'Hoạt động' : 'Khóa'
+      }));
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'DanhSachTaiKhoan');
+      XLSX.writeFile(wb, 'danh-sach-tai-khoan.xlsx');
+      showNotice('Đã xuất file Excel danh sách tài khoản.');
+    }
+
+    function triggerImportUsersExcel() {
+      const inp = document.getElementById('importUsersFileInput');
+      if (inp) {
+        inp.value = '';
+        inp.click();
+      }
+    }
+
+    async function handleImportUsersExcel(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      if (typeof XLSX === 'undefined') {
+        showNotice('Không tải được thư viện Excel.', true);
+        return;
+      }
+      try {
+        const buffer = await file.arrayBuffer();
+        const wb = XLSX.read(buffer, { type: 'array' });
+        const firstSheet = wb.Sheets[wb.SheetNames[0]];
+        const rawRows = XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
+        if (!rawRows.length) {
+          showNotice('File Excel không có dữ liệu.', true);
+          return;
+        }
+
+        const normalizeRole = (val) => {
+          const s = String(val || '').trim().toLowerCase();
+          if (s.includes('admin') || s.includes('quản trị')) return 'admin';
+          if (s.includes('approver') || s.includes('duyệt')) return 'approver';
+          return 'poster';
+        };
+
+        let created = 0;
+        let failed = 0;
+        for (const r of rawRows) {
+          const fullName = String(r['Họ và tên'] || r['Ho va ten'] || r['fullName'] || '').trim();
+          const username = String(r['Tên đăng nhập'] || r['Ten dang nhap'] || r['username'] || '').trim();
+          const password = String(r['Mật khẩu'] || r['Mat khau'] || r['password'] || '123456').trim() || '123456';
+          const branch = String(r['Đơn vị'] || r['Don vi'] || r['branch'] || (unitsData[0]?.name || 'Chi Đoàn Cơ Sở')).trim();
+          const position = String(r['Chức vụ'] || r['Chuc vu'] || r['position'] || (positionsData[0]?.name || 'Đoàn viên')).trim();
+          const role = normalizeRole(r['Phân quyền'] || r['Phan quyen'] || r['role']);
+
+          if (!fullName || !username) {
+            failed++;
+            continue;
+          }
+
+          try {
+            await fetchAPI('/api/users', {
+              method: 'POST',
+              body: JSON.stringify({ fullName, username, password, branch, position, role })
+            });
+            created++;
+          } catch {
+            failed++;
+          }
+        }
+
+        await loadCatalogAndUsers();
+        showNotice(`Nhập Excel hoàn tất: tạo mới ${created} tài khoản${failed ? `, bỏ qua/lỗi ${failed}` : ''}.`, failed > 0 && created === 0);
+      } catch (err) {
+        showNotice('Lỗi đọc file Excel: ' + err.message, true);
       }
     }
 
