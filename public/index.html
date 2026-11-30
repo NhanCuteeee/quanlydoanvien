@@ -36,112 +36,86 @@
     .icon { width: 15px; height: 15px; stroke-width: 2; stroke: currentColor; fill: none; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle; flex-shrink: 0; }
     .icon-lg { width: 20px; height: 20px; }
 
-    /* LOGIN SCREEN - 2-COLUMN MODERN SPLIT / RIGHT-ALIGNED FORM */
+    /* LOGIN SCREEN - CHUYÊN NGHIỆP, HIỆN ĐẠI, BỐ CỤC CHUẨN */
     .login-container {
       min-height: 100vh;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 40px 60px;
-      background: linear-gradient(135deg, #0b1e36 0%, #003b7a 50%, #0284c7 100%);
+      padding: 50px 80px;
+      background: radial-gradient(circle at 20% 30%, #0369a1 0%, #003875 50%, #091a2f 100%);
       position: relative;
       overflow: hidden;
     }
     .login-container::before {
       content: '';
       position: absolute;
-      top: -150px;
-      left: -150px;
+      top: -120px;
+      left: -120px;
       width: 500px;
       height: 500px;
-      background: radial-gradient(circle, rgba(56, 189, 248, 0.25) 0%, transparent 70%);
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.22) 0%, transparent 70%);
       pointer-events: none;
     }
     .login-container::after {
       content: '';
       position: absolute;
-      bottom: -150px;
+      bottom: -100px;
       right: 15%;
-      width: 600px;
-      height: 600px;
-      background: radial-gradient(circle, rgba(2, 132, 199, 0.2) 0%, transparent 70%);
+      width: 550px;
+      height: 550px;
+      background: radial-gradient(circle, rgba(2, 132, 199, 0.18) 0%, transparent 70%);
       pointer-events: none;
     }
 
-    /* Left Hero / Brand Showcase */
+    /* Left Hero Showcase */
     .login-hero-showcase {
       flex: 1;
-      max-width: 650px;
+      max-width: 620px;
       color: #ffffff;
-      padding-right: 40px;
+      padding-right: 50px;
       z-index: 2;
     }
     .hero-badge-pill {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      background: rgba(255, 255, 255, 0.15);
-      border: 1px solid rgba(255, 255, 255, 0.3);
-      padding: 6px 16px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1.2px solid rgba(255, 255, 255, 0.25);
+      padding: 7px 18px;
       border-radius: var(--radius-pill);
-      font-size: 14.5px;
+      font-size: 14px;
       font-weight: 800;
       letter-spacing: 1px;
       text-transform: uppercase;
-      margin-bottom: 20px;
+      margin-bottom: 22px;
       backdrop-filter: blur(8px);
     }
     .hero-main-heading {
-      font-size: 38px;
+      font-size: 40px;
       font-weight: 900;
       line-height: 1.25;
       text-transform: uppercase;
-      margin-bottom: 16px;
-      letter-spacing: 1px;
-      text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+      margin-bottom: 20px;
+      letter-spacing: 1.2px;
     }
     .hero-main-heading span {
       background: linear-gradient(135deg, #38bdf8 0%, #ffffff 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       display: block;
+      margin-top: 6px;
     }
     .hero-sub-text {
       font-size: 16px;
-      line-height: 1.6;
-      color: #e0f2fe;
-      margin-bottom: 30px;
+      line-height: 1.65;
+      color: #bae6fd;
       text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-    .hero-features-list {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-    .hero-feature-item {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      font-size: 15px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      color: #f0f9ff;
-    }
-    .hero-feature-icon {
-      width: 32px;
-      height: 32px;
-      background: rgba(255, 255, 255, 0.15);
-      border: 1px solid rgba(255,255,255,0.3);
-      border-radius: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 16px;
+      letter-spacing: 0.6px;
+      font-weight: 600;
     }
 
-    /* Right Login Card (All UPPERCASE) */
+    /* Right Login Card (Clean, Strictly Block-level, No stepped inputs) */
     .login-box-wrapper {
       width: 100%;
       max-width: 440px;
@@ -150,9 +124,10 @@
     .login-box {
       background: #ffffff;
       border-radius: 16px;
-      padding: 34px 30px;
-      box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.35);
-      border: 1px solid rgba(255, 255, 255, 0.8);
+      padding: 38px 34px;
+      box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      width: 100%;
     }
     .badge-tag {
       display: inline-flex;
@@ -160,11 +135,11 @@
       gap: 6px;
       background: #e0f2fe;
       color: #0369a1;
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 800;
-      padding: 4px 12px;
+      padding: 5px 12px;
       border-radius: var(--radius-pill);
-      margin-bottom: 12px;
+      margin-bottom: 14px;
       text-transform: uppercase;
       letter-spacing: 0.8px;
     }
@@ -175,91 +150,79 @@
       margin-bottom: 6px;
       text-transform: uppercase;
       letter-spacing: 0.8px;
-      line-height: 1.25;
+      line-height: 1.3;
     }
     .login-box p.sub {
       font-size: 14px;
       color: var(--text-sub);
-      margin-bottom: 22px;
+      margin-bottom: 26px;
       text-transform: uppercase;
       letter-spacing: 0.5px;
       line-height: 1.45;
       font-weight: 600;
     }
-    .login-box .form-group label {
+    .form-group {
+      margin-bottom: 18px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+    .form-group label {
+      display: block;
+      width: 100%;
       font-size: 14px;
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.6px;
       color: #1e293b;
-      margin-bottom: 6px;
+      margin-bottom: 7px;
+      text-align: left;
     }
-    .login-box .input-control {
-      padding: 10px 14px;
+    .input-control, select.input-control, textarea.input-control {
+      width: 100%;
+      display: block;
+      padding: 11px 14px;
       font-size: 15.5px;
+      border: 1.5px solid var(--border);
       border-radius: 8px;
+      background: #ffffff;
+      color: #0f172a;
+      box-sizing: border-box;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .input-control:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
     }
     .login-box button[type="submit"] {
-      padding: 11px 16px;
+      width: 100%;
+      display: block;
+      padding: 12px 18px;
       font-size: 16px;
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 1px;
       border-radius: 8px;
-      box-shadow: 0 4px 14px rgba(2, 132, 199, 0.4);
-      margin-top: 6px;
-    }
-    .quick-logins {
-      margin-top: 22px;
-      padding-top: 16px;
-      border-top: 1.5px dashed var(--border);
-    }
-    .quick-logins span {
-      font-size: 13.5px;
-      font-weight: 800;
-      color: var(--text-sub);
-      display: block;
-      margin-bottom: 10px;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-    .chips-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-    .chip {
-      background: #f1f5f9;
-      border: 1.2px solid var(--border);
-      color: #1e293b;
-      font-size: 13.5px;
-      padding: 6px 12px;
-      border-radius: var(--radius-pill);
+      margin-top: 10px;
       cursor: pointer;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      transition: all 0.15s ease;
-    }
-    .chip:hover {
-      background: #e2e8f0;
-      border-color: #cbd5e1;
+      box-shadow: 0 6px 18px rgba(2, 132, 199, 0.35);
     }
 
     @media (max-width: 992px) {
       .login-container {
         flex-direction: column;
         justify-content: center;
-        padding: 30px 20px;
-        gap: 30px;
+        padding: 40px 20px;
+        gap: 32px;
       }
       .login-hero-showcase {
         max-width: 100%;
         padding-right: 0;
         text-align: center;
       }
-      .hero-features-list {
-        display: none;
+      .hero-main-heading {
+        font-size: 30px;
       }
       .login-box-wrapper {
         max-width: 100%;
@@ -680,23 +643,9 @@
       <p class="hero-sub-text">
         NỀN TẢNG SỐ HÓA CÔNG TÁC QUẢN LÝ ĐOÀN VIÊN, PHÂN QUYỀN ĐƠN VỊ, CHỨC VỤ VÀ PHÊ DUYỆT HOẠT ĐỘNG THANH NIÊN
       </p>
-      <div class="hero-features-list">
-        <div class="hero-feature-item">
-          <div class="hero-feature-icon">👥</div>
-          <span>QUẢN LÝ ĐOÀN VIÊN & PHÂN CẤP ĐƠN VỊ - CHỨC VỤ</span>
-        </div>
-        <div class="hero-feature-item">
-          <div class="hero-feature-icon">📑</div>
-          <span>XUẤT NHẬP DỮ LIỆU EXCEL TỰ ĐỘNG CÓ DROPDOWN CHUẨN</span>
-        </div>
-        <div class="hero-feature-item">
-          <div class="hero-feature-icon">⚡</div>
-          <span>ĐĂNG KÝ VÀ PHÊ DUYỆT KẾ HOẠCH HOẠT ĐỘNG NHANH CHÓNG</span>
-        </div>
-      </div>
     </div>
 
-    <!-- RIGHT LOGIN BOX (ALL UPPERCASE & EYE-CATCHING) -->
+    <!-- RIGHT LOGIN BOX (CHỮ IN HOA, THIẾT KẾ GỌN GÀNG, KHÔNG XÉO LỆCH) -->
     <div class="login-box-wrapper">
       <div class="login-box">
         <div class="badge-tag">CỔNG ĐĂNG NHẬP HỆ THỐNG</div>
@@ -706,22 +655,14 @@
         <form id="loginForm">
           <div class="form-group">
             <label for="loginUsername">TÊN ĐĂNG NHẬP *</label>
-            <input id="loginUsername" type="text" class="input-control" placeholder="NHẬP TÊN TÀI KHOẢN..." required />
+            <input id="loginUsername" type="text" class="input-control" placeholder="NHẬP TÊN TÀI KHOẢN..." required autocomplete="username" />
           </div>
           <div class="form-group">
             <label for="loginPassword">MẬT KHẨU *</label>
-            <input id="loginPassword" type="password" class="input-control" placeholder="NHẬP MẬT KHẨU..." required />
+            <input id="loginPassword" type="password" class="input-control" placeholder="NHẬP MẬT KHẨU..." required autocomplete="current-password" />
           </div>
           <button type="submit" class="btn btn-primary btn-block">ĐĂNG NHẬP HỆ THỐNG</button>
         </form>
-        <div class="quick-logins">
-          <span>TÀI KHOẢN MẪU TRẢI NGHIỆM (MẬT KHẨU: 123456):</span>
-          <div class="chips-group">
-            <button type="button" class="chip" onclick="fillDemo('admin', '123456')">QUẢN TRỊ (ADMIN)</button>
-            <button type="button" class="chip" onclick="fillDemo('duyetbai', '123456')">NGƯỜI DUYỆT (DUYETBAI)</button>
-            <button type="button" class="chip" onclick="fillDemo('dangbai1', '123456')">NGƯỜI ĐĂNG (DANGBai1)</button>
-          </div>
-        </div>
       </div>
     </div>
   </div>
@@ -1084,6 +1025,10 @@
     const PAGE_SIZE = 5;
     let authToken = localStorage.getItem('doan_v6_token') || '';
     let currentUser = null;
+    try {
+      const cached = localStorage.getItem('doan_user_profile');
+      if (cached) currentUser = JSON.parse(cached);
+    } catch (e) {}
     let activitiesData = [];
     let usersData = [];
     let unitsData = [];
@@ -1145,6 +1090,7 @@
         authToken = res.token;
         localStorage.setItem('doan_v6_token', authToken);
         currentUser = res.user;
+        localStorage.setItem('doan_user_profile', JSON.stringify(currentUser));
         launchApp();
       } catch (err) {
         errBox.textContent = err.message;
@@ -1156,19 +1102,34 @@
       authToken = '';
       currentUser = null;
       localStorage.removeItem('doan_v6_token');
+      localStorage.removeItem('doan_user_profile');
       document.getElementById('appView').classList.add('hidden');
       document.getElementById('loginView').classList.remove('hidden');
       toggleDrawer(false);
     }
 
     async function checkAuthSession() {
-      if (!authToken) return;
+      if (!authToken) {
+        document.getElementById('loginView').classList.remove('hidden');
+        document.getElementById('appView').classList.add('hidden');
+        return;
+      }
+      // Nếu đã có user lưu trong phiên, khởi chạy ngay lập tức để không bị văng ra đăng nhập khi reset trang
+      if (currentUser) {
+        launchApp();
+      }
       try {
         const res = await fetchAPI('/api/me');
-        currentUser = res.user;
-        launchApp();
-      } catch {
-        logout();
+        if (res && res.user) {
+          currentUser = res.user;
+          localStorage.setItem('doan_user_profile', JSON.stringify(currentUser));
+          launchApp();
+        }
+      } catch (err) {
+        // Chỉ đăng xuất khi máy chủ xác nhận phiên đăng nhập hết hạn (401)
+        if (String(err?.message || '').includes('401') || String(err?.message || '').includes('hết hạn') || String(err?.message || '').includes('không hợp lệ')) {
+          logout();
+        }
       }
     }
 
