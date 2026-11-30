@@ -8,16 +8,15 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 const SECRET_KEY = process.env.SESSION_SECRET || 'doan-vien-render-turso-secret-2026';
 
-const TURSO_DATABASE_URL = process.env.TURSO_DATABASE_URL;
-const TURSO_AUTH_TOKEN = process.env.TURSO_AUTH_TOKEN;
+const TURSO_DATABASE_URL = String(process.env.TURSO_DATABASE_URL || '').trim();
+const TURSO_AUTH_TOKEN = String(process.env.TURSO_AUTH_TOKEN || '').trim();
 
 if (!TURSO_DATABASE_URL) {
-  console.error('[LỖI] Thiếu biến môi trường TURSO_DATABASE_URL. Vui lòng cấu hình Turso trên Render hoặc file .env');
-  process.exit(1);
+  console.warn('[CẢNH BÁO] Thiếu biến môi trường TURSO_DATABASE_URL.');
 }
 
 const db = createClient({
-  url: TURSO_DATABASE_URL,
+  url: TURSO_DATABASE_URL || 'file:local.db',
   authToken: TURSO_AUTH_TOKEN || undefined
 });
 
@@ -77,41 +76,51 @@ function requireRole(...roles) {
 }
 
 async function initDatabase() {
-  await db.execute(`
-    CREATE TABLE IF NOT EXISTS users (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      username TEXT UNIQUE NOT NULL,
-      password TEXT NOT NULL,
-      fullName TEXT NOT NULL,
-      role TEXT NOT NULL,
-      branch TEXT NOT NULL,
-      active INTEGER DEFAULT 1,
-      createdAt TEXT DEFAULT CURRENT_TIMESTAMP
-    )
-  `);
+  if (!TURSO_DATABASE_URL) {
+    console.warn('[TURSO] Bỏ qua khởi tạo CSDL do chưa có TURSO_DATABASE_URL.');
+    return;
+  }
 
-  await db.execute(`
-    CREATE TABLE IF NOT EXISTS activities (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      title TEXT NOT NULL,
-      branch TEXT NOT NULL,
-      date TEXT NOT NULL,
-      location TEXT NOT NULL,
-      participants INTEGER DEFAULT 20,
-      points INTEGER DEFAULT 5,
-      budget TEXT DEFAULT '0đ',
-      description TEXT,
-      creatorUsername TEXT NOT NULL,
-      creatorName TEXT NOT NULL,
-      status TEXT DEFAULT 'pending',
-      approverName TEXT,
-      approverNote TEXT,
-      createdAt TEXT DEFAULT CURRENT_TIMESTAMP
-    )
-  `);
+  await db.execute({
+    sql: `
+      CREATE TABLE IF NOT EXISTS users (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        username TEXT UNIQUE NOT NULL,
+        password TEXT NOT NULL,
+        fullName TEXT NOT NULL,
+        role TEXT NOT NULL,
+        branch TEXT NOT NULL,
+        active INTEGER DEFAULT 1,
+        createdAt TEXT DEFAULT CURRENT_TIMESTAMP
+      )
+    `,
+    args: []
+  });
 
-  // Seed default accounts if empty
-  const existingUsers = await db.execute({ sql: 'SELECT COUNT(*) AS cnt FROM users' });
+  await db.execute({
+    sql: `
+      CREATE TABLE IF NOT EXISTS activities (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        title TEXT NOT NULL,
+        branch TEXT NOT NULL,
+        date TEXT NOT NULL,
+        location TEXT NOT NULL,
+        participants INTEGER DEFAULT 20,
+        points INTEGER DEFAULT 5,
+        budget TEXT DEFAULT '0đ',
+        description TEXT,
+        creatorUsername TEXT NOT NULL,
+        creatorName TEXT NOT NULL,
+        status TEXT DEFAULT 'pending',
+        approverName TEXT,
+        approverNote TEXT,
+        createdAt TEXT DEFAULT CURRENT_TIMESTAMP
+      )
+    `,
+    args: []
+  });
+
+  const existingUsers = await db.execute({ sql: 'SELECT COUNT(*) AS cnt FROM users', args: [] });
   const userCount = Number(existingUsers.rows?.[0]?.cnt || 0);
 
   if (userCount === 0) {
@@ -173,7 +182,8 @@ app.get('/api/me', authMiddleware, async (req, res) => {
 app.get('/api/users', authMiddleware, requireRole('admin'), async (req, res) => {
   try {
     const result = await db.execute({
-      sql: 'SELECT id, username, fullName, role, branch, active, createdAt FROM users ORDER BY id ASC'
+      sql: 'SELECT id, username, fullName, role, branch, active, createdAt FROM users ORDER BY id ASC',
+      args: []
     });
     res.json(result.rows || []);
   } catch (err) {
@@ -217,7 +227,7 @@ app.post('/api/users', authMiddleware, requireRole('admin'), async (req, res) =>
   }
 });
 
-// [ADMIN] Cập nhật / sửa tài khoản (họ tên, chi đoàn, vai trò, trạng thái khóa, đổi mật khẩu)
+// [ADMIN] Cập nhật / sửa tài khoản
 app.patch('/api/users/:id', authMiddleware, requireRole('admin'), async (req, res) => {
   try {
     const userId = Number(req.params.id);
@@ -289,7 +299,7 @@ app.delete('/api/users/:id', authMiddleware, requireRole('admin'), async (req, r
 // Danh sách hoạt động
 app.get('/api/activities', authMiddleware, async (req, res) => {
   try {
-    const result = await db.execute({ sql: 'SELECT * FROM activities ORDER BY id DESC' });
+    const result = await db.execute({ sql: 'SELECT * FROM activities ORDER BY id DESC', args: [] });
     res.json(result.rows || []);
   } catch (err) {
     res.status(500).json({ error: 'Lỗi tải danh sách hoạt động.' });
@@ -403,13 +413,9 @@ app.get('*', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
-initDatabase()
-  .then(() => {
-    app.listen(PORT, '0.0.0.0', () => {
-      console.log(`Hệ thống đang chạy trên cổng ${PORT} với cơ sở dữ liệu Turso.`);
-    });
-  })
-  .catch((err) => {
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`Hệ thống đang chạy trên cổng ${PORT}.`);
+  initDatabase().catch((err) => {
     console.error('[LỖI KHỞI TẠO CSDL TURSO]:', err);
-    process.exit(1);
   });
+});
