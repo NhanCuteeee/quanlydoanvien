@@ -1437,65 +1437,47 @@
     }
 
     function downloadUserTemplateExcel() {
-      // Tải trực tiếp file Excel mẫu chuẩn đã được nhúng sẵn Data Validation Dropdown
-      const a = document.createElement('a');
-      a.href = '/file-mau-nhap-tai-khoan.xlsx';
-      a.download = 'file-mau-nhap-tai-khoan.xlsx';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      showNotice('Đang tải file Excel mẫu tài khoản (có sẵn Dropdown Đơn vị & Chức vụ)...');
-    }
-
-    function _old_downloadUserTemplateExcel() {
       if (typeof XLSX === 'undefined') {
         showNotice('Không tải được thư viện Excel.', true);
         return;
       }
+      const uList = unitsData.length ? unitsData.map((u) => u.name) : ['Ban Chấp Hành', 'Ban Thường Vụ'];
+      const pList = positionsData.length ? positionsData.map((p) => p.name) : ['Bí thư Đoàn Trường', 'Phó Bí thư Đoàn trường', 'Ủy viên Ban chấp hành', 'Ủy viên Ban Thường vụ', 'Bí thư Chi đoàn', 'Phó Bí thư Chi Đoàn', 'Ủy viên'];
+
       const sampleRows = [
         {
           'STT': 1,
           'Họ và tên': 'Nguyễn Văn An',
           'Tên đăng nhập': 'nguyenvanan',
           'Mật khẩu': '123456',
-          'Đơn vị': unitsData[0]?.name || 'Chi Đoàn Cơ Sở',
-          'Chức vụ': positionsData[0]?.name || 'Đoàn viên'
+          'Đơn vị': uList[0] || '',
+          'Chức vụ': pList[0] || ''
         },
         {
           'STT': 2,
           'Họ và tên': 'Trần Thị Bích',
           'Tên đăng nhập': 'tranthibich',
           'Mật khẩu': '123456',
-          'Đơn vị': unitsData[1]?.name || (unitsData[0]?.name || 'Chi Đoàn Cơ Sở'),
-          'Chức vụ': positionsData[1]?.name || (positionsData[0]?.name || 'Bí thư Đoàn')
+          'Đơn vị': uList[1] || uList[0] || '',
+          'Chức vụ': pList[1] || pList[0] || ''
         }
       ];
 
       const wb = XLSX.utils.book_new();
-
-      // Sheet 1: Danh sách tài khoản mẫu (không có Phân quyền và Trạng thái)
       const wsUsers = XLSX.utils.json_to_sheet(sampleRows);
-      applyDropdownValidation(wsUsers, unitsData, positionsData);
+      applyDropdownValidation(wsUsers, unitsData.length ? unitsData : uList.map((n) => ({ name: n })), positionsData.length ? positionsData : pList.map((n) => ({ name: n })));
       XLSX.utils.book_append_sheet(wb, wsUsers, 'DanhSachTaiKhoan');
 
-      // Sheet 2: Danh sách đơn vị hiện có
-      const unitRows = (unitsData.length ? unitsData : [{ id: 1, name: 'Chi Đoàn Cơ Sở' }]).map((u, i) => ({
-        'STT': i + 1,
-        'Tên đơn vị': u.name
-      }));
+      const unitRows = uList.map((name, idx) => ({ 'STT': idx + 1, 'Tên đơn vị': name }));
       const wsUnits = XLSX.utils.json_to_sheet(unitRows);
       XLSX.utils.book_append_sheet(wb, wsUnits, 'DonVi');
 
-      // Sheet 3: Danh sách chức vụ hiện có
-      const posRows = (positionsData.length ? positionsData : [{ id: 1, name: 'Đoàn viên' }]).map((p, i) => ({
-        'STT': i + 1,
-        'Tên chức vụ': p.name
-      }));
+      const posRows = pList.map((name, idx) => ({ 'STT': idx + 1, 'Tên chức vụ': name }));
       const wsPos = XLSX.utils.json_to_sheet(posRows);
       XLSX.utils.book_append_sheet(wb, wsPos, 'ChucVu');
 
       XLSX.writeFile(wb, 'file-mau-nhap-tai-khoan.xlsx');
-      showNotice('Đã tải file Excel mẫu tài khoản (có dropdown Đơn vị & Chức vụ).');
+      showNotice('Đã xuất file Excel mẫu với đầy đủ Đơn vị & Chức vụ hiện có.');
     }
 
     function exportUsersExcel() {
