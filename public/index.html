@@ -481,10 +481,23 @@
           <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="16" y2="12"></line></svg>
           Đăng Hoạt Động Mới
         </button>
-        <button id="navItemUsers" class="nav-item hidden" data-tab="users" onclick="navigateTab('users')">
-          <svg class="icon" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
-          Tài Khoản & Phân Quyền
-        </button>
+        <div id="navUsersGroup" class="hidden">
+          <button id="navItemUsers" class="nav-item" data-tab="users" onclick="toggleUsersMenuAndOpen()" style="justify-content:space-between;">
+            <span style="display:flex;align-items:center;gap:9px;">
+              <svg class="icon" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+              Tài Khoản & Phân Quyền
+            </span>
+            <svg id="usersCaret" class="icon" style="transition:transform 0.2s;" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </button>
+          <div id="usersSubMenu" style="padding-left:18px;margin-top:2px;margin-bottom:4px;display:none;">
+            <button type="button" class="nav-item" data-tab="units" onclick="navigateTab('units')" style="padding:7px 10px;font-size:12px;">
+              └─ 1. Đơn vị
+            </button>
+            <button type="button" class="nav-item" data-tab="positions" onclick="navigateTab('positions')" style="padding:7px 10px;font-size:12px;">
+              └─ 2. Chức vụ
+            </button>
+          </div>
+        </div>
       </div>
       <div class="sidebar-profile">
         <div class="user-avatar" id="sidebarAvatar">Đ</div>
@@ -613,111 +626,97 @@
           </form>
         </section>
 
-        <!-- TAB 3: ADMIN USERS + TREE (1. Đơn vị, 2. Chức vụ) -->
+        <!-- TAB 3A: TÀI KHOẢN -->
         <section id="tab-users" class="content-panel hidden">
-          <!-- Tree Directory Tabs inside Tài khoản -->
-          <div class="account-tree-tabs">
-            <button type="button" class="tree-tab-btn active" data-subtab="accounts" onclick="switchAccountSubTab('accounts')">
-              📁 Tài khoản
-            </button>
-            <button type="button" class="tree-tab-btn" data-subtab="tree" onclick="switchAccountSubTab('tree')">
-              🌲 Cây danh mục (1. Đơn vị • 2. Chức vụ)
-            </button>
+          <div class="create-user-compact-box">
+            <form id="createUserForm" class="create-grid-6">
+              <div class="form-group">
+                <label>Họ và tên *</label>
+                <input id="newFullName" class="input-control" type="text" required placeholder="Họ tên..." />
+              </div>
+              <div class="form-group">
+                <label>Tên đăng nhập *</label>
+                <input id="newUsername" class="input-control" type="text" required placeholder="username..." />
+              </div>
+              <div class="form-group">
+                <label>Mật khẩu *</label>
+                <input id="newPassword" class="input-control" type="text" required value="123456" />
+              </div>
+              <div class="form-group">
+                <label>Đơn vị *</label>
+                <select id="newBranchSelect" class="input-control" required></select>
+              </div>
+              <div class="form-group">
+                <label>Chức vụ *</label>
+                <select id="newPositionSelect" class="input-control" required></select>
+              </div>
+              <div class="form-group">
+                <label>Phân quyền *</label>
+                <select id="newRole" class="input-control">
+                  <option value="poster">Người đăng</option>
+                  <option value="approver">Người duyệt</option>
+                  <option value="admin">Quản trị viên</option>
+                </select>
+              </div>
+              <button type="submit" class="btn btn-primary" style="padding:7px 12px;">+ Tạo</button>
+            </form>
           </div>
 
-          <!-- SUB-TAB A: TÀI KHOẢN (Gọn trong 1 trang, tối đa 5 người/trang) -->
-          <div id="subtab-accounts">
-            <div class="create-user-compact-box">
-              <form id="createUserForm" class="create-grid-6">
-                <div class="form-group">
-                  <label>Họ và tên *</label>
-                  <input id="newFullName" class="input-control" type="text" required placeholder="Họ tên..." />
-                </div>
-                <div class="form-group">
-                  <label>Tên đăng nhập *</label>
-                  <input id="newUsername" class="input-control" type="text" required placeholder="username..." />
-                </div>
-                <div class="form-group">
-                  <label>Mật khẩu *</label>
-                  <input id="newPassword" class="input-control" type="text" required value="123456" />
-                </div>
-                <div class="form-group">
-                  <label>Đơn vị *</label>
-                  <select id="newBranchSelect" class="input-control" required></select>
-                </div>
-                <div class="form-group">
-                  <label>Chức vụ *</label>
-                  <select id="newPositionSelect" class="input-control" required></select>
-                </div>
-                <div class="form-group">
-                  <label>Phân quyền *</label>
-                  <select id="newRole" class="input-control">
-                    <option value="poster">Người đăng</option>
-                    <option value="approver">Người duyệt</option>
-                    <option value="admin">Quản trị viên</option>
-                  </select>
-                </div>
-                <button type="submit" class="btn btn-primary" style="padding:7px 12px;">+ Tạo</button>
-              </form>
+          <div class="list-toolbar">
+            <div class="search-box-sm">
+              <svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+              <input id="searchUserInput" type="text" placeholder="Tìm tài khoản, họ tên, đơn vị, chức vụ..." oninput="onSearchUser()" />
             </div>
-
-            <div class="list-toolbar">
-              <div class="search-box-sm">
-                <svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-                <input id="searchUserInput" type="text" placeholder="Tìm tài khoản, họ tên, đơn vị, chức vụ..." oninput="onSearchUser()" />
-              </div>
-              <span id="userCountSummary" style="font-size:11.5px;color:var(--text-sub);font-weight:600;"></span>
-            </div>
-
-            <div class="table-container">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>Đoàn viên / Tài khoản</th>
-                    <th>Đơn vị</th>
-                    <th>Chức vụ</th>
-                    <th>Phân quyền</th>
-                    <th>Trạng thái</th>
-                    <th style="text-align:right;">Thao tác</th>
-                  </tr>
-                </thead>
-                <tbody id="usersTableBody"></tbody>
-              </table>
-            </div>
-
-            <div id="mobileUsersContainer" class="mobile-cards-list"></div>
-
-            <div class="pagination-bar">
-              <span id="paginationInfo">Trang 1</span>
-              <div id="paginationButtons" class="page-btns"></div>
-            </div>
+            <span id="userCountSummary" style="font-size:11.5px;color:var(--text-sub);font-weight:600;"></span>
           </div>
 
-          <!-- SUB-TAB B: CÂY DANH MỤC (1. Đơn vị, 2. Chức vụ) -->
-          <div id="subtab-tree" class="hidden">
-            <div class="tree-grid-2">
-              <!-- 1. Đơn vị -->
-              <div class="tree-card">
-                <h3>1. Đơn vị</h3>
-                <form id="addUnitForm" style="display:flex;gap:6px;">
-                  <input id="newUnitName" class="input-control" type="text" required placeholder="Nhập tên đơn vị mới..." />
-                  <button type="submit" class="btn btn-primary btn-sm">Thêm</button>
-                </form>
-                <ul class="tree-list" id="unitTreeList"></ul>
-              </div>
+          <div class="table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Đoàn viên / Tài khoản</th>
+                  <th>Đơn vị</th>
+                  <th>Chức vụ</th>
+                  <th>Phân quyền</th>
+                  <th>Trạng thái</th>
+                  <th style="text-align:right;">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="usersTableBody"></tbody>
+            </table>
+          </div>
 
-              <!-- 2. Chức vụ -->
-              <div class="tree-card">
-                <h3>2. Chức vụ</h3>
-                <form id="addPositionForm" style="display:flex;gap:6px;">
-                  <input id="newPositionName" class="input-control" type="text" required placeholder="Nhập tên chức vụ mới..." />
-                  <button type="submit" class="btn btn-primary btn-sm">Thêm</button>
-                </form>
-                <ul class="tree-list" id="positionTreeList"></ul>
-              </div>
-            </div>
+          <div id="mobileUsersContainer" class="mobile-cards-list"></div>
+
+          <div class="pagination-bar">
+            <span id="paginationInfo">Trang 1</span>
+            <div id="paginationButtons" class="page-btns"></div>
           </div>
         </section>
+
+        <!-- TAB 3B: 1. ĐƠN VỊ -->
+        <section id="tab-units" class="content-panel hidden">
+          <div class="tree-card" style="background:#fff;border:none;padding:0;">
+            <h3 style="margin-bottom:10px;">1. Đơn vị</h3>
+            <form id="addUnitForm" style="display:flex;gap:8px;max-width:460px;">
+              <input id="newUnitName" class="input-control" type="text" required placeholder="Nhập tên đơn vị mới..." />
+              <button type="submit" class="btn btn-primary">Thêm</button>
+            </form>
+            <ul class="tree-list" id="unitTreeList" style="max-width:560px;"></ul>
+          </div>
+        </section>
+
+        <!-- TAB 3C: 2. CHỨC VỤ -->
+        <section id="tab-positions" class="content-panel hidden">
+          <div class="tree-card" style="background:#fff;border:none;padding:0;">
+            <h3 style="margin-bottom:10px;">2. Chức vụ</h3>
+            <form id="addPositionForm" style="display:flex;gap:8px;max-width:460px;">
+              <input id="newPositionName" class="input-control" type="text" required placeholder="Nhập tên chức vụ mới..." />
+              <button type="submit" class="btn btn-primary">Thêm</button>
+            </form>
+            <ul class="tree-list" id="positionTreeList" style="max-width:560px;"></ul>
+          </div>
+        </section>        </section>
       </main>
     </div>
 
@@ -923,7 +922,7 @@
       const isAdmin = currentUser.role === 'admin';
       document.getElementById('navItemPost').classList.toggle('hidden', !canPost);
       document.getElementById('mobileNavPost').classList.toggle('hidden', !canPost);
-      document.getElementById('navItemUsers').classList.toggle('hidden', !isAdmin);
+      document.getElementById('navUsersGroup').classList.toggle('hidden', !isAdmin);
       document.getElementById('mobileNavUsers').classList.toggle('hidden', !isAdmin);
       document.getElementById('formBranchInput').value = currentUser.branch || '';
 
@@ -940,24 +939,42 @@
       showNotice('Đã làm mới dữ liệu.');
     }
 
-    function navigateTab(tabKey) {
-      toggleDrawer(false);
-      document.querySelectorAll('.nav-item').forEach((n) => n.classList.toggle('active', n.dataset.tab === tabKey));
-      document.querySelectorAll('.bottom-nav-btn').forEach((n) => n.classList.toggle('active', n.dataset.tab === tabKey));
-      document.getElementById('tab-activities').classList.toggle('hidden', tabKey !== 'activities');
-      document.getElementById('tab-post').classList.toggle('hidden', tabKey !== 'post');
-      document.getElementById('tab-users').classList.toggle('hidden', tabKey !== 'users');
+    function setUsersSubMenuOpen(open) {
+      const subMenu = document.getElementById('usersSubMenu');
+      const caret = document.getElementById('usersCaret');
+      if (!subMenu) return;
+      subMenu.style.display = open ? 'block' : 'none';
+      if (caret) caret.style.transform = open ? 'rotate(180deg)' : 'rotate(0deg)';
+    }
 
-      if (tabKey === 'users' && currentUser.role === 'admin') {
-        switchAccountSubTab('accounts');
-        loadCatalogAndUsers();
+    function toggleUsersMenuAndOpen() {
+      const subMenu = document.getElementById('usersSubMenu');
+      const currentlyOpen = subMenu && subMenu.style.display === 'block';
+      const isUsersTabActive = !document.getElementById('tab-users').classList.contains('hidden');
+      if (!isUsersTabActive) {
+        setUsersSubMenuOpen(true);
+        navigateTab('users');
+      } else {
+        setUsersSubMenuOpen(!currentlyOpen);
       }
     }
 
-    function switchAccountSubTab(sub) {
-      document.querySelectorAll('.tree-tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.subtab === sub));
-      document.getElementById('subtab-accounts').classList.toggle('hidden', sub !== 'accounts');
-      document.getElementById('subtab-tree').classList.toggle('hidden', sub !== 'tree');
+    function navigateTab(tabKey) {
+      toggleDrawer(false);
+      document.querySelectorAll('.nav-item').forEach((n) => n.classList.toggle('active', n.dataset.tab === tabKey));
+      document.querySelectorAll('.bottom-nav-btn').forEach((n) => n.classList.toggle('active', n.dataset.tab === tabKey === 'users'));
+      document.getElementById('tab-activities').classList.toggle('hidden', tabKey !== 'activities');
+      document.getElementById('tab-post').classList.toggle('hidden', tabKey !== 'post');
+      document.getElementById('tab-users').classList.toggle('hidden', tabKey !== 'users');
+      document.getElementById('tab-units').classList.toggle('hidden', tabKey !== 'units');
+      document.getElementById('tab-positions').classList.toggle('hidden', tabKey !== 'positions');
+
+      if (tabKey === 'users' || tabKey === 'units' || tabKey === 'positions') {
+        setUsersSubMenuOpen(true);
+        if (currentUser && currentUser.role === 'admin') {
+          loadCatalogAndUsers();
+        }
+      }
     }
 
     // ACTIVITIES
