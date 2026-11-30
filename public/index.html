@@ -36,22 +36,123 @@
     .icon { width: 15px; height: 15px; stroke-width: 2; stroke: currentColor; fill: none; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle; flex-shrink: 0; }
     .icon-lg { width: 20px; height: 20px; }
 
-    /* LOGIN SCREEN */
+    /* LOGIN SCREEN - 2-COLUMN MODERN SPLIT / RIGHT-ALIGNED FORM */
     .login-container {
       min-height: 100vh;
       display: flex;
       align-items: center;
+      justify-content: space-between;
+      padding: 40px 60px;
+      background: linear-gradient(135deg, #0b1e36 0%, #003b7a 50%, #0284c7 100%);
+      position: relative;
+      overflow: hidden;
+    }
+    .login-container::before {
+      content: '';
+      position: absolute;
+      top: -150px;
+      left: -150px;
+      width: 500px;
+      height: 500px;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.25) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .login-container::after {
+      content: '';
+      position: absolute;
+      bottom: -150px;
+      right: 15%;
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(2, 132, 199, 0.2) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    /* Left Hero / Brand Showcase */
+    .login-hero-showcase {
+      flex: 1;
+      max-width: 650px;
+      color: #ffffff;
+      padding-right: 40px;
+      z-index: 2;
+    }
+    .hero-badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 6px 16px;
+      border-radius: var(--radius-pill);
+      font-size: 14.5px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+      backdrop-filter: blur(8px);
+    }
+    .hero-main-heading {
+      font-size: 38px;
+      font-weight: 900;
+      line-height: 1.25;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+      letter-spacing: 1px;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+    }
+    .hero-main-heading span {
+      background: linear-gradient(135deg, #38bdf8 0%, #ffffff 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      display: block;
+    }
+    .hero-sub-text {
+      font-size: 16px;
+      line-height: 1.6;
+      color: #e0f2fe;
+      margin-bottom: 30px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .hero-features-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .hero-feature-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #f0f9ff;
+    }
+    .hero-feature-icon {
+      width: 32px;
+      height: 32px;
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255,255,255,0.3);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
       justify-content: center;
-      padding: 16px;
-      background: radial-gradient(circle at 15% 15%, #0052cc 0%, #0369a1 45%, #0f172a 100%);
+      font-size: 16px;
+    }
+
+    /* Right Login Card (All UPPERCASE) */
+    .login-box-wrapper {
+      width: 100%;
+      max-width: 440px;
+      z-index: 2;
     }
     .login-box {
-      width: 100%;
-      max-width: 400px;
       background: #ffffff;
-      border-radius: var(--radius-lg);
-      padding: 26px 24px;
-      box-shadow: var(--shadow-lg);
+      border-radius: 16px;
+      padding: 34px 30px;
+      box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.8);
     }
     .badge-tag {
       display: inline-flex;
@@ -59,57 +160,111 @@
       gap: 6px;
       background: #e0f2fe;
       color: #0369a1;
-      font-size: 16px;
-      font-weight: 700;
-      padding: 3px 10px;
+      font-size: 14px;
+      font-weight: 800;
+      padding: 4px 12px;
       border-radius: var(--radius-pill);
-      margin-bottom: 10px;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
     }
-    .login-box h1 { font-size: 22px; font-weight: 800; color: #0f172a; margin-bottom: 4px; }
-    .login-box p.sub { font-size: 17.5px; color: var(--text-sub); margin-bottom: 18px; }
-
-    .form-group { margin-bottom: 10px; width: 100%; }
-    .form-group label { display: block; font-size: 14.5px; font-weight: 600; color: #334155; margin-bottom: 4px; }
-    .input-control, select.input-control, textarea.input-control {
-      width: 100%;
-      padding: 9px 12px;
-      font-size: 15.5px;
-      border: 1.2px solid var(--border);
-      border-radius: var(--radius-sm);
-      background: #fff;
+    .login-box h1 {
+      font-size: 24px;
+      font-weight: 900;
       color: #0f172a;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      line-height: 1.25;
     }
-    .input-control:focus { outline: none; border-color: var(--primary); }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 8px 14px;
-      border-radius: var(--radius-sm);
-      font-size: 15.5px;
+    .login-box p.sub {
+      font-size: 14px;
+      color: var(--text-sub);
+      margin-bottom: 22px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      line-height: 1.45;
       font-weight: 600;
-      cursor: pointer;
-      border: none;
-      transition: all 0.15s ease;
-      white-space: nowrap;
     }
-    .btn-block { width: 100%; }
-    .btn-primary { background: var(--primary-gradient); color: #fff; }
-    .btn-primary:hover { filter: brightness(1.06); }
-    .btn-success { background: #059669; color: #fff; }
-    .btn-danger { background: #dc2626; color: #fff; }
-    .btn-warning { background: #d97706; color: #fff; }
-    .btn-info { background: #0284c7; color: #fff; }
-    .btn-outline { background: #fff; color: #334155; border: 1.2px solid var(--border); }
-    .btn-outline:hover { background: #f8fafc; }
-    .btn-sm { padding: 6px 11px; font-size: 15px; border-radius: 6px; }
+    .login-box .form-group label {
+      font-size: 14px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: #1e293b;
+      margin-bottom: 6px;
+    }
+    .login-box .input-control {
+      padding: 10px 14px;
+      font-size: 15.5px;
+      border-radius: 8px;
+    }
+    .login-box button[type="submit"] {
+      padding: 11px 16px;
+      font-size: 16px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      border-radius: 8px;
+      box-shadow: 0 4px 14px rgba(2, 132, 199, 0.4);
+      margin-top: 6px;
+    }
+    .quick-logins {
+      margin-top: 22px;
+      padding-top: 16px;
+      border-top: 1.5px dashed var(--border);
+    }
+    .quick-logins span {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text-sub);
+      display: block;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .chips-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .chip {
+      background: #f1f5f9;
+      border: 1.2px solid var(--border);
+      color: #1e293b;
+      font-size: 13.5px;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      transition: all 0.15s ease;
+    }
+    .chip:hover {
+      background: #e2e8f0;
+      border-color: #cbd5e1;
+    }
 
-    .quick-logins { margin-top: 16px; padding-top: 12px; border-top: 1px dashed var(--border); }
-    .quick-logins span { font-size: 16.5px; font-weight: 600; color: var(--text-sub); display: block; margin-bottom: 6px; }
-    .chips-group { display: flex; flex-wrap: wrap; gap: 6px; }
-    .chip { background: #f1f5f9; border: 1px solid var(--border); color: #334155; font-size: 16.5px; padding: 4px 9px; border-radius: var(--radius-pill); cursor: pointer; font-weight: 600; }
+    @media (max-width: 992px) {
+      .login-container {
+        flex-direction: column;
+        justify-content: center;
+        padding: 30px 20px;
+        gap: 30px;
+      }
+      .login-hero-showcase {
+        max-width: 100%;
+        padding-right: 0;
+        text-align: center;
+      }
+      .hero-features-list {
+        display: none;
+      }
+      .login-box-wrapper {
+        max-width: 100%;
+      }
+    }
 
     /* APP SHELL */
     .app-root { display: flex; min-height: 100vh; width: 100%; }
@@ -513,28 +668,59 @@
 
   <!-- 1. LOGIN VIEW -->
   <div id="loginView" class="login-container">
-    <div class="login-box">
-      <div class="badge-tag">ĐOÀN THANH NIÊN • CƠ SỞ</div>
-      <h1>Hệ Thống Quản Lý Đoàn Viên</h1>
-      <p class="sub">Đăng nhập tài khoản để quản lý đoàn viên, đơn vị, chức vụ và hoạt động.</p>
-      <div id="loginError" class="alert-banner error hidden"></div>
-      <form id="loginForm">
-        <div class="form-group">
-          <label for="loginUsername">Tên đăng nhập</label>
-          <input id="loginUsername" type="text" class="input-control" placeholder="Nhập tên tài khoản..." required />
+    <!-- LEFT HERO SHOWCASE -->
+    <div class="login-hero-showcase">
+      <div class="hero-badge-pill">
+        <span>⭐ ĐOÀN THANH NIÊN CỘNG SẢN HỒ CHÍ MINH</span>
+      </div>
+      <h1 class="hero-main-heading">
+        HỆ THỐNG QUẢN LÝ
+        <span>ĐOÀN VIÊN & PHONG TRÀO CƠ SỞ</span>
+      </h1>
+      <p class="hero-sub-text">
+        NỀN TẢNG SỐ HÓA CÔNG TÁC QUẢN LÝ ĐOÀN VIÊN, PHÂN QUYỀN ĐƠN VỊ, CHỨC VỤ VÀ PHÊ DUYỆT HOẠT ĐỘNG THANH NIÊN
+      </p>
+      <div class="hero-features-list">
+        <div class="hero-feature-item">
+          <div class="hero-feature-icon">👥</div>
+          <span>QUẢN LÝ ĐOÀN VIÊN & PHÂN CẤP ĐƠN VỊ - CHỨC VỤ</span>
         </div>
-        <div class="form-group">
-          <label for="loginPassword">Mật khẩu</label>
-          <input id="loginPassword" type="password" class="input-control" placeholder="Nhập mật khẩu..." required />
+        <div class="hero-feature-item">
+          <div class="hero-feature-icon">📑</div>
+          <span>XUẤT NHẬP DỮ LIỆU EXCEL TỰ ĐỘNG CÓ DROPDOWN CHUẨN</span>
         </div>
-        <button type="submit" class="btn btn-primary btn-block">Đăng Nhập Hệ Thống</button>
-      </form>
-      <div class="quick-logins">
-        <span>Tài khoản mẫu (Mật khẩu: <code>123456</code>):</span>
-        <div class="chips-group">
-          <button type="button" class="chip" onclick="fillDemo('admin', '123456')">Quản trị (admin)</button>
-          <button type="button" class="chip" onclick="fillDemo('duyetbai', '123456')">Người duyệt (duyetbai)</button>
-          <button type="button" class="chip" onclick="fillDemo('dangbai1', '123456')">Người đăng (dangbai1)</button>
+        <div class="hero-feature-item">
+          <div class="hero-feature-icon">⚡</div>
+          <span>ĐĂNG KÝ VÀ PHÊ DUYỆT KẾ HOẠCH HOẠT ĐỘNG NHANH CHÓNG</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT LOGIN BOX (ALL UPPERCASE & EYE-CATCHING) -->
+    <div class="login-box-wrapper">
+      <div class="login-box">
+        <div class="badge-tag">CỔNG ĐĂNG NHẬP HỆ THỐNG</div>
+        <h1>ĐĂNG NHẬP TÀI KHOẢN</h1>
+        <p class="sub">VUI LÒNG ĐĂNG NHẬP ĐỂ TRUY CẬP HỆ THỐNG QUẢN LÝ</p>
+        <div id="loginError" class="alert-banner error hidden"></div>
+        <form id="loginForm">
+          <div class="form-group">
+            <label for="loginUsername">TÊN ĐĂNG NHẬP *</label>
+            <input id="loginUsername" type="text" class="input-control" placeholder="NHẬP TÊN TÀI KHOẢN..." required />
+          </div>
+          <div class="form-group">
+            <label for="loginPassword">MẬT KHẨU *</label>
+            <input id="loginPassword" type="password" class="input-control" placeholder="NHẬP MẬT KHẨU..." required />
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">ĐĂNG NHẬP HỆ THỐNG</button>
+        </form>
+        <div class="quick-logins">
+          <span>TÀI KHOẢN MẪU TRẢI NGHIỆM (MẬT KHẨU: 123456):</span>
+          <div class="chips-group">
+            <button type="button" class="chip" onclick="fillDemo('admin', '123456')">QUẢN TRỊ (ADMIN)</button>
+            <button type="button" class="chip" onclick="fillDemo('duyetbai', '123456')">NGƯỜI DUYỆT (DUYETBAI)</button>
+            <button type="button" class="chip" onclick="fillDemo('dangbai1', '123456')">NGƯỜI ĐĂNG (DANGBai1)</button>
+          </div>
         </div>
       </div>
     </div>
