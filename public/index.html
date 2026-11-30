@@ -1417,7 +1417,25 @@
       }
     }
 
-        // EXCEL QUẢN LÝ TÀI KHOẢN (Loại bỏ cột Trạng thái, thêm Sheet Đơn vị và Chức vụ để chọn)
+        // EXCEL QUẢN LÝ TÀI KHOẢN (Đã bỏ cột Phân quyền & Trạng thái, thêm Dropdown Đơn vị & Chức vụ)
+    function applyDropdownValidation(ws, unitList, posList) {
+      // Helper applying Data Validation in SheetJS
+      ws['!dataValidation'] = [
+        {
+          sqref: 'E2:E500',
+          type: 'list',
+          formula1: 'DonVi!$B$2:$B$' + Math.max(2, unitList.length + 1),
+          showDropDown: true
+        },
+        {
+          sqref: 'F2:F500',
+          type: 'list',
+          formula1: 'ChucVu!$B$2:$B$' + Math.max(2, posList.length + 1),
+          showDropDown: true
+        }
+      ];
+    }
+
     function downloadUserTemplateExcel() {
       if (typeof XLSX === 'undefined') {
         showNotice('Không tải được thư viện Excel.', true);
@@ -1430,8 +1448,7 @@
           'Tên đăng nhập': 'nguyenvanan',
           'Mật khẩu': '123456',
           'Đơn vị': unitsData[0]?.name || 'Chi Đoàn Cơ Sở',
-          'Chức vụ': positionsData[0]?.name || 'Đoàn viên',
-          'Phân quyền': 'Người đăng'
+          'Chức vụ': positionsData[0]?.name || 'Đoàn viên'
         },
         {
           'STT': 2,
@@ -1439,15 +1456,15 @@
           'Tên đăng nhập': 'tranthibich',
           'Mật khẩu': '123456',
           'Đơn vị': unitsData[1]?.name || (unitsData[0]?.name || 'Chi Đoàn Cơ Sở'),
-          'Chức vụ': positionsData[1]?.name || (positionsData[0]?.name || 'Ủy viên BCH'),
-          'Phân quyền': 'Người duyệt'
+          'Chức vụ': positionsData[1]?.name || (positionsData[0]?.name || 'Bí thư Đoàn')
         }
       ];
 
       const wb = XLSX.utils.book_new();
 
-      // Sheet 1: Danh sách tài khoản mẫu (không có cột Trạng thái)
+      // Sheet 1: Danh sách tài khoản mẫu (không có Phân quyền và Trạng thái)
       const wsUsers = XLSX.utils.json_to_sheet(sampleRows);
+      applyDropdownValidation(wsUsers, unitsData, positionsData);
       XLSX.utils.book_append_sheet(wb, wsUsers, 'DanhSachTaiKhoan');
 
       // Sheet 2: Danh sách đơn vị hiện có
@@ -1467,7 +1484,7 @@
       XLSX.utils.book_append_sheet(wb, wsPos, 'ChucVu');
 
       XLSX.writeFile(wb, 'file-mau-nhap-tai-khoan.xlsx');
-      showNotice('Đã tải file Excel mẫu tài khoản.');
+      showNotice('Đã tải file Excel mẫu tài khoản (có dropdown Đơn vị & Chức vụ).');
     }
 
     function exportUsersExcel() {
@@ -1475,21 +1492,21 @@
         showNotice('Không tải được thư viện Excel.', true);
         return;
       }
-      // Bỏ cột Trạng thái theo yêu cầu
+      // Bỏ cột Phân quyền và Trạng thái theo yêu cầu
       const rows = usersData.map((u, idx) => ({
         'STT': idx + 1,
         'Họ và tên': u.fullName || '',
         'Tên đăng nhập': u.username || '',
         'Mật khẩu': '123456',
         'Đơn vị': u.branch || '',
-        'Chức vụ': u.position || 'Đoàn viên',
-        'Phân quyền': ROLES[u.role]?.name || u.role
+        'Chức vụ': u.position || 'Đoàn viên'
       }));
 
       const wb = XLSX.utils.book_new();
 
       // Sheet 1: Danh sách tài khoản
       const ws = XLSX.utils.json_to_sheet(rows);
+      applyDropdownValidation(ws, unitsData, positionsData);
       XLSX.utils.book_append_sheet(wb, ws, 'DanhSachTaiKhoan');
 
       // Sheet 2: Sheet Đơn vị đã thêm
@@ -1552,7 +1569,9 @@
           const password = String(r['Mật khẩu'] || r['Mat khau'] || r['password'] || '123456').trim() || '123456';
           const branch = String(r['Đơn vị'] || r['Don vi'] || r['branch'] || (unitsData[0]?.name || 'Chi Đoàn Cơ Sở')).trim();
           const position = String(r['Chức vụ'] || r['Chuc vu'] || r['position'] || (positionsData[0]?.name || 'Đoàn viên')).trim();
-          const role = normalizeRole(r['Phân quyền'] || r['Phan quyen'] || r['role']);
+          const role = r['Phân quyền'] || r['Phan quyen'] || r['role']
+            ? normalizeRole(r['Phân quyền'] || r['Phan quyen'] || r['role'])
+            : ((position.includes('Bí thư') || position.includes('Bi thu') || position.includes('Phó Bí thư')) ? 'approver' : 'poster');
 
           if (!fullName || !username) {
             failed++;
