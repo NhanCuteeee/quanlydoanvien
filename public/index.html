@@ -427,6 +427,85 @@
       .mobile-cards-list { display: flex; }
       .search-box-sm { width: 100%; }
     }
+
+    /* POPUP NOTIFICATION & CONFIRM MODAL */
+    .popup-toast-container {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 99999;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: 380px;
+      width: calc(100% - 40px);
+      pointer-events: none;
+    }
+    .popup-toast {
+      pointer-events: auto;
+      background: #ffffff;
+      border-radius: 10px;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.15), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+      border: 1.5px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      animation: popupSlideIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      transition: all 0.2s ease;
+    }
+    .popup-toast.success { border-left: 5px solid #10b981; }
+    .popup-toast.error { border-left: 5px solid #ef4444; }
+    .popup-toast.info { border-left: 5px solid #0284c7; }
+    .popup-toast-icon { font-size: 20px; flex-shrink: 0; line-height: 1; margin-top: 2px; }
+    .popup-toast-content { flex: 1; }
+    .popup-toast-title { font-weight: 800; font-size: 14.5px; color: #0f172a; margin-bottom: 2px; }
+    .popup-toast-msg { font-size: 13.5px; color: #475569; line-height: 1.35; }
+    .popup-toast-close { background: none; border: none; font-size: 18px; color: #94a3b8; cursor: pointer; padding: 0 4px; line-height: 1; }
+    .popup-toast-close:hover { color: #0f172a; }
+
+    @keyframes popupSlideIn {
+      from { transform: translateX(110%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    @keyframes popupFadeOut {
+      from { transform: translateX(0); opacity: 1; }
+      to { transform: translateX(110%); opacity: 0; }
+    }
+
+    /* Confirm Modal Popup */
+    .confirm-modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100000;
+      backdrop-filter: blur(2px);
+    }
+    .confirm-modal-box {
+      background: #fff;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 20px 25px -5px rgba(0,0,0,0.25);
+      padding: 20px;
+      animation: popupZoomIn 0.2s ease forwards;
+    }
+    @keyframes popupZoomIn {
+      from { transform: scale(0.92); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .confirm-modal-header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .confirm-modal-icon { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+    .confirm-modal-icon.warning { background: #fef3c7; color: #d97706; }
+    .confirm-modal-icon.danger { background: #fee2e2; color: #dc2626; }
+    .confirm-modal-title { font-size: 16.5px; font-weight: 800; color: #0f172a; }
+    .confirm-modal-body { font-size: 14px; color: #475569; margin-bottom: 20px; line-height: 1.45; }
+    .confirm-modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
+
   </style>
 </head>
 <body>
@@ -855,15 +934,6 @@
       document.getElementById('drawerOverlay').classList.toggle('active', !!open);
     }
 
-    function showNotice(msg, isError = false) {
-      const b = document.getElementById('noticeBanner');
-      b.textContent = msg;
-      b.className = 'alert-banner ' + (isError ? 'error' : 'success');
-      b.classList.remove('hidden');
-      clearTimeout(b._t);
-      b._t = setTimeout(() => b.classList.add('hidden'), 3500);
-    }
-
     async function fetchAPI(url, opts = {}) {
       const headers = Object.assign({ 'Content-Type': 'application/json' }, opts.headers || {});
       if (authToken) headers['Authorization'] = 'Bearer ' + authToken;
@@ -1104,15 +1174,16 @@
       document.getElementById('formBranchInput').value = currentUser ? currentUser.branch : '';
     }
 
-    async function deleteActivity(id) {
-      if (!confirm('Xóa hoạt động này?')) return;
-      try {
-        await fetchAPI(`/api/activities/${id}`, { method: 'DELETE' });
-        showNotice('Đã xóa hoạt động.');
-        await loadActivities();
-      } catch (err) {
-        showNotice(err.message, true);
-      }
+    function deleteActivity(id) {
+      showConfirm('Xác nhận xóa', 'Bạn có chắc chắn muốn xóa hoạt động này không?', async () => {
+        try {
+          await fetchAPI(`/api/activities/${id}`, { method: 'DELETE' });
+          showPopup('Đã xóa hoạt động thành công.');
+          await loadActivities();
+        } catch (err) {
+          showPopup(err.message, 'error');
+        }
+      });
     }
 
     function openReviewModal(id) {
@@ -1204,15 +1275,16 @@
       }
     });
 
-    async function deleteUnit(id) {
-      if (!confirm('Xóa đơn vị này?')) return;
-      try {
-        await fetchAPI(`/api/units/${id}`, { method: 'DELETE' });
-        showNotice('Đã xóa đơn vị.');
-        await loadCatalogAndUsers();
-      } catch (err) {
-        showNotice(err.message, true);
-      }
+    function deleteUnit(id) {
+      showConfirm('Xóa Đơn vị', 'Bạn có chắc chắn muốn xóa đơn vị này không?', async () => {
+        try {
+          await fetchAPI(`/api/units/${id}`, { method: 'DELETE' });
+          showPopup('Đã xóa đơn vị thành công.');
+          await loadCatalogAndUsers();
+        } catch (err) {
+          showPopup(err.message, 'error');
+        }
+      });
     }
 
     document.getElementById('addPositionForm').addEventListener('submit', async (e) => {
@@ -1227,15 +1299,16 @@
       }
     });
 
-    async function deletePosition(id) {
-      if (!confirm('Xóa chức vụ này?')) return;
-      try {
-        await fetchAPI(`/api/positions/${id}`, { method: 'DELETE' });
-        showNotice('Đã xóa chức vụ.');
-        await loadCatalogAndUsers();
-      } catch (err) {
-        showNotice(err.message, true);
-      }
+    function deletePosition(id) {
+      showConfirm('Xóa Chức vụ', 'Bạn có chắc chắn muốn xóa chức vụ này không?', async () => {
+        try {
+          await fetchAPI(`/api/positions/${id}`, { method: 'DELETE' });
+          showPopup('Đã xóa chức vụ thành công.');
+          await loadCatalogAndUsers();
+        } catch (err) {
+          showPopup(err.message, 'error');
+        }
+      });
     }
 
     function getFilteredUsers() {
@@ -1386,25 +1459,27 @@
       }
     });
 
-    async function resetUserPassword(userId, username) {
-      if (!confirm(`Đặt lại mật khẩu của @${username} về mặc định "123456"?`)) return;
-      try {
-        await fetchAPI(`/api/users/${userId}/reset-password`, { method: 'POST' });
-        showNotice(`Đã đặt lại mật khẩu @${username} về "123456".`);
-      } catch (err) {
-        showNotice(err.message, true);
-      }
+    function resetUserPassword(userId, username) {
+      showConfirm('Đặt lại mật khẩu', `Bạn có chắc muốn đặt lại mật khẩu của @${username} về "123456"?`, async () => {
+        try {
+          await fetchAPI(`/api/users/${userId}/reset-password`, { method: 'POST' });
+          showPopup(`Đã đặt lại mật khẩu cho @${username} về "123456".`);
+        } catch (err) {
+          showPopup(err.message, 'error');
+        }
+      }, false);
     }
 
-    async function deleteUserAccount(userId, username) {
-      if (!confirm(`Xóa vĩnh viễn tài khoản @${username}?`)) return;
-      try {
-        await fetchAPI(`/api/users/${userId}`, { method: 'DELETE' });
-        showNotice(`Đã xóa tài khoản @${username}.`);
-        await loadCatalogAndUsers();
-      } catch (err) {
-        showNotice(err.message, true);
-      }
+    function deleteUserAccount(userId, username) {
+      showConfirm('Xóa tài khoản', `Bạn có chắc chắn muốn xóa vĩnh viễn tài khoản @${username}?`, async () => {
+        try {
+          await fetchAPI(`/api/users/${userId}`, { method: 'DELETE' });
+          showPopup(`Đã xóa vĩnh viễn tài khoản @${username}.`);
+          await loadCatalogAndUsers();
+        } catch (err) {
+          showPopup(err.message, 'error');
+        }
+      });
     }
 
     async function toggleUserStatus(id, active) {
@@ -1417,272 +1492,119 @@
       }
     }
 
-        // EXCEL QUẢN LÝ TÀI KHOẢN (Đã bỏ cột Phân quyền & Trạng thái, thêm Dropdown Đơn vị & Chức vụ)
-    function applyDropdownValidation(ws, unitList, posList) {
-      // Helper applying Data Validation in SheetJS
-      ws['!dataValidation'] = [
-        {
-          sqref: 'E2:E500',
-          type: 'list',
-          formula1: 'DonVi!$B$2:$B$' + Math.max(2, unitList.length + 1),
-          showDropDown: true
-        },
-        {
-          sqref: 'F2:F500',
-          type: 'list',
-          formula1: 'ChucVu!$B$2:$B$' + Math.max(2, posList.length + 1),
-          showDropDown: true
+    
+    // POPUP SYSTEM (Thay thế toàn bộ alert / confirm / inline notice)
+    function showPopup(msg, type = 'success', title = '') {
+      const container = document.getElementById('popupToastContainer');
+      if (!container) return;
+      const toast = document.createElement('div');
+      toast.className = 'popup-toast ' + (type === true || type === 'error' ? 'error' : (type === 'info' ? 'info' : 'success'));
+      
+      let icon = '✅';
+      let defTitle = 'Thành công';
+      if (type === true || type === 'error') {
+        icon = '❌';
+        defTitle = 'Thông báo lỗi';
+      } else if (type === 'info') {
+        icon = 'ℹ️';
+        defTitle = 'Thông báo';
+      }
+
+      toast.innerHTML = `
+        <div class="popup-toast-icon">${icon}</div>
+        <div class="popup-toast-content">
+          <div class="popup-toast-title">${escapeHtml(title || defTitle)}</div>
+          <div class="popup-toast-msg">${escapeHtml(msg)}</div>
+        </div>
+        <button type="button" class="popup-toast-close" onclick="closeToast(this)">&times;</button>
+      `;
+
+      container.appendChild(toast);
+      setTimeout(() => {
+        closeToast(toast.querySelector('.popup-toast-close'));
+      }, 4500);
+    }
+
+    function closeToast(btn) {
+      if (!btn) return;
+      const toast = btn.closest ? btn.closest('.popup-toast') : btn;
+      if (!toast) return;
+      toast.style.animation = 'popupFadeOut 0.25s forwards';
+      setTimeout(() => {
+        if (toast.parentNode) toast.parentNode.removeChild(toast);
+      }, 250);
+    }
+
+    function showNotice(msg, isError = false) {
+      showPopup(msg, isError ? 'error' : 'success');
+    }
+
+    let onConfirmCallback = null;
+    function showConfirm(title, message, onOk, isDanger = true) {
+      const modal = document.getElementById('confirmModalOverlay');
+      document.getElementById('confirmModalTitle').textContent = title;
+      document.getElementById('confirmModalMessage').textContent = message;
+      const okBtn = document.getElementById('confirmModalOkBtn');
+      okBtn.className = 'btn ' + (isDanger ? 'btn-danger' : 'btn-primary');
+      modal.classList.remove('hidden');
+
+      onConfirmCallback = onOk;
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirmModalOverlay').classList.add('hidden');
+      onConfirmCallback = null;
+    }
+
+    document.getElementById('confirmModalCancelBtn').addEventListener('click', closeConfirmModal);
+    document.getElementById('confirmModalOkBtn').addEventListener('click', () => {
+      const cb = onConfirmCallback;
+      closeConfirmModal();
+      if (cb) cb();
+    });
+
+    // TẢI FILE EXCEL ĐỘNG TỪ SERVER VỚI DROPDOWN THẬT
+    async function downloadFileFromApi(url, defaultFilename) {
+      try {
+        showPopup('Đang tạo file Excel có sẵn Dropdown Đơn vị & Chức vụ...', 'info', 'Đang xử lý');
+        const res = await fetch(API + url + '?token=' + encodeURIComponent(authToken), {
+          headers: { 'Authorization': 'Bearer ' + authToken }
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err.error || 'Lỗi tải file từ máy chủ.');
         }
-      ];
+        const blob = await res.blob();
+        const blobUrl = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = blobUrl;
+        a.download = defaultFilename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        window.URL.revokeObjectURL(blobUrl);
+        showPopup('Đã tải file Excel thành công! Mở file để chọn Dropdown.', 'success', 'Hoàn tất');
+      } catch (err) {
+        showPopup(err.message, 'error', 'Lỗi xuất file');
+      }
     }
 
     function downloadUserTemplateExcel() {
-      if (typeof XLSX === 'undefined') {
-        showNotice('Không tải được thư viện Excel.', true);
-        return;
-      }
-      const uList = unitsData.length ? unitsData.map((u) => u.name) : ['Ban Chấp Hành', 'Ban Thường Vụ'];
-      const pList = positionsData.length ? positionsData.map((p) => p.name) : ['Bí thư Đoàn Trường', 'Phó Bí thư Đoàn trường', 'Ủy viên Ban chấp hành', 'Ủy viên Ban Thường vụ', 'Bí thư Chi đoàn', 'Phó Bí thư Chi Đoàn', 'Ủy viên'];
-
-      const sampleRows = [
-        {
-          'STT': 1,
-          'Họ và tên': 'Nguyễn Văn An',
-          'Tên đăng nhập': 'nguyenvanan',
-          'Mật khẩu': '123456',
-          'Đơn vị': uList[0] || '',
-          'Chức vụ': pList[0] || ''
-        },
-        {
-          'STT': 2,
-          'Họ và tên': 'Trần Thị Bích',
-          'Tên đăng nhập': 'tranthibich',
-          'Mật khẩu': '123456',
-          'Đơn vị': uList[1] || uList[0] || '',
-          'Chức vụ': pList[1] || pList[0] || ''
-        }
-      ];
-
-      const wb = XLSX.utils.book_new();
-      const wsUsers = XLSX.utils.json_to_sheet(sampleRows);
-      applyDropdownValidation(wsUsers, unitsData.length ? unitsData : uList.map((n) => ({ name: n })), positionsData.length ? positionsData : pList.map((n) => ({ name: n })));
-      XLSX.utils.book_append_sheet(wb, wsUsers, 'DanhSachTaiKhoan');
-
-      const unitRows = uList.map((name, idx) => ({ 'STT': idx + 1, 'Tên đơn vị': name }));
-      const wsUnits = XLSX.utils.json_to_sheet(unitRows);
-      XLSX.utils.book_append_sheet(wb, wsUnits, 'DonVi');
-
-      const posRows = pList.map((name, idx) => ({ 'STT': idx + 1, 'Tên chức vụ': name }));
-      const wsPos = XLSX.utils.json_to_sheet(posRows);
-      XLSX.utils.book_append_sheet(wb, wsPos, 'ChucVu');
-
-      XLSX.writeFile(wb, 'file-mau-nhap-tai-khoan.xlsx');
-      showNotice('Đã xuất file Excel mẫu với đầy đủ Đơn vị & Chức vụ hiện có.');
+      downloadFileFromApi('/api/excel/template-users', 'file-mau-nhap-tai-khoan.xlsx');
     }
 
     function exportUsersExcel() {
-      if (typeof XLSX === 'undefined') {
-        showNotice('Không tải được thư viện Excel.', true);
-        return;
-      }
-      // Bỏ cột Phân quyền và Trạng thái theo yêu cầu
-      const rows = usersData.map((u, idx) => ({
-        'STT': idx + 1,
-        'Họ và tên': u.fullName || '',
-        'Tên đăng nhập': u.username || '',
-        'Mật khẩu': '123456',
-        'Đơn vị': u.branch || '',
-        'Chức vụ': u.position || 'Đoàn viên'
-      }));
-
-      const wb = XLSX.utils.book_new();
-
-      // Sheet 1: Danh sách tài khoản
-      const ws = XLSX.utils.json_to_sheet(rows);
-      applyDropdownValidation(ws, unitsData, positionsData);
-      XLSX.utils.book_append_sheet(wb, ws, 'DanhSachTaiKhoan');
-
-      // Sheet 2: Sheet Đơn vị đã thêm
-      const unitRows = (unitsData.length ? unitsData : [{ id: 1, name: 'Chi Đoàn Cơ Sở' }]).map((u, i) => ({
-        'STT': i + 1,
-        'Tên đơn vị': u.name
-      }));
-      const wsUnits = XLSX.utils.json_to_sheet(unitRows);
-      XLSX.utils.book_append_sheet(wb, wsUnits, 'DonVi');
-
-      // Sheet 3: Sheet Chức vụ đã thêm
-      const posRows = (positionsData.length ? positionsData : [{ id: 1, name: 'Đoàn viên' }]).map((p, i) => ({
-        'STT': i + 1,
-        'Tên chức vụ': p.name
-      }));
-      const wsPos = XLSX.utils.json_to_sheet(posRows);
-      XLSX.utils.book_append_sheet(wb, wsPos, 'ChucVu');
-
-      XLSX.writeFile(wb, 'danh-sach-tai-khoan.xlsx');
-      showNotice('Đã xuất file Excel danh sách tài khoản (kèm sheet Đơn vị & Chức vụ).');
+      downloadFileFromApi('/api/excel/export-users', 'danh-sach-tai-khoan.xlsx');
     }
 
-    function triggerImportUsersExcel() {
-      const inp = document.getElementById('importUsersFileInput');
-      if (inp) {
-        inp.value = '';
-        inp.click();
-      }
-    }
-
-    async function handleImportUsersExcel(event) {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-      if (typeof XLSX === 'undefined') {
-        showNotice('Không tải được thư viện Excel.', true);
-        return;
-      }
-      try {
-        const buffer = await file.arrayBuffer();
-        const wb = XLSX.read(buffer, { type: 'array' });
-        const sheetName = wb.SheetNames.includes('DanhSachTaiKhoan') ? 'DanhSachTaiKhoan' : wb.SheetNames[0];
-        const rawRows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { defval: '' });
-        if (!rawRows.length) {
-          showNotice('File Excel không có dữ liệu tài khoản.', true);
-          return;
-        }
-
-        const normalizeRole = (val) => {
-          const s = String(val || '').trim().toLowerCase();
-          if (s.includes('admin') || s.includes('quản trị') || s.includes('quan tri')) return 'admin';
-          if (s.includes('approver') || s.includes('duyệt') || s.includes('duyet')) return 'approver';
-          return 'poster';
-        };
-
-        let created = 0;
-        let failed = 0;
-        for (const r of rawRows) {
-          const fullName = String(r['Họ và tên'] || r['Ho va ten'] || r['fullName'] || '').trim();
-          const username = String(r['Tên đăng nhập'] || r['Ten dang nhap'] || r['username'] || '').trim();
-          const password = String(r['Mật khẩu'] || r['Mat khau'] || r['password'] || '123456').trim() || '123456';
-          const branch = String(r['Đơn vị'] || r['Don vi'] || r['branch'] || (unitsData[0]?.name || 'Chi Đoàn Cơ Sở')).trim();
-          const position = String(r['Chức vụ'] || r['Chuc vu'] || r['position'] || (positionsData[0]?.name || 'Đoàn viên')).trim();
-          const role = r['Phân quyền'] || r['Phan quyen'] || r['role']
-            ? normalizeRole(r['Phân quyền'] || r['Phan quyen'] || r['role'])
-            : ((position.includes('Bí thư') || position.includes('Bi thu') || position.includes('Phó Bí thư')) ? 'approver' : 'poster');
-
-          if (!fullName || !username) {
-            failed++;
-            continue;
-          }
-
-          try {
-            await fetchAPI('/api/users', {
-              method: 'POST',
-              body: JSON.stringify({ fullName, username, password, branch, position, role })
-            });
-            created++;
-          } catch {
-            failed++;
-          }
-        }
-
-        await loadCatalogAndUsers();
-        showNotice(`Nhập Excel hoàn tất: tạo mới ${created} tài khoản${failed ? `, bỏ qua/lỗi ${failed}` : ''}.`, failed > 0 && created === 0);
-      } catch (err) {
-        showNotice('Lỗi đọc file Excel: ' + err.message, true);
-      }
-    }
-
-    // EXCEL QUẢN LÝ ĐƠN VỊ (Xuất, Nhập, File mẫu)
     function downloadUnitTemplateExcel() {
-      const a = document.createElement('a');
-      a.href = '/file-mau-nhap-don-vi.xlsx';
-      a.download = 'file-mau-nhap-don-vi.xlsx';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      showNotice('Đang tải file Excel mẫu đơn vị...');
-    }
-
-    function _old_downloadUnitTemplateExcel() {
-      if (typeof XLSX === 'undefined') {
-        showNotice('Không tải được thư viện Excel.', true);
-        return;
-      }
-      const sampleUnits = [
-        { 'STT': 1, 'Tên đơn vị': 'Chi đoàn Cơ sở 1' },
-        { 'STT': 2, 'Tên đơn vị': 'Chi đoàn Cơ sở 2' }
-      ];
-      const ws = XLSX.utils.json_to_sheet(sampleUnits);
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, 'DonViMau');
-      XLSX.writeFile(wb, 'file-mau-nhap-don-vi.xlsx');
-      showNotice('Đã tải file Excel mẫu đơn vị.');
+      downloadFileFromApi('/api/excel/template-units', 'file-mau-nhap-don-vi.xlsx');
     }
 
     function exportUnitsExcel() {
-      if (typeof XLSX === 'undefined') {
-        showNotice('Không tải được thư viện Excel.', true);
-        return;
-      }
-      const rows = unitsData.map((u, idx) => ({
-        'STT': idx + 1,
-        'Tên đơn vị': u.name || ''
-      }));
-      const ws = XLSX.utils.json_to_sheet(rows);
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, 'DanhSachDonVi');
-      XLSX.writeFile(wb, 'danh-sach-don-vi.xlsx');
-      showNotice('Đã xuất file Excel danh sách đơn vị.');
+      downloadFileFromApi('/api/excel/export-units', 'danh-sach-don-vi.xlsx');
     }
 
-    function triggerImportUnitsExcel() {
-      const inp = document.getElementById('importUnitsFileInput');
-      if (inp) {
-        inp.value = '';
-        inp.click();
-      }
-    }
-
-    async function handleImportUnitsExcel(event) {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-      if (typeof XLSX === 'undefined') {
-        showNotice('Không tải được thư viện Excel.', true);
-        return;
-      }
-      try {
-        const buffer = await file.arrayBuffer();
-        const wb = XLSX.read(buffer, { type: 'array' });
-        const firstSheet = wb.Sheets[wb.SheetNames[0]];
-        const rawRows = XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
-        if (!rawRows.length) {
-          showNotice('File Excel không có dữ liệu đơn vị.', true);
-          return;
-        }
-
-        let created = 0;
-        let failed = 0;
-        for (const r of rawRows) {
-          const name = String(r['Tên đơn vị'] || r['Ten don vi'] || r['name'] || r['Đơn vị'] || r['Don vi'] || '').trim();
-          if (!name) {
-            failed++;
-            continue;
-          }
-
-          try {
-            await fetchAPI('/api/units', {
-              method: 'POST',
-              body: JSON.stringify({ name })
-            });
-            created++;
-          } catch {
-            failed++;
-          }
-        }
-
-        await loadCatalogAndUsers();
-        showNotice(`Nhập đơn vị hoàn tất: thêm mới ${created} đơn vị${failed ? `, bỏ qua/trùng ${failed}` : ''}.`, failed > 0 && created === 0);
-      } catch (err) {
-        showNotice('Lỗi đọc file Excel đơn vị: ' + err.message, true);
-      }
-    }
 
     function escapeHtml(str) {
       return String(str || '').replace(/[&<>"']/g, (s) => ({
@@ -1692,5 +1614,24 @@
 
     checkAuthSession();
   </script>
+
+  <!-- POPUP CONTAINER -->
+  <div id="popupToastContainer" class="popup-toast-container"></div>
+
+  <!-- POPUP CONFIRM DIALOG -->
+  <div id="confirmModalOverlay" class="confirm-modal-overlay hidden">
+    <div class="confirm-modal-box">
+      <div class="confirm-modal-header">
+        <div id="confirmModalIcon" class="confirm-modal-icon danger">⚠️</div>
+        <div id="confirmModalTitle" class="confirm-modal-title">Xác nhận thao tác</div>
+      </div>
+      <div id="confirmModalMessage" class="confirm-modal-body">Bạn có chắc chắn muốn thực hiện thao tác này?</div>
+      <div class="confirm-modal-actions">
+        <button type="button" class="btn btn-outline" id="confirmModalCancelBtn">Hủy bỏ</button>
+        <button type="button" class="btn btn-danger" id="confirmModalOkBtn">Đồng ý</button>
+      </div>
+    </div>
+  </div>
+
 </body>
 </html>

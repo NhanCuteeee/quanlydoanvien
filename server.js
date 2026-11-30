@@ -2,6 +2,7 @@ const express = require('express');
 const cors = require('cors');
 const path = require('path');
 const crypto = require('crypto');
+const ExcelJS = require('exceljs');
 const { createClient } = require('@libsql/client');
 
 const app = express();
@@ -58,7 +59,7 @@ function verifyToken(token) {
 
 function authMiddleware(req, res, next) {
   const authHeader = req.headers.authorization || '';
-  const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null;
+  const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : (req.query?.token || null);
   const user = verifyToken(token);
   if (!user) {
     return res.status(401).json({ error: 'Phiên đăng nhập không hợp lệ hoặc đã hết hạn.' });
@@ -99,7 +100,6 @@ async function initDatabase() {
     args: []
   });
 
-  // Safe migration if users table existed without position column
   try {
     await db.execute({ sql: "ALTER TABLE users ADD COLUMN position TEXT DEFAULT 'Đoàn viên'", args: [] });
   } catch (e) {}
@@ -165,7 +165,7 @@ async function initDatabase() {
 
   const existingUnits = await db.execute({ sql: 'SELECT COUNT(*) AS cnt FROM units', args: [] });
   if (Number(existingUnits.rows?.[0]?.cnt || 0) === 0) {
-    const defaultUnits = ['Ban Chấp Hành', 'Ban Thường Vụ', 'Chi Đoàn Khối 1', 'Chi Đoàn Khối 2'];
+    const defaultUnits = ['Ban Chấp Hành', 'Ban Thường Vụ', 'Chi đoàn Viên Chức', 'Chi Đoàn Khối 1', 'Chi Đoàn Khối 2'];
     for (const name of defaultUnits) {
       await db.execute({ sql: 'INSERT OR IGNORE INTO units (name) VALUES (?)', args: [name] });
     }
@@ -173,7 +173,16 @@ async function initDatabase() {
 
   const existingPos = await db.execute({ sql: 'SELECT COUNT(*) AS cnt FROM positions', args: [] });
   if (Number(existingPos.rows?.[0]?.cnt || 0) === 0) {
-    const defaultPos = ['Bí thư Đoàn', 'Phó Bí thư', 'Ủy viên BCH', 'Chi đoàn trưởng', 'Đoàn viên'];
+    const defaultPos = [
+      'Bí thư Đoàn Trường',
+      'Phó Bí thư Đoàn trường',
+      'Ủy viên Ban chấp hành',
+      'Ủy viên Ban Thường vụ',
+      'Bí thư Chi đoàn',
+      'Phó Bí thư Chi Đoàn',
+      'Ủy viên',
+      'Đoàn viên'
+    ];
     for (const name of defaultPos) {
       await db.execute({ sql: 'INSERT OR IGNORE INTO positions (name) VALUES (?)', args: [name] });
     }
@@ -219,7 +228,7 @@ app.get('/api/me', authMiddleware, async (req, res) => {
   }
 });
 
-// [ADMIN] Danh sách Đơn vị & Chức vụ
+// [ADMIN] Danh mục
 app.get('/api/catalog', authMiddleware, requireRole('admin'), async (req, res) => {
   try {
     const uRes = await db.execute({ sql: 'SELECT id, name FROM units ORDER BY id ASC', args: [] });
@@ -233,7 +242,6 @@ app.get('/api/catalog', authMiddleware, requireRole('admin'), async (req, res) =
   }
 });
 
-// [ADMIN] Thêm Đơn vị
 app.post('/api/units', authMiddleware, requireRole('admin'), async (req, res) => {
   try {
     const name = String(req.body?.name || '').trim();
@@ -248,7 +256,6 @@ app.post('/api/units', authMiddleware, requireRole('admin'), async (req, res) =>
   }
 });
 
-// [ADMIN] Xóa Đơn vị
 app.delete('/api/units/:id', authMiddleware, requireRole('admin'), async (req, res) => {
   try {
     const id = Number(req.params.id);
@@ -259,7 +266,6 @@ app.delete('/api/units/:id', authMiddleware, requireRole('admin'), async (req, r
   }
 });
 
-// [ADMIN] Thêm Chức vụ
 app.post('/api/positions', authMiddleware, requireRole('admin'), async (req, res) => {
   try {
     const name = String(req.body?.name || '').trim();
@@ -274,7 +280,6 @@ app.post('/api/positions', authMiddleware, requireRole('admin'), async (req, res
   }
 });
 
-// [ADMIN] Xóa Chức vụ
 app.delete('/api/positions/:id', authMiddleware, requireRole('admin'), async (req, res) => {
   try {
     const id = Number(req.params.id);
@@ -285,7 +290,7 @@ app.delete('/api/positions/:id', authMiddleware, requireRole('admin'), async (re
   }
 });
 
-// [ADMIN] Danh sách tài khoản
+// [ADMIN] Tài khoản
 app.get('/api/users', authMiddleware, requireRole('admin'), async (req, res) => {
   try {
     const result = await db.execute({
@@ -298,7 +303,6 @@ app.get('/api/users', authMiddleware, requireRole('admin'), async (req, res) => 
   }
 });
 
-// [ADMIN] Tạo tài khoản mới & phân quyền + chức vụ + đơn vị
 app.post('/api/users', authMiddleware, requireRole('admin'), async (req, res) => {
   try {
     const { username, password, fullName, role, branch, position } = req.body || {};
@@ -336,7 +340,6 @@ app.post('/api/users', authMiddleware, requireRole('admin'), async (req, res) =>
   }
 });
 
-// [ADMIN] Cập nhật / sửa tài khoản
 app.patch('/api/users/:id', authMiddleware, requireRole('admin'), async (req, res) => {
   try {
     const userId = Number(req.params.id);
@@ -376,7 +379,6 @@ app.patch('/api/users/:id', authMiddleware, requireRole('admin'), async (req, re
   }
 });
 
-// [ADMIN] Reset mật khẩu về 123456
 app.post('/api/users/:id/reset-password', authMiddleware, requireRole('admin'), async (req, res) => {
   try {
     const userId = Number(req.params.id);
@@ -391,7 +393,6 @@ app.post('/api/users/:id/reset-password', authMiddleware, requireRole('admin'), 
   }
 });
 
-// [ADMIN] Xóa tài khoản
 app.delete('/api/users/:id', authMiddleware, requireRole('admin'), async (req, res) => {
   try {
     const userId = Number(req.params.id);
@@ -406,7 +407,235 @@ app.delete('/api/users/:id', authMiddleware, requireRole('admin'), async (req, r
   }
 });
 
-// Danh sách hoạt động
+// ==========================================
+// EXCELJS NATIVE GENERATION WITH AUTHENTIC DROPDOWNS
+// ==========================================
+async function buildUserWorkbook(isTemplate = false) {
+  const wb = new ExcelJS.Workbook();
+  wb.creator = 'DoanThanhNien';
+
+  // 1. Fetch current units & positions from Turso database
+  const uRes = await db.execute({ sql: 'SELECT name FROM units ORDER BY id ASC', args: [] });
+  const pRes = await db.execute({ sql: 'SELECT name FROM positions ORDER BY id ASC', args: [] });
+  const unitsList = (uRes.rows || []).map(r => String(r.name).trim()).filter(Boolean);
+  const posList = (pRes.rows || []).map(r => String(r.name).trim()).filter(Boolean);
+
+  if (!unitsList.length) unitsList.push('Ban Chấp Hành', 'Ban Thường Vụ', 'Chi đoàn Viên Chức');
+  if (!posList.length) posList.push('Bí thư Đoàn Trường', 'Phó Bí thư Đoàn trường', 'Đoàn viên');
+
+  // Sheet 1: DanhSachTaiKhoan
+  const wsUsers = wb.addWorksheet('DanhSachTaiKhoan', { views: [{ state: 'frozen', ySplit: 1 }] });
+  // Sheet 2: DonVi
+  const wsUnits = wb.addWorksheet('DonVi');
+  // Sheet 3: ChucVu
+  const wsPos = wb.addWorksheet('ChucVu');
+
+  // Populate DonVi sheet
+  wsUnits.columns = [
+    { header: 'STT', key: 'stt', width: 10 },
+    { header: 'Tên đơn vị', key: 'name', width: 32 }
+  ];
+  unitsList.forEach((u, i) => wsUnits.addRow({ stt: i + 1, name: u }));
+
+  // Populate ChucVu sheet
+  wsPos.columns = [
+    { header: 'STT', key: 'stt', width: 10 },
+    { header: 'Tên chức vụ', key: 'name', width: 30 }
+  ];
+  posList.forEach((p, i) => wsPos.addRow({ stt: i + 1, name: p }));
+
+  // Populate DanhSachTaiKhoan columns (BỎ Phân quyền, BỎ Trạng thái)
+  wsUsers.columns = [
+    { header: 'STT', key: 'stt', width: 8 },
+    { header: 'Họ và tên', key: 'fullName', width: 26 },
+    { header: 'Tên đăng nhập', key: 'username', width: 20 },
+    { header: 'Mật khẩu', key: 'password', width: 14 },
+    { header: 'Đơn vị', key: 'branch', width: 28 },
+    { header: 'Chức vụ', key: 'position', width: 26 }
+  ];
+
+  if (isTemplate) {
+    wsUsers.addRow({
+      stt: 1,
+      fullName: 'Nguyễn Văn An',
+      username: 'nguyenvanan',
+      password: '123456',
+      branch: unitsList[0] || 'Ban Chấp Hành',
+      position: posList[0] || 'Bí thư Đoàn Trường'
+    });
+    wsUsers.addRow({
+      stt: 2,
+      fullName: 'Trần Thị Bích',
+      username: 'tranthibich',
+      password: '123456',
+      branch: unitsList[1] || unitsList[0] || 'Ban Thường Vụ',
+      position: posList[1] || posList[0] || 'Phó Bí thư Đoàn trường'
+    });
+  } else {
+    const usersRes = await db.execute({ sql: 'SELECT id, username, fullName, branch, position FROM users ORDER BY id ASC', args: [] });
+    const uRows = usersRes.rows || [];
+    uRows.forEach((u, idx) => {
+      wsUsers.addRow({
+        stt: idx + 1,
+        fullName: u.fullName || '',
+        username: u.username || '',
+        password: '123456',
+        branch: u.branch || '',
+        position: u.position || 'Đoàn viên'
+      });
+    });
+  }
+
+  // Styling Header and Cells
+  const headerStyle = {
+    font: { name: 'Times New Roman', size: 12, bold: true, color: { argb: 'FFFFFFFF' } },
+    fill: { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0284C7' } },
+    alignment: { vertical: 'middle', horizontal: 'center' }
+  };
+  const borderThin = {
+    top: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+    left: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+    bottom: { style: 'thin', color: { argb: 'FFCBD5E1' } },
+    right: { style: 'thin', color: { argb: 'FFCBD5E1' } }
+  };
+
+  [wsUsers, wsUnits, wsPos].forEach(ws => {
+    ws.getRow(1).height = 26;
+    ws.getRow(1).eachCell(cell => {
+      cell.font = headerStyle.font;
+      cell.fill = headerStyle.fill;
+      cell.alignment = headerStyle.alignment;
+      cell.border = borderThin;
+    });
+  });
+
+  const uMaxRow = unitsList.length + 1;
+  const pMaxRow = posList.length + 1;
+
+  // Add Data Validation for Dropdowns onto columns E & F (rows 2 to 500)
+  for (let r = 2; r <= 500; r++) {
+    const row = wsUsers.getRow(r);
+    row.height = 22;
+    for (let c = 1; c <= 6; c++) {
+      const cell = row.getCell(c);
+      cell.font = { name: 'Times New Roman', size: 12 };
+      cell.border = borderThin;
+      cell.alignment = { vertical: 'middle', horizontal: (c === 1 || c === 4) ? 'center' : 'left' };
+    }
+
+    // Dropdown for Column E: DonVi
+    row.getCell('E').dataValidation = {
+      type: 'list',
+      allowBlank: true,
+      formulae: [`DonVi!$B$2:$B$${uMaxRow}`],
+      showErrorMessage: true,
+      errorTitle: 'Đơn vị không hợp lệ',
+      error: 'Vui lòng chọn đơn vị từ danh sách xổ xuống.',
+      showInputMessage: true,
+      promptTitle: 'Chọn Đơn vị',
+      prompt: 'Bấm mũi tên để chọn đơn vị.'
+    };
+
+    // Dropdown for Column F: ChucVu
+    row.getCell('F').dataValidation = {
+      type: 'list',
+      allowBlank: true,
+      formulae: [`ChucVu!$B$2:$B$${pMaxRow}`],
+      showErrorMessage: true,
+      errorTitle: 'Chức vụ không hợp lệ',
+      error: 'Vui lòng chọn chức vụ từ danh sách xổ xuống.',
+      showInputMessage: true,
+      promptTitle: 'Chọn Chức vụ',
+      prompt: 'Bấm mũi tên để chọn chức vụ.'
+    };
+  }
+
+  return wb;
+}
+
+// Route: Tải file mẫu tài khoản (có sẵn Dropdown Đơn vị & Chức vụ)
+app.get('/api/excel/template-users', authMiddleware, requireRole('admin'), async (req, res) => {
+  try {
+    const wb = await buildUserWorkbook(true);
+    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    res.setHeader('Content-Disposition', 'attachment; filename="file-mau-nhap-tai-khoan.xlsx"');
+    await wb.xlsx.write(res);
+    res.end();
+  } catch (err) {
+    console.error('Lỗi xuất file mẫu:', err);
+    res.status(500).json({ error: 'Lỗi tạo file mẫu Excel: ' + err.message });
+  }
+});
+
+// Route: Xuất toàn bộ tài khoản ra file Excel (có sẵn Dropdown & các sheet)
+app.get('/api/excel/export-users', authMiddleware, requireRole('admin'), async (req, res) => {
+  try {
+    const wb = await buildUserWorkbook(false);
+    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    res.setHeader('Content-Disposition', 'attachment; filename="danh-sach-tai-khoan.xlsx"');
+    await wb.xlsx.write(res);
+    res.end();
+  } catch (err) {
+    console.error('Lỗi xuất danh sách tài khoản:', err);
+    res.status(500).json({ error: 'Lỗi xuất file Excel: ' + err.message });
+  }
+});
+
+// Route: Tải file mẫu đơn vị
+app.get('/api/excel/template-units', authMiddleware, requireRole('admin'), async (req, res) => {
+  try {
+    const wb = new ExcelJS.Workbook();
+    const ws = wb.addWorksheet('DonViMau');
+    ws.columns = [
+      { header: 'STT', key: 'stt', width: 10 },
+      { header: 'Tên đơn vị', key: 'name', width: 35 }
+    ];
+    ws.getRow(1).height = 24;
+    ws.getRow(1).eachCell(cell => {
+      cell.font = { name: 'Times New Roman', size: 12, bold: true, color: { argb: 'FFFFFFFF' } };
+      cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0284C7' } };
+      cell.alignment = { vertical: 'middle', horizontal: 'center' };
+    });
+    ws.addRow({ stt: 1, name: 'Chi đoàn Cơ sở 1' });
+    ws.addRow({ stt: 2, name: 'Chi đoàn Cơ sở 2' });
+    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    res.setHeader('Content-Disposition', 'attachment; filename="file-mau-nhap-don-vi.xlsx"');
+    await wb.xlsx.write(res);
+    res.end();
+  } catch (err) {
+    res.status(500).json({ error: 'Lỗi xuất file mẫu đơn vị: ' + err.message });
+  }
+});
+
+// Route: Xuất danh sách đơn vị hiện có
+app.get('/api/excel/export-units', authMiddleware, requireRole('admin'), async (req, res) => {
+  try {
+    const wb = new ExcelJS.Workbook();
+    const ws = wb.addWorksheet('DanhSachDonVi');
+    ws.columns = [
+      { header: 'STT', key: 'stt', width: 10 },
+      { header: 'Tên đơn vị', key: 'name', width: 35 }
+    ];
+    ws.getRow(1).height = 24;
+    ws.getRow(1).eachCell(cell => {
+      cell.font = { name: 'Times New Roman', size: 12, bold: true, color: { argb: 'FFFFFFFF' } };
+      cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF0284C7' } };
+      cell.alignment = { vertical: 'middle', horizontal: 'center' };
+    });
+    const uRes = await db.execute({ sql: 'SELECT name FROM units ORDER BY id ASC', args: [] });
+    (uRes.rows || []).forEach((u, idx) => {
+      ws.addRow({ stt: idx + 1, name: u.name });
+    });
+    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    res.setHeader('Content-Disposition', 'attachment; filename="danh-sach-don-vi.xlsx"');
+    await wb.xlsx.write(res);
+    res.end();
+  } catch (err) {
+    res.status(500).json({ error: 'Lỗi xuất file đơn vị: ' + err.message });
+  }
+});
+
+// Hoạt động
 app.get('/api/activities', authMiddleware, async (req, res) => {
   try {
     const result = await db.execute({ sql: 'SELECT * FROM activities ORDER BY id DESC', args: [] });
@@ -416,7 +645,6 @@ app.get('/api/activities', authMiddleware, async (req, res) => {
   }
 });
 
-// [POSTER / ADMIN] Đăng hoạt động mới
 app.post('/api/activities', authMiddleware, requireRole('poster', 'admin'), async (req, res) => {
   try {
     const { title, branch, date, location, participants, points, budget, description } = req.body || {};
@@ -450,7 +678,6 @@ app.post('/api/activities', authMiddleware, requireRole('poster', 'admin'), asyn
   }
 });
 
-// [POSTER / ADMIN] Sửa và nộp lại hoạt động
 app.put('/api/activities/:id', authMiddleware, requireRole('poster', 'admin'), async (req, res) => {
   try {
     const actId = Number(req.params.id);
@@ -487,7 +714,6 @@ app.put('/api/activities/:id', authMiddleware, requireRole('poster', 'admin'), a
   }
 });
 
-// [APPROVER / ADMIN] Duyệt hoặc từ chối hoạt động
 app.patch('/api/activities/:id/review', authMiddleware, requireRole('approver', 'admin'), async (req, res) => {
   try {
     const actId = Number(req.params.id);
@@ -506,7 +732,6 @@ app.patch('/api/activities/:id/review', authMiddleware, requireRole('approver', 
   }
 });
 
-// [ADMIN] Xóa hoạt động
 app.delete('/api/activities/:id', authMiddleware, requireRole('admin'), async (req, res) => {
   try {
     const actId = Number(req.params.id);

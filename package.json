@@ -1,7 +1,7 @@
 {
   "name": "he-thong-quan-ly-doan-vien",
-  "version": "6.0.0",
-  "description": "Hệ thống quản lý đoàn viên: cây thư mục Đơn vị & Chức vụ, chọn ĐV/CV động, tìm kiếm, gọn 1 trang, phân trang tối đa 5 người/trang",
+  "version": "13.0.0",
+  "description": "Hệ thống quản lý đoàn viên: Dropdown Excel chuẩn Microsoft Excel bằng ExcelJS, Popup thông báo toàn diện",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
@@ -9,6 +9,7 @@
   "dependencies": {
     "express": "^4.19.2",
     "cors": "^2.8.5",
-    "@libsql/client": "^0.14.0"
+    "@libsql/client": "^0.14.0",
+    "exceljs": "^4.4.0"
   }
 }
