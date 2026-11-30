@@ -1437,6 +1437,17 @@
     }
 
     function downloadUserTemplateExcel() {
+      // Tải trực tiếp file Excel mẫu chuẩn đã được nhúng sẵn Data Validation Dropdown
+      const a = document.createElement('a');
+      a.href = '/file-mau-nhap-tai-khoan.xlsx';
+      a.download = 'file-mau-nhap-tai-khoan.xlsx';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      showNotice('Đang tải file Excel mẫu tài khoản (có sẵn Dropdown Đơn vị & Chức vụ)...');
+    }
+
+    function _old_downloadUserTemplateExcel() {
       if (typeof XLSX === 'undefined') {
         showNotice('Không tải được thư viện Excel.', true);
         return;
@@ -1598,6 +1609,16 @@
 
     // EXCEL QUẢN LÝ ĐƠN VỊ (Xuất, Nhập, File mẫu)
     function downloadUnitTemplateExcel() {
+      const a = document.createElement('a');
+      a.href = '/file-mau-nhap-don-vi.xlsx';
+      a.download = 'file-mau-nhap-don-vi.xlsx';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      showNotice('Đang tải file Excel mẫu đơn vị...');
+    }
+
+    function _old_downloadUnitTemplateExcel() {
       if (typeof XLSX === 'undefined') {
         showNotice('Không tải được thư viện Excel.', true);
         return;
