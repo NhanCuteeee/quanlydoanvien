@@ -30,7 +30,7 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Times New Roman", Times, serif; -webkit-tap-highlight-color: transparent; }
-    body { background-color: var(--bg); color: var(--text-main); min-height: 100vh; display: flex; flex-direction: column; overflow-x: hidden; font-size: 17.5px; line-height: 1.35; }
+    body { background-color: var(--bg); color: var(--text-main); min-height: 100vh; display: flex; flex-direction: column; overflow-x: hidden; font-size: 15.5px; line-height: 1.5; }
     .hidden { display: none !important; }
 
     .icon { width: 15px; height: 15px; stroke-width: 2; stroke: currentColor; fill: none; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle; flex-shrink: 0; }
@@ -72,8 +72,8 @@
     .form-group label { display: block; font-size: 14.5px; font-weight: 600; color: #334155; margin-bottom: 4px; }
     .input-control, select.input-control, textarea.input-control {
       width: 100%;
-      padding: 7px 10px;
-      font-size: 17.5px;
+      padding: 9px 12px;
+      font-size: 15.5px;
       border: 1.2px solid var(--border);
       border-radius: var(--radius-sm);
       background: #fff;
@@ -85,10 +85,10 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 5px;
-      padding: 7px 12px;
+      gap: 6px;
+      padding: 8px 14px;
       border-radius: var(--radius-sm);
-      font-size: 17.5px;
+      font-size: 15.5px;
       font-weight: 600;
       cursor: pointer;
       border: none;
@@ -104,7 +104,7 @@
     .btn-info { background: #0284c7; color: #fff; }
     .btn-outline { background: #fff; color: #334155; border: 1.2px solid var(--border); }
     .btn-outline:hover { background: #f8fafc; }
-    .btn-sm { padding: 4px 8px; font-size: 16.5px; border-radius: 5px; }
+    .btn-sm { padding: 6px 11px; font-size: 15px; border-radius: 6px; }
 
     .quick-logins { margin-top: 16px; padding-top: 12px; border-top: 1px dashed var(--border); }
     .quick-logins span { font-size: 16.5px; font-weight: 600; color: var(--text-sub); display: block; margin-bottom: 6px; }
@@ -244,7 +244,7 @@
       background: var(--card-bg);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
-      padding: 14px 16px;
+      padding: 20px 24px;
       box-shadow: var(--shadow-sm);
     }
 
@@ -281,27 +281,27 @@
     .create-user-compact-box {
       background: #f8fafc;
       border: 1.2px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 10px 12px;
-      margin-bottom: 10px;
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      margin-bottom: 20px;
     }
     .create-grid-6 {
       display: grid;
       grid-template-columns: repeat(6, 1fr) auto;
-      gap: 8px;
+      gap: 12px;
       align-items: end;
     }
     .create-grid-6 .form-group { margin-bottom: 0; }
-    .create-grid-6 label { font-size: 16px; margin-bottom: 3px; }
-    .create-grid-6 .input-control { padding: 6px 8px; font-size: 14.5px; }
+    .create-grid-6 label { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+    .create-grid-6 .input-control { padding: 9px 12px; font-size: 15.5px; height: 42px; }
 
     /* Search & Toolbar above User Table */
     .list-toolbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 8px;
+      gap: 14px;
+      margin-bottom: 16px;
       flex-wrap: wrap;
     }
     .search-box-sm {
@@ -318,42 +318,43 @@
     }
     .search-box-sm input {
       width: 100%;
-      padding: 6px 10px 6px 30px;
+      padding: 9px 12px 9px 34px;
       border: 1.2px solid var(--border);
       border-radius: var(--radius-sm);
-      font-size: 14.5px;
+      font-size: 15.5px;
+      height: 40px;
       background: #fff;
     }
 
     /* Badges */
-    .status-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: var(--radius-pill); font-size: 16px; font-weight: 700; white-space: nowrap; }
+    .status-badge { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: var(--radius-pill); font-size: 15px; font-weight: 600; white-space: nowrap; }
     .status-pending { background: #fef3c7; color: #b45309; }
     .status-approved { background: #dcfce7; color: #15803d; }
     .status-rejected { background: #fee2e2; color: #b91c1c; }
 
-    .role-badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: var(--radius-pill); font-size: 16px; font-weight: 700; white-space: nowrap; }
+    .role-badge { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: var(--radius-pill); font-size: 15px; font-weight: 600; white-space: nowrap; }
     .role-badge-admin { background: #fee2e2; color: #b91c1c; }
     .role-badge-approver { background: #fef3c7; color: #b45309; }
     .role-badge-poster { background: #e0f2fe; color: #0369a1; }
 
     /* Table */
     .table-container { width: 100%; overflow-x: auto; border-radius: var(--radius-sm); border: 1px solid var(--border); }
-    table.data-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 17.5px; }
-    table.data-table th { background: #f8fafc; padding: 7px 10px; font-weight: 700; color: #475569; border-bottom: 1px solid var(--border); white-space: nowrap; font-size: 16.5px; }
-    table.data-table td { padding: 6px 10px; border-bottom: 1px solid var(--border); vertical-align: middle; color: #1e293b; }
+    table.data-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 15.5px; }
+    table.data-table th { background: #f8fafc; padding: 13px 14px; font-weight: 700; color: #334155; border-bottom: 1.5px solid var(--border); white-space: nowrap; font-size: 15.5px; }
+    table.data-table td { padding: 14px 14px; border-bottom: 1px solid var(--border); vertical-align: middle; color: #1e293b; font-size: 15.5px; }
     table.data-table tbody tr:last-child td { border-bottom: none; }
-    .table-actions-cell { display: flex; align-items: center; justify-content: flex-end; gap: 5px; }
+    .table-actions-cell { display: flex; align-items: center; justify-content: flex-end; gap: 7px; }
 
     /* Pagination bar (Max 5 per page) */
     .pagination-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-top: 8px;
-      font-size: 16.5px;
+      margin-top: 16px;
+      font-size: 15.5px;
       color: var(--text-sub);
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 12px;
     }
     .page-btns { display: flex; align-items: center; gap: 4px; }
     .page-btn {
@@ -378,12 +379,12 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 5px 8px;
-      margin-bottom: 4px;
+      padding: 10px 14px;
+      margin-bottom: 8px;
       background: #fff;
       border: 1px solid var(--border);
-      border-radius: 6px;
-      font-size: 17.5px;
+      border-radius: 8px;
+      font-size: 15.5px;
       font-weight: 600;
     }
 
@@ -1346,7 +1347,7 @@
           const roleObj = ROLES[u.role] || { name: u.role, class: 'role-badge-poster' };
           return `
             <tr>
-              <td><strong>${escapeHtml(u.fullName)}</strong> <span style="color:var(--text-sub);font-size:11.5px;">(@${escapeHtml(u.username)})</span></td>
+              <td><strong>${escapeHtml(u.fullName)}</strong> <span style="color:var(--text-sub);font-size:14.5px;margin-left:4px;">(@${escapeHtml(u.username)})</span></td>
               <td>${escapeHtml(u.branch)}</td>
               <td>${escapeHtml(u.position || 'Đoàn viên')}</td>
               <td><span class="role-badge ${roleObj.class}">${roleObj.name}</span></td>
