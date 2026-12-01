@@ -423,12 +423,29 @@ async function buildUserWorkbook(isTemplate = false) {
   if (!unitsList.length) unitsList.push('Ban Chấp Hành', 'Ban Thường Vụ', 'Chi đoàn Viên Chức');
   if (!posList.length) posList.push('Bí thư Đoàn Trường', 'Phó Bí thư Đoàn trường', 'Đoàn viên');
 
+  // Danh sách các phân quyền hiện có trên phần mềm
+  const rolesList = [
+    'Quản trị viên',
+    'Người duyệt',
+    'Người đăng',
+    'Đoàn viên'
+  ];
+
+  const roleCodeToLabel = {
+    admin: 'Quản trị viên',
+    approver: 'Người duyệt',
+    poster: 'Người đăng',
+    member: 'Đoàn viên'
+  };
+
   // Sheet 1: DanhSachTaiKhoan
   const wsUsers = wb.addWorksheet('DanhSachTaiKhoan', { views: [{ state: 'frozen', ySplit: 1 }] });
   // Sheet 2: DonVi
   const wsUnits = wb.addWorksheet('DonVi');
   // Sheet 3: ChucVu
   const wsPos = wb.addWorksheet('ChucVu');
+  // Sheet 4: PhanQuyen
+  const wsRoles = wb.addWorksheet('PhanQuyen');
 
   // Populate DonVi sheet
   wsUnits.columns = [
@@ -444,14 +461,22 @@ async function buildUserWorkbook(isTemplate = false) {
   ];
   posList.forEach((p, i) => wsPos.addRow({ stt: i + 1, name: p }));
 
-  // Populate DanhSachTaiKhoan columns (BỎ Phân quyền, BỎ Trạng thái)
+  // Populate PhanQuyen sheet
+  wsRoles.columns = [
+    { header: 'STT', key: 'stt', width: 10 },
+    { header: 'Phân quyền', key: 'name', width: 24 }
+  ];
+  rolesList.forEach((r, i) => wsRoles.addRow({ stt: i + 1, name: r }));
+
+  // Populate DanhSachTaiKhoan columns (có cột Phân quyền ở cột G)
   wsUsers.columns = [
     { header: 'STT', key: 'stt', width: 8 },
     { header: 'Họ và tên', key: 'fullName', width: 26 },
     { header: 'Tên đăng nhập', key: 'username', width: 20 },
     { header: 'Mật khẩu', key: 'password', width: 14 },
     { header: 'Đơn vị', key: 'branch', width: 28 },
-    { header: 'Chức vụ', key: 'position', width: 26 }
+    { header: 'Chức vụ', key: 'position', width: 26 },
+    { header: 'Phân quyền', key: 'role', width: 20 }
   ];
 
   if (isTemplate) {
@@ -461,7 +486,8 @@ async function buildUserWorkbook(isTemplate = false) {
       username: 'nguyenvanan',
       password: '123456',
       branch: unitsList[0] || 'Ban Chấp Hành',
-      position: posList[0] || 'Bí thư Đoàn Trường'
+      position: posList[0] || 'Bí thư Đoàn Trường',
+      role: 'Người duyệt'
     });
     wsUsers.addRow({
       stt: 2,
@@ -469,10 +495,11 @@ async function buildUserWorkbook(isTemplate = false) {
       username: 'tranthibich',
       password: '123456',
       branch: unitsList[1] || unitsList[0] || 'Ban Thường Vụ',
-      position: posList[1] || posList[0] || 'Phó Bí thư Đoàn trường'
+      position: posList[1] || posList[0] || 'Phó Bí thư Đoàn trường',
+      role: 'Đoàn viên'
     });
   } else {
-    const usersRes = await db.execute({ sql: 'SELECT id, username, fullName, branch, position FROM users ORDER BY id ASC', args: [] });
+    const usersRes = await db.execute({ sql: 'SELECT id, username, fullName, branch, position, role FROM users ORDER BY id ASC', args: [] });
     const uRows = usersRes.rows || [];
     uRows.forEach((u, idx) => {
       wsUsers.addRow({
@@ -481,7 +508,8 @@ async function buildUserWorkbook(isTemplate = false) {
         username: u.username || '',
         password: '123456',
         branch: u.branch || '',
-        position: u.position || 'Đoàn viên'
+        position: u.position || 'Đoàn viên',
+        role: roleCodeToLabel[u.role] || 'Đoàn viên'
       });
     });
   }
@@ -499,7 +527,7 @@ async function buildUserWorkbook(isTemplate = false) {
     right: { style: 'thin', color: { argb: 'FFCBD5E1' } }
   };
 
-  [wsUsers, wsUnits, wsPos].forEach(ws => {
+  [wsUsers, wsUnits, wsPos, wsRoles].forEach(ws => {
     ws.getRow(1).height = 26;
     ws.getRow(1).eachCell(cell => {
       cell.font = headerStyle.font;
@@ -511,12 +539,13 @@ async function buildUserWorkbook(isTemplate = false) {
 
   const uMaxRow = unitsList.length + 1;
   const pMaxRow = posList.length + 1;
+  const rMaxRow = rolesList.length + 1;
 
-  // Add Data Validation for Dropdowns onto columns E & F (rows 2 to 500)
+  // Add Data Validation for Dropdowns onto columns E, F, G (rows 2 to 500)
   for (let r = 2; r <= 500; r++) {
     const row = wsUsers.getRow(r);
     row.height = 22;
-    for (let c = 1; c <= 6; c++) {
+    for (let c = 1; c <= 7; c++) {
       const cell = row.getCell(c);
       cell.font = { name: 'Times New Roman', size: 12 };
       cell.border = borderThin;
@@ -550,11 +579,26 @@ async function buildUserWorkbook(isTemplate = false) {
       promptTitle: 'Chọn Chức vụ',
       prompt: 'Bấm vào mũi tên bên phải ô để chọn chức vụ.'
     };
+
+    // Dropdown for Column G: PhanQuyen (Khóa không cho nhập tay, chỉ được chọn dropdown)
+    row.getCell('G').dataValidation = {
+      type: 'list',
+      allowBlank: true,
+      formulae: [`PhanQuyen!$B$2:$B$${rMaxRow}`],
+      showErrorMessage: true,
+      errorStyle: 'stop',
+      errorTitle: 'Không được nhập tay',
+      error: 'Mục này chỉ được phép chọn từ danh sách xổ xuống, không được nhập tay.',
+      showInputMessage: true,
+      promptTitle: 'Chọn Phân quyền',
+      prompt: 'Bấm vào mũi tên bên phải ô để chọn phân quyền.'
+    };
   }
 
-  // Khóa 2 sheet DonVi và ChucVu để người dùng chỉ được xem danh sách, không chỉnh sửa
+  // Khóa 3 sheet tham chiếu DonVi, ChucVu và PhanQuyen để người dùng chỉ được xem danh sách, không chỉnh sửa
   wsUnits.protect('doanthanhnien2026', { selectLockedCells: true, selectUnlockedCells: true });
   wsPos.protect('doanthanhnien2026', { selectLockedCells: true, selectUnlockedCells: true });
+  wsRoles.protect('doanthanhnien2026', { selectLockedCells: true, selectUnlockedCells: true });
 
   return wb;
 }
