@@ -2,19 +2,12 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <script>
-    if (localStorage.getItem('doan_v6_token')) {
-      document.documentElement.classList.add('has-session');
-    }
-  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Hệ Thống Quản Lý Đoàn Viên</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <style>
-    html.has-session #loginView { display: none !important; }
-    html.has-session #appView { display: flex !important; }
 
     :root {
       --primary: #0284c7;
@@ -858,8 +851,8 @@
       <div class="sidebar-profile">
         <div class="user-avatar" id="sidebarAvatar">Đ</div>
         <div class="user-meta">
-          <h4 id="sidebarUserName">Họ Tên</h4>
-          <span id="sidebarUserRole">Vai Trò</span>
+          <h4 id="sidebarUserName">Đang tải...</h4>
+          <span id="sidebarUserRole"></span>
         </div>
       </div>
     </aside>
@@ -880,8 +873,8 @@
           <div id="userProfileBtn" class="user-profile-trigger" onclick="toggleUserDropdown(event)">
             <div class="user-top-avatar" id="topNavAvatar">Đ</div>
             <div class="user-top-info">
-              <span class="user-top-name" id="topNavFullName">Đoàn Viên</span>
-              <span class="user-top-role" id="topNavRoleBadge">Thành viên</span>
+              <span class="user-top-name" id="topNavFullName">Đang tải...</span>
+              <span class="user-top-role" id="topNavRoleBadge"></span>
             </div>
             <svg class="icon" style="color:#94a3b8;" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
           </div>
@@ -1194,6 +1187,7 @@
 
   <script>
     const API = '';
+    const API = '';
     const PAGE_SIZE = 5;
     let authToken = localStorage.getItem('doan_v6_token') || '';
     let currentUser = null;
@@ -1202,6 +1196,7 @@
       if (cached) currentUser = JSON.parse(cached);
     } catch (e) {}
 
+    // Nếu có token mà currentUser bị trống, tự động giải mã từ token
     if (!currentUser && authToken && authToken.includes('.')) {
       try {
         const part = authToken.split('.')[0].replace(/-/g, '+').replace(/_/g, '/');
@@ -1211,10 +1206,11 @@
             id: decoded.id,
             username: decoded.username,
             fullName: decoded.fullName || decoded.username,
-            role: decoded.role || 'member',
-            branch: decoded.branch || 'Chi Đoàn Cơ Sở',
-            position: decoded.position || 'Đoàn viên'
+            role: decoded.role || 'admin',
+            branch: decoded.branch || 'Ban Chấp Hành',
+            position: decoded.position || 'Quản trị viên'
           };
+          localStorage.setItem('doan_user_profile', JSON.stringify(currentUser));
         }
       } catch (e) {}
     }
@@ -1292,48 +1288,48 @@
       }
     });
 
-    function logout() {
+        function logout() {
       authToken = '';
       currentUser = null;
       localStorage.removeItem('doan_v6_token');
       localStorage.removeItem('doan_user_profile');
-      document.documentElement.classList.remove('has-session');
+      localStorage.removeItem('doan_active_tab');
       document.getElementById('appView').classList.add('hidden');
       document.getElementById('loginView').classList.remove('hidden');
       toggleDrawer(false);
     }
 
-    async function checkAuthSession() {
+        async function checkAuthSession() {
+      // 1. Nếu chưa có token -> Bắt buộc hiện màn hình đăng nhập
       if (!authToken) {
-        document.documentElement.classList.remove('has-session');
         document.getElementById('loginView').classList.remove('hidden');
         document.getElementById('appView').classList.add('hidden');
         return;
       }
-      // Khởi chạy ngay lập tức từ phiên cache để F5 không bao giờ bị văng
+
+      // 2. Nếu đã có token và thông tin phiên -> Khởi chạy ngay màn hình quản trị của tài khoản đó
       if (currentUser) {
-        document.documentElement.classList.add('has-session');
         launchApp();
       }
+
+      // 3. Xác thực lại với server
       try {
         const res = await fetchAPI('/api/me');
         if (res && res.user) {
           currentUser = res.user;
           localStorage.setItem('doan_user_profile', JSON.stringify(currentUser));
-          document.documentElement.classList.add('has-session');
           launchApp();
         }
       } catch (err) {
-        // CHỈ đăng xuất khi máy chủ trả về 401 hoặc 403
+        // Chỉ khi server báo token hết hạn (401) hoặc bị khóa (403) thì mới đưa về đăng nhập
         if (err.status === 401 || err.status === 403) {
           logout();
         }
       }
     }
 
-    function launchApp() {
+        function launchApp() {
       if (!currentUser) return;
-      document.documentElement.classList.add('has-session');
       document.getElementById('loginView').classList.add('hidden');
       document.getElementById('appView').classList.remove('hidden');
 
@@ -1358,8 +1354,13 @@
       document.getElementById('mobileNavUsers').classList.toggle('hidden', !isAdmin);
       document.getElementById('formBranchInput').value = currentUser.branch || '';
 
-      navigateTab('activities');
+      // Giữ nguyên tab đang xem khi bấm F5 (không bị nhảy về hoạt động)
+      const lastTab = (currentUser.role === 'member') ? 'activities' : (localStorage.getItem('doan_active_tab') || 'activities');
+      navigateTab(lastTab);
       loadActivities();
+      if (isAdmin) {
+        loadCatalogAndUsers();
+      }
     }
 
     function refreshPageData() {
@@ -1391,11 +1392,12 @@
       }
     }
 
-    function navigateTab(tabKey) {
+        function navigateTab(tabKey) {
       toggleDrawer(false);
       if (currentUser && currentUser.role === 'member') {
         tabKey = 'activities';
       }
+      localStorage.setItem('doan_active_tab', tabKey);
       document.querySelectorAll('.nav-item').forEach((n) => n.classList.toggle('active', n.dataset.tab === tabKey));
       document.querySelectorAll('.bottom-nav-btn').forEach((n) => n.classList.toggle('active', n.dataset.tab === tabKey));
       document.getElementById('tab-activities').classList.toggle('hidden', tabKey !== 'activities');
