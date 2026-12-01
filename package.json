@@ -1,7 +1,7 @@
 {
   "name": "he-thong-quan-ly-doan-vien",
-  "version": "13.0.0",
-  "description": "Hệ thống quản lý đoàn viên: Dropdown Excel chuẩn Microsoft Excel bằng ExcelJS, Popup thông báo toàn diện",
+  "version": "20.0.0",
+  "description": "Hệ thống quản lý đoàn viên: Thêm phân quyền Đoàn viên, bảng có STT, không văng khi F5, .gitignore chống treo git add",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"

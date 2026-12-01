@@ -309,7 +309,7 @@ app.post('/api/users', authMiddleware, requireRole('admin'), async (req, res) =>
     if (!username || !password || !fullName || !role) {
       return res.status(400).json({ error: 'Vui lòng nhập đủ tên đăng nhập, mật khẩu, họ tên và vai trò.' });
     }
-    if (!['admin', 'approver', 'poster'].includes(role)) {
+    if (!['admin', 'approver', 'poster', 'member'].includes(role)) {
       return res.status(400).json({ error: 'Vai trò phân quyền không hợp lệ.' });
     }
     const cleanUsername = String(username).trim();
@@ -350,7 +350,7 @@ app.patch('/api/users/:id', authMiddleware, requireRole('admin'), async (req, re
     if (!target) return res.status(404).json({ error: 'Không tìm thấy tài khoản.' });
 
     const nextFullName = fullName ? String(fullName).trim() : target.fullName;
-    const nextRole = role && ['admin', 'approver', 'poster'].includes(role) ? role : target.role;
+    const nextRole = role && ['admin', 'approver', 'poster', 'member'].includes(role) ? role : target.role;
     const nextBranch = branch !== undefined ? String(branch).trim() : target.branch;
     const nextPosition = position !== undefined ? String(position).trim() : (target.position || 'Đoàn viên');
     const nextActive = active !== undefined ? (active ? 1 : 0) : Number(target.active);
