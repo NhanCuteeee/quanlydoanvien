@@ -1101,7 +1101,7 @@
               <tbody id="positionTableBody"></tbody>
             </table>
           </div>
-        </section>        </section>
+        </section>
       </main>
     </div>
 
@@ -1185,8 +1185,25 @@
     </div>
   </div>
 
+  <!-- POPUP CONTAINER -->
+  <div id="popupToastContainer" class="popup-toast-container"></div>
+
+  <!-- POPUP CONFIRM DIALOG -->
+  <div id="confirmModalOverlay" class="confirm-modal-overlay hidden">
+    <div class="confirm-modal-box">
+      <div class="confirm-modal-header">
+        <div id="confirmModalIcon" class="confirm-modal-icon danger">⚠️</div>
+        <div id="confirmModalTitle" class="confirm-modal-title">Xác nhận thao tác</div>
+      </div>
+      <div id="confirmModalMessage" class="confirm-modal-body">Bạn có chắc chắn muốn thực hiện thao tác này?</div>
+      <div class="confirm-modal-actions">
+        <button type="button" class="btn btn-outline" id="confirmModalCancelBtn">Hủy bỏ</button>
+        <button type="button" class="btn btn-danger" id="confirmModalOkBtn">Đồng ý</button>
+      </div>
+    </div>
+  </div>
+
   <script>
-    const API = '';
     const API = '';
     const PAGE_SIZE = 5;
     let authToken = localStorage.getItem('doan_v6_token') || '';
@@ -1983,6 +2000,130 @@
       downloadFileFromApi('/api/excel/export-units', 'danh-sach-don-vi.xlsx');
     }
 
+    function triggerImportUsersExcel() {
+      const inp = document.getElementById('importUsersFileInput');
+      if (inp) {
+        inp.value = '';
+        inp.click();
+      }
+    }
+
+    async function handleImportUsersExcel(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      if (typeof XLSX === 'undefined') {
+        showPopup('Không tải được thư viện đọc Excel.', 'error');
+        return;
+      }
+      try {
+        showPopup('Đang đọc file và nhập tài khoản...', 'info');
+        const buffer = await file.arrayBuffer();
+        const wb = XLSX.read(buffer, { type: 'array' });
+        const sheetName = wb.SheetNames.includes('DanhSachTaiKhoan') ? 'DanhSachTaiKhoan' : wb.SheetNames[0];
+        const rawRows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { defval: '' });
+        if (!rawRows.length) {
+          showPopup('File Excel không có dữ liệu tài khoản.', 'error');
+          return;
+        }
+
+        const normalizeRole = (val) => {
+          const s = String(val || '').trim().toLowerCase();
+          if (s.includes('admin') || s.includes('quản trị') || s.includes('quan tri')) return 'admin';
+          if (s.includes('approver') || s.includes('duyệt') || s.includes('duyet')) return 'approver';
+          if (s.includes('poster') || s.includes('đăng') || s.includes('dang')) return 'poster';
+          return 'member';
+        };
+
+        let created = 0;
+        let failed = 0;
+        for (const r of rawRows) {
+          const fullName = String(r['Họ và tên'] || r['Ho va ten'] || r['fullName'] || '').trim();
+          const username = String(r['Tên đăng nhập'] || r['Ten dang nhap'] || r['username'] || '').trim();
+          const password = String(r['Mật khẩu'] || r['Mat khau'] || r['password'] || '123456').trim() || '123456';
+          const branch = String(r['Đơn vị'] || r['Don vi'] || r['branch'] || (unitsData[0]?.name || 'Chi Đoàn Cơ Sở')).trim();
+          const position = String(r['Chức vụ'] || r['Chuc vu'] || r['position'] || (positionsData[0]?.name || 'Đoàn viên')).trim();
+          const role = r['Phân quyền'] || r['Phan quyen'] || r['role']
+            ? normalizeRole(r['Phân quyền'] || r['Phan quyen'] || r['role'])
+            : ((position.includes('Bí thư') || position.includes('Bi thu') || position.includes('Phó Bí thư')) ? 'approver' : 'member');
+
+          if (!fullName || !username) {
+            failed++;
+            continue;
+          }
+
+          try {
+            await fetchAPI('/api/users', {
+              method: 'POST',
+              body: JSON.stringify({ fullName, username, password, branch, position, role })
+            });
+            created++;
+          } catch {
+            failed++;
+          }
+        }
+
+        await loadCatalogAndUsers();
+        showPopup(`Đã nhập xong: thêm ${created} tài khoản${failed ? `, bỏ qua/lỗi ${failed}` : ''}.`, failed > 0 && created === 0 ? 'error' : 'success');
+      } catch (err) {
+        showPopup('Lỗi đọc file Excel: ' + err.message, 'error');
+      }
+    }
+
+    function triggerImportUnitsExcel() {
+      const inp = document.getElementById('importUnitsFileInput');
+      if (inp) {
+        inp.value = '';
+        inp.click();
+      }
+    }
+
+    async function handleImportUnitsExcel(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      if (typeof XLSX === 'undefined') {
+        showPopup('Không tải được thư viện đọc Excel.', 'error');
+        return;
+      }
+      try {
+        showPopup('Đang đọc file và nhập đơn vị...', 'info');
+        const buffer = await file.arrayBuffer();
+        const wb = XLSX.read(buffer, { type: 'array' });
+        const firstSheet = wb.Sheets[wb.SheetNames[0]];
+        const rawRows = XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
+        if (!rawRows.length) {
+          showPopup('File Excel không có dữ liệu đơn vị.', 'error');
+          return;
+        }
+
+        let created = 0;
+        let failed = 0;
+        for (const r of rawRows) {
+          const name = String(r['Tên đơn vị'] || r['Ten don vi'] || r['name'] || r['Đơn vị'] || r['Don vi'] || '').trim();
+          if (!name) {
+            failed++;
+            continue;
+          }
+
+          try {
+            await fetchAPI('/api/units', {
+              method: 'POST',
+              body: JSON.stringify({ name })
+            });
+            created++;
+          } catch {
+            failed++;
+          }
+        }
+
+        await loadCatalogAndUsers();
+        showPopup(`Đã nhập xong: thêm ${created} đơn vị${failed ? `, bỏ qua/trùng ${failed}` : ''}.`, failed > 0 && created === 0 ? 'error' : 'success');
+      } catch (err) {
+        showPopup('Lỗi đọc file Excel đơn vị: ' + err.message, 'error');
+      }
+    }
+
+
+
 
     function escapeHtml(str) {
       return String(str || '').replace(/[&<>"']/g, (s) => ({
@@ -1992,24 +2133,6 @@
 
     checkAuthSession();
   </script>
-
-  <!-- POPUP CONTAINER -->
-  <div id="popupToastContainer" class="popup-toast-container"></div>
-
-  <!-- POPUP CONFIRM DIALOG -->
-  <div id="confirmModalOverlay" class="confirm-modal-overlay hidden">
-    <div class="confirm-modal-box">
-      <div class="confirm-modal-header">
-        <div id="confirmModalIcon" class="confirm-modal-icon danger">⚠️</div>
-        <div id="confirmModalTitle" class="confirm-modal-title">Xác nhận thao tác</div>
-      </div>
-      <div id="confirmModalMessage" class="confirm-modal-body">Bạn có chắc chắn muốn thực hiện thao tác này?</div>
-      <div class="confirm-modal-actions">
-        <button type="button" class="btn btn-outline" id="confirmModalCancelBtn">Hủy bỏ</button>
-        <button type="button" class="btn btn-danger" id="confirmModalOkBtn">Đồng ý</button>
-      </div>
-    </div>
-  </div>
 
 </body>
 </html>
