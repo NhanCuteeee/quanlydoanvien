@@ -1201,6 +1201,23 @@
       const cached = localStorage.getItem('doan_user_profile');
       if (cached) currentUser = JSON.parse(cached);
     } catch (e) {}
+
+    if (!currentUser && authToken && authToken.includes('.')) {
+      try {
+        const part = authToken.split('.')[0].replace(/-/g, '+').replace(/_/g, '/');
+        const decoded = JSON.parse(atob(part));
+        if (decoded && decoded.username) {
+          currentUser = {
+            id: decoded.id,
+            username: decoded.username,
+            fullName: decoded.fullName || decoded.username,
+            role: decoded.role || 'member',
+            branch: decoded.branch || 'Chi Đoàn Cơ Sở',
+            position: decoded.position || 'Đoàn viên'
+          };
+        }
+      } catch (e) {}
+    }
     let activitiesData = [];
     let usersData = [];
     let unitsData = [];
@@ -1315,6 +1332,8 @@
     }
 
     function launchApp() {
+      if (!currentUser) return;
+      document.documentElement.classList.add('has-session');
       document.getElementById('loginView').classList.add('hidden');
       document.getElementById('appView').classList.remove('hidden');
 
@@ -1378,7 +1397,7 @@
         tabKey = 'activities';
       }
       document.querySelectorAll('.nav-item').forEach((n) => n.classList.toggle('active', n.dataset.tab === tabKey));
-      document.querySelectorAll('.bottom-nav-btn').forEach((n) => n.classList.toggle('active', n.dataset.tab === tabKey === 'users'));
+      document.querySelectorAll('.bottom-nav-btn').forEach((n) => n.classList.toggle('active', n.dataset.tab === tabKey));
       document.getElementById('tab-activities').classList.toggle('hidden', tabKey !== 'activities');
       document.getElementById('tab-post').classList.toggle('hidden', tabKey !== 'post');
       document.getElementById('tab-users').classList.toggle('hidden', tabKey !== 'users');
