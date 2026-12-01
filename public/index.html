@@ -2,12 +2,20 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
+  <script>
+    if (localStorage.getItem('doan_v6_token')) {
+      document.documentElement.classList.add('has-session');
+    }
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Hệ Thống Quản Lý Đoàn Viên</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <style>
+    html.has-session #loginView { display: none !important; }
+    html.has-session #appView { display: flex !important; }
+
     :root {
       --primary: #0284c7;
       --primary-dark: #0369a1;
@@ -1029,6 +1037,7 @@
             <table class="data-table">
               <thead>
                 <tr>
+                  <th style="width:65px;text-align:center;">STT</th>
                   <th>Đoàn viên / Tài khoản</th>
                   <th>Đơn vị</th>
                   <th>Chức vụ</th>
@@ -1235,7 +1244,11 @@
       if (authToken) headers['Authorization'] = 'Bearer ' + authToken;
       const res = await fetch(API + url, Object.assign({}, opts, { headers }));
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error || 'Có lỗi xảy ra.');
+      if (!res.ok) {
+        const err = new Error(data.error || 'Có lỗi xảy ra.');
+        err.status = res.status;
+        throw err;
+      }
       return data;
     }
 
@@ -1267,6 +1280,7 @@
       currentUser = null;
       localStorage.removeItem('doan_v6_token');
       localStorage.removeItem('doan_user_profile');
+      document.documentElement.classList.remove('has-session');
       document.getElementById('appView').classList.add('hidden');
       document.getElementById('loginView').classList.remove('hidden');
       toggleDrawer(false);
@@ -1274,12 +1288,14 @@
 
     async function checkAuthSession() {
       if (!authToken) {
+        document.documentElement.classList.remove('has-session');
         document.getElementById('loginView').classList.remove('hidden');
         document.getElementById('appView').classList.add('hidden');
         return;
       }
-      // Nếu đã có user lưu trong phiên, khởi chạy ngay lập tức để không bị văng ra đăng nhập khi reset trang
+      // Khởi chạy ngay lập tức từ phiên cache để F5 không bao giờ bị văng
       if (currentUser) {
+        document.documentElement.classList.add('has-session');
         launchApp();
       }
       try {
@@ -1287,11 +1303,12 @@
         if (res && res.user) {
           currentUser = res.user;
           localStorage.setItem('doan_user_profile', JSON.stringify(currentUser));
+          document.documentElement.classList.add('has-session');
           launchApp();
         }
       } catch (err) {
-        // Chỉ đăng xuất khi máy chủ xác nhận phiên đăng nhập hết hạn (401)
-        if (String(err?.message || '').includes('401') || String(err?.message || '').includes('hết hạn') || String(err?.message || '').includes('không hợp lệ')) {
+        // CHỈ đăng xuất khi máy chủ trả về 401 hoặc 403
+        if (err.status === 401 || err.status === 403) {
           logout();
         }
       }
@@ -1357,6 +1374,9 @@
 
     function navigateTab(tabKey) {
       toggleDrawer(false);
+      if (currentUser && currentUser.role === 'member') {
+        tabKey = 'activities';
+      }
       document.querySelectorAll('.nav-item').forEach((n) => n.classList.toggle('active', n.dataset.tab === tabKey));
       document.querySelectorAll('.bottom-nav-btn').forEach((n) => n.classList.toggle('active', n.dataset.tab === tabKey === 'users'));
       document.getElementById('tab-activities').classList.toggle('hidden', tabKey !== 'activities');
@@ -1675,13 +1695,15 @@
       // Desktop Table (Role shown as badge, not select)
       const tbody = document.getElementById('usersTableBody');
       if (!pageItems.length) {
-        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:16px;color:var(--text-sub);">Không tìm thấy tài khoản phù hợp.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:16px;color:var(--text-sub);">Không tìm thấy tài khoản phù hợp.</td></tr>';
       } else {
-        tbody.innerHTML = pageItems.map((u) => {
+        tbody.innerHTML = pageItems.map((u, idx) => {
           const isSelf = currentUser && currentUser.id === u.id;
           const roleObj = ROLES[u.role] || { name: u.role, class: 'role-badge-poster' };
+          const stt = startIdx + idx + 1;
           return `
             <tr>
+              <td style="text-align:center;font-weight:700;color:var(--text-sub);">${stt}</td>
               <td><strong>${escapeHtml(u.fullName)}</strong> <span style="color:var(--text-sub);font-size:14.5px;margin-left:4px;">(@${escapeHtml(u.username)})</span></td>
               <td>${escapeHtml(u.branch)}</td>
               <td>${escapeHtml(u.position || 'Đoàn viên')}</td>
@@ -1939,130 +1961,6 @@
     function exportUnitsExcel() {
       downloadFileFromApi('/api/excel/export-units', 'danh-sach-don-vi.xlsx');
     }
-
-    function triggerImportUsersExcel() {
-      const inp = document.getElementById('importUsersFileInput');
-      if (inp) {
-        inp.value = '';
-        inp.click();
-      }
-    }
-
-    async function handleImportUsersExcel(event) {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-      if (typeof XLSX === 'undefined') {
-        showPopup('Không tải được thư viện đọc Excel.', 'error');
-        return;
-      }
-      try {
-        showPopup('Đang đọc file và nhập tài khoản...', 'info');
-        const buffer = await file.arrayBuffer();
-        const wb = XLSX.read(buffer, { type: 'array' });
-        const sheetName = wb.SheetNames.includes('DanhSachTaiKhoan') ? 'DanhSachTaiKhoan' : wb.SheetNames[0];
-        const rawRows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { defval: '' });
-        if (!rawRows.length) {
-          showPopup('File Excel không có dữ liệu tài khoản.', 'error');
-          return;
-        }
-
-        const normalizeRole = (val) => {
-          const s = String(val || '').trim().toLowerCase();
-          if (s.includes('admin') || s.includes('quản trị') || s.includes('quan tri')) return 'admin';
-          if (s.includes('approver') || s.includes('duyệt') || s.includes('duyet')) return 'approver';
-          if (s.includes('poster') || s.includes('đăng') || s.includes('dang')) return 'poster';
-          return 'member';
-        };
-
-        let created = 0;
-        let failed = 0;
-        for (const r of rawRows) {
-          const fullName = String(r['Họ và tên'] || r['Ho va ten'] || r['fullName'] || '').trim();
-          const username = String(r['Tên đăng nhập'] || r['Ten dang nhap'] || r['username'] || '').trim();
-          const password = String(r['Mật khẩu'] || r['Mat khau'] || r['password'] || '123456').trim() || '123456';
-          const branch = String(r['Đơn vị'] || r['Don vi'] || r['branch'] || (unitsData[0]?.name || 'Chi Đoàn Cơ Sở')).trim();
-          const position = String(r['Chức vụ'] || r['Chuc vu'] || r['position'] || (positionsData[0]?.name || 'Đoàn viên')).trim();
-          const role = r['Phân quyền'] || r['Phan quyen'] || r['role']
-            ? normalizeRole(r['Phân quyền'] || r['Phan quyen'] || r['role'])
-            : ((position.includes('Bí thư') || position.includes('Bi thu') || position.includes('Phó Bí thư')) ? 'approver' : 'member');
-
-          if (!fullName || !username) {
-            failed++;
-            continue;
-          }
-
-          try {
-            await fetchAPI('/api/users', {
-              method: 'POST',
-              body: JSON.stringify({ fullName, username, password, branch, position, role })
-            });
-            created++;
-          } catch {
-            failed++;
-          }
-        }
-
-        await loadCatalogAndUsers();
-        showPopup(`Đã nhập xong: thêm ${created} tài khoản${failed ? `, bỏ qua/lỗi ${failed}` : ''}.`, failed > 0 && created === 0 ? 'error' : 'success');
-      } catch (err) {
-        showPopup('Lỗi đọc file Excel: ' + err.message, 'error');
-      }
-    }
-
-    function triggerImportUnitsExcel() {
-      const inp = document.getElementById('importUnitsFileInput');
-      if (inp) {
-        inp.value = '';
-        inp.click();
-      }
-    }
-
-    async function handleImportUnitsExcel(event) {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-      if (typeof XLSX === 'undefined') {
-        showPopup('Không tải được thư viện đọc Excel.', 'error');
-        return;
-      }
-      try {
-        showPopup('Đang đọc file và nhập đơn vị...', 'info');
-        const buffer = await file.arrayBuffer();
-        const wb = XLSX.read(buffer, { type: 'array' });
-        const firstSheet = wb.Sheets[wb.SheetNames[0]];
-        const rawRows = XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
-        if (!rawRows.length) {
-          showPopup('File Excel không có dữ liệu đơn vị.', 'error');
-          return;
-        }
-
-        let created = 0;
-        let failed = 0;
-        for (const r of rawRows) {
-          const name = String(r['Tên đơn vị'] || r['Ten don vi'] || r['name'] || r['Đơn vị'] || r['Don vi'] || '').trim();
-          if (!name) {
-            failed++;
-            continue;
-          }
-
-          try {
-            await fetchAPI('/api/units', {
-              method: 'POST',
-              body: JSON.stringify({ name })
-            });
-            created++;
-          } catch {
-            failed++;
-          }
-        }
-
-        await loadCatalogAndUsers();
-        showPopup(`Đã nhập xong: thêm ${created} đơn vị${failed ? `, bỏ qua/trùng ${failed}` : ''}.`, failed > 0 && created === 0 ? 'error' : 'success');
-      } catch (err) {
-        showPopup('Lỗi đọc file Excel đơn vị: ' + err.message, 'error');
-      }
-    }
-
-
 
 
     function escapeHtml(str) {

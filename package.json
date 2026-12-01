@@ -1,7 +1,7 @@
 {
   "name": "he-thong-quan-ly-doan-vien",
-  "version": "20.0.0",
-  "description": "Hệ thống quản lý đoàn viên: Thêm phân quyền Đoàn viên, bảng có STT, không văng khi F5, .gitignore chống treo git add",
+  "version": "21.0.0",
+  "description": "Hệ thống quản lý đoàn viên: Đầy đủ STT bảng tài khoản, phân quyền Đoàn viên chỉ xem, F5 không văng",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
