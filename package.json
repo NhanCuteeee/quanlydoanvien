@@ -1,6 +1,6 @@
 {
   "name": "he-thong-quan-ly-doan-vien",
-  "version": "25.0.0",
+  "version": "26.0.0",
   "description": "Hệ thống quản lý đoàn viên: Đầy đủ STT bảng tài khoản, phân quyền Đoàn viên chỉ xem, F5 không văng",
   "main": "server.js",
   "scripts": {
