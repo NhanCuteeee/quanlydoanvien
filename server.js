@@ -37,6 +37,7 @@ function createToken(user) {
     role: user.role,
     branch: user.branch,
     position: user.position || '',
+    specialty: user.specialty || '',
     exp: Date.now() + 7 * 24 * 60 * 60 * 1000
   })).toString('base64url');
   const sig = crypto.createHmac('sha256', SECRET_KEY).update(payload).digest('base64url');
@@ -103,6 +104,9 @@ async function initDatabase() {
   try {
     await db.execute({ sql: "ALTER TABLE users ADD COLUMN position TEXT DEFAULT 'Đoàn viên'", args: [] });
   } catch (e) {}
+  try {
+    await db.execute({ sql: "ALTER TABLE users ADD COLUMN specialty TEXT DEFAULT ''", args: [] });
+  } catch (e) {}
 
   await db.execute({
     sql: `
@@ -155,6 +159,34 @@ async function initDatabase() {
   try {
     await db.execute({ sql: "ALTER TABLE activities ADD COLUMN regEndDate TEXT DEFAULT ''", args: [] });
   } catch (e) {}
+  for (const colDef of [
+    "ALTER TABLE activities ADD COLUMN actType TEXT DEFAULT 'regular'",
+    "ALTER TABLE activities ADD COLUMN topic TEXT DEFAULT ''",
+    "ALTER TABLE activities ADD COLUMN assignedCommittee TEXT DEFAULT ''",
+    "ALTER TABLE activities ADD COLUMN completionDate TEXT DEFAULT ''",
+    "ALTER TABLE activities ADD COLUMN isCompleted INTEGER DEFAULT 0",
+    "ALTER TABLE activities ADD COLUMN completedBy TEXT DEFAULT ''"
+  ]) {
+    try { await db.execute({ sql: colDef, args: [] }); } catch (e) {}
+  }
+
+  await db.execute({
+    sql: `
+      CREATE TABLE IF NOT EXISTS activity_registrations (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        activityId INTEGER NOT NULL,
+        username TEXT NOT NULL,
+        fullName TEXT NOT NULL,
+        branch TEXT DEFAULT '',
+        attended INTEGER DEFAULT 0,
+        attendedBy TEXT DEFAULT '',
+        attendedAt TEXT DEFAULT '',
+        createdAt TEXT DEFAULT CURRENT_TIMESTAMP,
+        UNIQUE(activityId, username)
+      )
+    `,
+    args: []
+  });
 
   await db.execute({
     sql: `
@@ -224,7 +256,7 @@ app.post('/api/login', async (req, res) => {
       return res.status(400).json({ error: 'Vui lòng nhập đầy đủ tên đăng nhập và mật khẩu.' });
     }
     const result = await db.execute({
-      sql: 'SELECT id, username, fullName, role, branch, position, active FROM users WHERE username = ? AND password = ?',
+      sql: 'SELECT id, username, fullName, role, branch, position, specialty, active FROM users WHERE username = ? AND password = ?',
       args: [String(username).trim(), hashPassword(password)]
     });
     const user = result.rows?.[0];
@@ -242,7 +274,7 @@ app.post('/api/login', async (req, res) => {
 app.get('/api/me', authMiddleware, async (req, res) => {
   try {
     const result = await db.execute({
-      sql: 'SELECT id, username, fullName, role, branch, position, active, createdAt FROM users WHERE id = ?',
+      sql: 'SELECT id, username, fullName, role, branch, position, specialty, active, createdAt FROM users WHERE id = ?',
       args: [req.user.id]
     });
     const user = result.rows?.[0];
@@ -368,7 +400,7 @@ app.delete('/api/positions/:id', authMiddleware, requireRole('admin'), async (re
 app.get('/api/users', authMiddleware, requireRole('admin'), async (req, res) => {
   try {
     const result = await db.execute({
-      sql: 'SELECT id, username, fullName, role, branch, position, active, createdAt FROM users ORDER BY id ASC',
+      sql: 'SELECT id, username, fullName, role, branch, position, specialty, active, createdAt FROM users ORDER BY id ASC',
       args: []
     });
     res.json(result.rows || []);
@@ -379,7 +411,7 @@ app.get('/api/users', authMiddleware, requireRole('admin'), async (req, res) => 
 
 app.post('/api/users', authMiddleware, requireRole('admin'), async (req, res) => {
   try {
-    const { username, password, fullName, role, branch, position } = req.body || {};
+    const { username, password, fullName, role, branch, position, specialty } = req.body || {};
     if (!username || !password || !fullName || !role) {
       return res.status(400).json({ error: 'Vui lòng nhập đủ tên đăng nhập, mật khẩu, họ tên và vai trò.' });
     }
@@ -390,10 +422,11 @@ app.post('/api/users', authMiddleware, requireRole('admin'), async (req, res) =>
     const cleanName = String(fullName).trim();
     const cleanBranch = String(branch || 'Chi Đoàn Cơ Sở').trim();
     const cleanPosition = String(position || 'Đoàn viên').trim();
+    const cleanSpecialty = String(specialty || '').trim();
 
     const ins = await db.execute({
-      sql: 'INSERT INTO users (username, password, fullName, role, branch, position, active) VALUES (?, ?, ?, ?, ?, ?, 1)',
-      args: [cleanUsername, hashPassword(password), cleanName, role, cleanBranch, cleanPosition]
+      sql: 'INSERT INTO users (username, password, fullName, role, branch, position, specialty, active) VALUES (?, ?, ?, ?, ?, ?, ?, 1)',
+      args: [cleanUsername, hashPassword(password), cleanName, role, cleanBranch, cleanPosition, cleanSpecialty]
     });
 
     res.status(201).json({
@@ -403,6 +436,7 @@ app.post('/api/users', authMiddleware, requireRole('admin'), async (req, res) =>
       role,
       branch: cleanBranch,
       position: cleanPosition,
+      specialty: cleanSpecialty,
       active: 1
     });
   } catch (err) {
@@ -417,7 +451,7 @@ app.post('/api/users', authMiddleware, requireRole('admin'), async (req, res) =>
 app.patch('/api/users/:id', authMiddleware, requireRole('admin'), async (req, res) => {
   try {
     const userId = Number(req.params.id);
-    const { fullName, role, branch, position, active, password } = req.body || {};
+    const { fullName, role, branch, position, specialty, active, password } = req.body || {};
 
     const found = await db.execute({ sql: 'SELECT * FROM users WHERE id = ?', args: [userId] });
     const target = found.rows?.[0];
@@ -427,6 +461,7 @@ app.patch('/api/users/:id', authMiddleware, requireRole('admin'), async (req, re
     const nextRole = role && ['admin', 'approver', 'poster', 'member'].includes(role) ? role : target.role;
     const nextBranch = branch !== undefined ? String(branch).trim() : target.branch;
     const nextPosition = position !== undefined ? String(position).trim() : (target.position || 'Đoàn viên');
+    const nextSpecialty = specialty !== undefined ? String(specialty).trim() : (target.specialty || '');
     const nextActive = active !== undefined ? (active ? 1 : 0) : Number(target.active);
     const nextPassword = password ? hashPassword(password) : target.password;
 
@@ -435,8 +470,8 @@ app.patch('/api/users/:id', authMiddleware, requireRole('admin'), async (req, re
     }
 
     await db.execute({
-      sql: 'UPDATE users SET fullName = ?, role = ?, branch = ?, position = ?, active = ?, password = ? WHERE id = ?',
-      args: [nextFullName, nextRole, nextBranch, nextPosition, nextActive, nextPassword, userId]
+      sql: 'UPDATE users SET fullName = ?, role = ?, branch = ?, position = ?, specialty = ?, active = ?, password = ? WHERE id = ?',
+      args: [nextFullName, nextRole, nextBranch, nextPosition, nextSpecialty, nextActive, nextPassword, userId]
     });
 
     res.json({
@@ -446,6 +481,7 @@ app.patch('/api/users/:id', authMiddleware, requireRole('admin'), async (req, re
       role: nextRole,
       branch: nextBranch,
       position: nextPosition,
+      specialty: nextSpecialty,
       active: nextActive
     });
   } catch (err) {
@@ -759,11 +795,52 @@ app.get('/api/excel/export-units', authMiddleware, requireRole('admin'), async (
   }
 });
 
-// Hoạt động
+// Danh sách ban chuyên môn hiện có (không bắt buộc khi tạo tài khoản)
+app.get('/api/committees', authMiddleware, async (req, res) => {
+  try {
+    const r = await db.execute({
+      sql: "SELECT DISTINCT specialty FROM users WHERE specialty IS NOT NULL AND TRIM(specialty) != '' ORDER BY specialty ASC",
+      args: []
+    });
+    const list = (r.rows || []).map(x => String(x.specialty).trim()).filter(Boolean);
+    res.json(list);
+  } catch (err) {
+    res.status(500).json({ error: 'Lỗi tải danh sách ban chuyên môn.' });
+  }
+});
+
+// Hoạt động kèm thông tin đăng ký & điểm danh của người dùng hiện tại
 app.get('/api/activities', authMiddleware, async (req, res) => {
   try {
     const result = await db.execute({ sql: 'SELECT * FROM activities ORDER BY id DESC', args: [] });
-    res.json(result.rows || []);
+    const acts = result.rows || [];
+    const regRes = await db.execute({ sql: 'SELECT * FROM activity_registrations ORDER BY id ASC', args: [] });
+    const regs = regRes.rows || [];
+
+    const regsByAct = {};
+    for (const r of regs) {
+      if (!regsByAct[r.activityId]) regsByAct[r.activityId] = [];
+      regsByAct[r.activityId].push(r);
+    }
+
+    const enriched = acts.map(a => {
+      const list = regsByAct[a.id] || [];
+      const myReg = list.find(x => x.username === req.user.username) || null;
+      return {
+        ...a,
+        actType: a.actType || 'regular',
+        topic: a.topic || '',
+        assignedCommittee: a.assignedCommittee || '',
+        completionDate: a.completionDate || '',
+        isCompleted: Number(a.isCompleted || 0),
+        registeredCount: list.length,
+        isRegistered: !!myReg,
+        isAttended: myReg ? Boolean(Number(myReg.attended || 0)) : false,
+        registrations: (req.user.role === 'admin' || req.user.creatorUsername === req.user.username || a.creatorUsername === req.user.username) ? list : []
+      };
+    });
+
+    res.json(enriched);
   } catch (err) {
     res.status(500).json({ error: 'Lỗi tải danh sách hoạt động.' });
   }
@@ -771,29 +848,41 @@ app.get('/api/activities', authMiddleware, async (req, res) => {
 
 app.post('/api/activities', authMiddleware, requireRole('poster', 'admin'), async (req, res) => {
   try {
-    const { title, branch, date, regStartDate, regEndDate, location, participants, points, description } = req.body || {};
-    if (!title || !date || !location) {
-      return res.status(400).json({ error: 'Vui lòng nhập tên hoạt động, ngày tổ chức và địa điểm.' });
+    const {
+      title, branch, date, regStartDate, regEndDate, location, participants, points, description,
+      actType, topic, assignedCommittee, completionDate
+    } = req.body || {};
+    const type = actType === 'school_year' ? 'school_year' : 'regular';
+    const effectiveDate = type === 'school_year' ? String(completionDate || date || '').trim() : String(date || '').trim();
+    if (!title || !effectiveDate || !location) {
+      return res.status(400).json({ error: 'Vui lòng nhập tên hoạt động, thời gian và địa điểm.' });
+    }
+    if (type === 'school_year' && !String(assignedCommittee || '').trim()) {
+      return res.status(400).json({ error: 'Hoạt động năm học bắt buộc phải chọn Ban phụ trách.' });
     }
     const finalBranch = branch && String(branch).trim() ? String(branch).trim() : req.user.branch;
 
     const ins = await db.execute({
       sql: `INSERT INTO activities (
         title, branch, date, regStartDate, regEndDate, location, participants, points, budget, description,
-        creatorUsername, creatorName, status
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, '', ?, ?, ?, 'pending')`,
+        creatorUsername, creatorName, status, actType, topic, assignedCommittee, completionDate, isCompleted
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, '', ?, ?, ?, 'pending', ?, ?, ?, ?, 0)`,
       args: [
         String(title).trim(),
         finalBranch,
-        String(date).trim(),
-        String(regStartDate || '').trim(),
-        String(regEndDate || '').trim(),
+        effectiveDate,
+        type === 'regular' ? String(regStartDate || '').trim() : '',
+        type === 'regular' ? String(regEndDate || '').trim() : '',
         String(location).trim(),
         Number(participants) || 20,
         Number(points) || 5,
         String(description || '').trim(),
         req.user.username,
-        req.user.fullName
+        req.user.fullName,
+        type,
+        String(topic || '').trim(),
+        String(assignedCommittee || '').trim(),
+        type === 'school_year' ? String(completionDate || effectiveDate).trim() : ''
       ]
     });
 
@@ -823,23 +912,37 @@ app.put('/api/activities/:id', authMiddleware, requireRole('poster', 'admin'), a
       return res.status(403).json({ error: 'Bạn chỉ có thể chỉnh sửa hoạt động do chính mình đăng.' });
     }
 
-    const { title, branch, date, regStartDate, regEndDate, location, participants, points, description } = req.body || {};
+    const {
+      title, branch, date, regStartDate, regEndDate, location, participants, points, description,
+      actType, topic, assignedCommittee, completionDate
+    } = req.body || {};
+    const nextType = actType === 'school_year' ? 'school_year' : (actType === 'regular' ? 'regular' : (act.actType || 'regular'));
+    const nextComp = completionDate !== undefined ? String(completionDate).trim() : (act.completionDate || '');
+    const nextDate = nextType === 'school_year'
+      ? (nextComp || (date ? String(date).trim() : act.date))
+      : (date ? String(date).trim() : act.date);
+
     await db.execute({
       sql: `UPDATE activities SET
         title = ?, branch = ?, date = ?, regStartDate = ?, regEndDate = ?, location = ?,
         participants = ?, points = ?, description = ?,
+        actType = ?, topic = ?, assignedCommittee = ?, completionDate = ?,
         status = 'pending', approverNote = NULL
        WHERE id = ?`,
       args: [
         title ? String(title).trim() : act.title,
         branch ? String(branch).trim() : act.branch,
-        date ? String(date).trim() : act.date,
-        regStartDate !== undefined ? String(regStartDate).trim() : (act.regStartDate || ''),
-        regEndDate !== undefined ? String(regEndDate).trim() : (act.regEndDate || ''),
+        nextDate,
+        nextType === 'regular' ? (regStartDate !== undefined ? String(regStartDate).trim() : (act.regStartDate || '')) : '',
+        nextType === 'regular' ? (regEndDate !== undefined ? String(regEndDate).trim() : (act.regEndDate || '')) : '',
         location ? String(location).trim() : act.location,
         participants !== undefined ? Number(participants) : act.participants,
         points !== undefined ? Number(points) : act.points,
         description !== undefined ? String(description).trim() : act.description,
+        nextType,
+        topic !== undefined ? String(topic).trim() : (act.topic || ''),
+        assignedCommittee !== undefined ? String(assignedCommittee).trim() : (act.assignedCommittee || ''),
+        nextType === 'school_year' ? nextComp : '',
         actId
       ]
     });
@@ -886,6 +989,123 @@ app.patch('/api/activities/:id/review', authMiddleware, requireRole('approver', 
     res.json({ id: actId, status, approverName: req.user.fullName });
   } catch (err) {
     res.status(500).json({ error: 'Lỗi cập nhật trạng thái duyệt.' });
+  }
+});
+
+// Đăng ký tham gia hoạt động thường kỳ
+app.post('/api/activities/:id/register', authMiddleware, async (req, res) => {
+  try {
+    const actId = Number(req.params.id);
+    const found = await db.execute({ sql: 'SELECT * FROM activities WHERE id = ?', args: [actId] });
+    const act = found.rows?.[0];
+    if (!act) return res.status(404).json({ error: 'Không tìm thấy hoạt động.' });
+    if (act.status !== 'approved') return res.status(400).json({ error: 'Hoạt động chưa được duyệt.' });
+
+    const today = new Date().toISOString().slice(0, 10);
+    if (act.regStartDate && today < act.regStartDate) {
+      return res.status(400).json({ error: `Chưa đến thời gian đăng ký (mở từ ${act.regStartDate}).` });
+    }
+    if (act.regEndDate && today > act.regEndDate) {
+      return res.status(400).json({ error: `Đã hết hạn đăng ký (hạn cuối ${act.regEndDate}).` });
+    }
+
+    await db.execute({
+      sql: `INSERT OR IGNORE INTO activity_registrations (activityId, username, fullName, branch, attended)
+            VALUES (?, ?, ?, ?, 0)`,
+      args: [actId, req.user.username, req.user.fullName, req.user.branch || '']
+    });
+    res.json({ success: true, registered: true });
+  } catch (err) {
+    res.status(500).json({ error: 'Lỗi đăng ký hoạt động.' });
+  }
+});
+
+// Tự điểm danh (chỉ người đã đăng ký)
+app.post('/api/activities/:id/attend-self', authMiddleware, async (req, res) => {
+  try {
+    const actId = Number(req.params.id);
+    const found = await db.execute({ sql: 'SELECT * FROM activities WHERE id = ?', args: [actId] });
+    const act = found.rows?.[0];
+    if (!act) return res.status(404).json({ error: 'Không tìm thấy hoạt động.' });
+
+    const today = new Date().toISOString().slice(0, 10);
+    if (act.date && today < act.date) {
+      return res.status(400).json({ error: `Chưa đến ngày bắt đầu hoạt động (${act.date}).` });
+    }
+
+    const regRes = await db.execute({
+      sql: 'SELECT * FROM activity_registrations WHERE activityId = ? AND username = ?',
+      args: [actId, req.user.username]
+    });
+    if (!regRes.rows?.length) {
+      return res.status(403).json({ error: 'Bạn chưa đăng ký hoạt động này nên không thể điểm danh.' });
+    }
+
+    await db.execute({
+      sql: `UPDATE activity_registrations SET attended = 1, attendedBy = ?, attendedAt = ?
+            WHERE activityId = ? AND username = ?`,
+      args: [req.user.fullName, new Date().toISOString().slice(0, 19).replace('T', ' '), actId, req.user.username]
+    });
+    res.json({ success: true, attended: true });
+  } catch (err) {
+    res.status(500).json({ error: 'Lỗi điểm danh.' });
+  }
+});
+
+// Điểm danh hộ cho người đã đăng ký (người đăng hoạt động hoặc admin)
+app.post('/api/activities/:id/attend-proxy', authMiddleware, async (req, res) => {
+  try {
+    const actId = Number(req.params.id);
+    const { targetUsername, attended } = req.body || {};
+    const found = await db.execute({ sql: 'SELECT * FROM activities WHERE id = ?', args: [actId] });
+    const act = found.rows?.[0];
+    if (!act) return res.status(404).json({ error: 'Không tìm thấy hoạt động.' });
+
+    const canProxy = req.user.role === 'admin' || act.creatorUsername === req.user.username;
+    if (!canProxy) {
+      return res.status(403).json({ error: 'Chỉ người đăng hoạt động hoặc quản trị viên mới có quyền điểm danh hộ.' });
+    }
+
+    const today = new Date().toISOString().slice(0, 10);
+    if (act.date && today < act.date) {
+      return res.status(400).json({ error: `Chưa đến ngày bắt đầu hoạt động (${act.date}).` });
+    }
+
+    const attVal = attended === false || attended === 0 ? 0 : 1;
+    await db.execute({
+      sql: `UPDATE activity_registrations SET attended = ?, attendedBy = ?, attendedAt = ?
+            WHERE activityId = ? AND username = ?`,
+      args: [attVal, attVal ? req.user.fullName : '', attVal ? new Date().toISOString().slice(0, 19).replace('T', ' ') : '', actId, String(targetUsername || '').trim()]
+    });
+    res.json({ success: true, attended: Boolean(attVal) });
+  } catch (err) {
+    res.status(500).json({ error: 'Lỗi điểm danh hộ.' });
+  }
+});
+
+// Báo cáo hoàn thành hoạt động năm học (ban phụ trách hoặc admin)
+app.patch('/api/activities/:id/complete', authMiddleware, async (req, res) => {
+  try {
+    const actId = Number(req.params.id);
+    const found = await db.execute({ sql: 'SELECT * FROM activities WHERE id = ?', args: [actId] });
+    const act = found.rows?.[0];
+    if (!act) return res.status(404).json({ error: 'Không tìm thấy hoạt động.' });
+
+    const userSpec = String(req.user.specialty || '').trim();
+    const actComm = String(act.assignedCommittee || '').trim();
+    const canComplete = req.user.role === 'admin' || (actComm && userSpec && actComm === userSpec);
+    if (!canComplete) {
+      return res.status(403).json({ error: 'Chỉ tài khoản thuộc Ban phụ trách hoạt động này mới có thể báo cáo hoàn thành.' });
+    }
+
+    const nextDone = Number(act.isCompleted || 0) ? 0 : 1;
+    await db.execute({
+      sql: 'UPDATE activities SET isCompleted = ?, completedBy = ? WHERE id = ?',
+      args: [nextDone, nextDone ? req.user.fullName : '', actId]
+    });
+    res.json({ success: true, isCompleted: Boolean(nextDone) });
+  } catch (err) {
+    res.status(500).json({ error: 'Lỗi cập nhật trạng thái hoàn thành.' });
   }
 });
 

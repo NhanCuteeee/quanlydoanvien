@@ -536,6 +536,15 @@
       border-top: 2px dashed var(--border);
     }
 
+    .sidebar-submenu { padding-left: 16px; margin-top: 2px; margin-bottom: 4px; }
+    .sidebar-submenu .nav-item { padding: 7px 10px; font-size: 14.5px; }
+    .progress-wrap { background: #f8fafc; border: 1px solid var(--border); border-radius: var(--radius-md); padding: 12px 16px; margin-bottom: 14px; }
+    .progress-bar-bg { width: 100%; height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin-top: 6px; }
+    .progress-bar-fill { height: 100%; background: linear-gradient(90deg, #0284c7, #10b981); transition: width 0.25s ease; }
+    .topic-group-box { border: 1px solid var(--border); border-radius: var(--radius-md); margin-bottom: 14px; overflow: hidden; background: #fff; }
+    .topic-group-header { background: #f1f5f9; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; border-bottom: 1px solid var(--border); }
+    .detail-row { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px dashed var(--border); font-size: 15px; }
+    .detail-row:last-child { border-bottom: none; }
     /* Top-right User Dropdown */
     .user-profile-menu-container { position: relative; }
     .user-profile-trigger {
@@ -930,14 +939,35 @@
         </div>
       </div>
       <div class="sidebar-menu">
-        <button class="nav-item active" data-tab="activities" onclick="navigateTab('activities')">
-          <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
-          Danh Sách Hoạt Động
-        </button>
-        <button id="navItemPost" class="nav-item hidden" data-tab="post" onclick="navigateTab('post')">
-          <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="16" y2="12"></line></svg>
-          Đăng Hoạt Động Mới
-        </button>
+        <div id="navActivitiesGroup">
+          <button type="button" class="nav-item active" data-tab="activities-regular" onclick="toggleSubMenu('activitiesSubMenu', 'activitiesCaret'); navigateTab('activities-regular')" style="justify-content:space-between;">
+            <span style="display:flex;align-items:center;gap:9px;">
+              <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+              Danh Sách Hoạt Động
+            </span>
+            <svg id="activitiesCaret" class="icon" style="transition:transform 0.2s;" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </button>
+          <div id="activitiesSubMenu" class="sidebar-submenu">
+            <button type="button" class="nav-item active" data-tab="activities-regular" onclick="navigateTab('activities-regular')">└─ Hoạt động thường kỳ</button>
+            <button type="button" class="nav-item" data-tab="activities-schoolyear" onclick="navigateTab('activities-schoolyear')">└─ Hoạt động năm học</button>
+            <button type="button" class="nav-item" data-tab="activities-joined" onclick="navigateTab('activities-joined')">└─ Hoạt động đã tham gia</button>
+          </div>
+        </div>
+
+        <div id="navPostGroup" class="hidden">
+          <button type="button" class="nav-item" data-tab="post-regular" onclick="toggleSubMenu('postSubMenu', 'postCaret'); navigateTab('post-regular')" style="justify-content:space-between;">
+            <span style="display:flex;align-items:center;gap:9px;">
+              <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="16"></line><line x1="8" y1="12" x2="16" y2="12"></line></svg>
+              Đăng Hoạt Động Mới
+            </span>
+            <svg id="postCaret" class="icon" style="transition:transform 0.2s;" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </button>
+          <div id="postSubMenu" class="sidebar-submenu" style="display:none;">
+            <button type="button" class="nav-item" data-tab="post-regular" onclick="navigateTab('post-regular')">└─ Hoạt động thường kỳ</button>
+            <button type="button" class="nav-item" data-tab="post-schoolyear" onclick="navigateTab('post-schoolyear')">└─ Hoạt động năm học</button>
+          </div>
+        </div>
+
         <div id="navUsersGroup" class="hidden">
           <button id="navItemUsers" class="nav-item" data-tab="users" onclick="toggleUsersMenuAndOpen()" style="justify-content:space-between;">
             <span style="display:flex;align-items:center;gap:9px;">
@@ -946,13 +976,9 @@
             </span>
             <svg id="usersCaret" class="icon" style="transition:transform 0.2s;" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg>
           </button>
-          <div id="usersSubMenu" style="padding-left:18px;margin-top:2px;margin-bottom:4px;display:none;">
-            <button type="button" class="nav-item" data-tab="units" onclick="navigateTab('units')" style="padding:7px 10px;font-size:12px;">
-              └─ 1. Đơn vị
-            </button>
-            <button type="button" class="nav-item" data-tab="positions" onclick="navigateTab('positions')" style="padding:7px 10px;font-size:12px;">
-              └─ 2. Chức vụ
-            </button>
+          <div id="usersSubMenu" class="sidebar-submenu" style="display:none;">
+            <button type="button" class="nav-item" data-tab="units" onclick="navigateTab('units')">└─ 1. Đơn vị</button>
+            <button type="button" class="nav-item" data-tab="positions" onclick="navigateTab('positions')">└─ 2. Chức vụ</button>
           </div>
         </div>
       </div>
@@ -1018,16 +1044,16 @@
       <main class="app-content">
         <div id="noticeBanner" class="alert-banner success hidden"></div>
 
-        <!-- TAB 1: ACTIVITIES -->
-        <section id="tab-activities" class="content-panel">
+        <!-- TAB 1A: HOẠT ĐỘNG THƯỜNG KỲ -->
+        <section id="tab-activities-regular" class="content-panel">
           <div class="list-toolbar">
-            <strong style="font-size:14px;">Danh Sách Hoạt Động Đoàn</strong>
+            <strong style="font-size:15px;">Danh Sách Hoạt Động Thường Kỳ</strong>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <div class="search-box-sm">
                 <svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-                <input id="searchActInput" type="text" placeholder="Tìm hoạt động, địa điểm..." oninput="renderActivities()" />
+                <input id="searchRegularInput" type="text" placeholder="Tìm hoạt động, địa điểm..." oninput="renderRegularActivities()" />
               </div>
-              <select id="filterStatus" class="input-control" style="width:auto;" onchange="renderActivities()">
+              <select id="filterRegularStatus" class="input-control" style="width:auto;" onchange="renderRegularActivities()">
                 <option value="approved">Đã duyệt</option>
                 <option value="pending">Chờ duyệt</option>
                 <option value="rejected">Cần sửa lại</option>
@@ -1040,98 +1066,221 @@
             <table class="data-table">
               <thead>
                 <tr>
-                  <th>Tên hoạt động & Kế hoạch</th>
-                  <th>Đơn vị & Ngày</th>
-                  <th>Người đăng</th>
-                  <th>Trạng thái</th>
+                  <th>Tên hoạt động</th>
+                  <th>Thời gian</th>
+                  <th>Địa điểm</th>
+                  <th>Ban phụ trách / Đơn vị</th>
                   <th style="text-align:right;">Thao tác</th>
                 </tr>
               </thead>
-              <tbody id="desktopTableBody"></tbody>
+              <tbody id="regularTableBody"></tbody>
             </table>
           </div>
-          <div id="mobileCardsContainer" class="mobile-cards-list"></div>
+          <div id="mobileRegularCardsContainer" class="mobile-cards-list"></div>
         </section>
 
-        <!-- TAB 2: POST ACTIVITY -->
-        <section id="tab-post" class="content-panel hidden">
-          <strong id="formTitle" style="display:block;font-size:15px;margin-bottom:12px;">Đăng Ký Hoạt Động Mới</strong>
-          <form id="activityForm">
-            <input type="hidden" id="editingId" />
+        <!-- TAB 1B: HOẠT ĐỘNG NĂM HỌC -->
+        <section id="tab-activities-schoolyear" class="content-panel hidden">
+          <div class="list-toolbar">
+            <strong style="font-size:15px;">Danh Sách Hoạt Động Năm Học</strong>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <div class="search-box-sm">
+                <svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                <input id="searchSchoolYearInput" type="text" placeholder="Tìm chủ đề, hoạt động, ban phụ trách..." oninput="renderSchoolYearActivities()" />
+              </div>
+              <select id="filterSchoolYearStatus" class="input-control" style="width:auto;" onchange="renderSchoolYearActivities()">
+                <option value="approved">Đã duyệt</option>
+                <option value="pending">Chờ duyệt</option>
+                <option value="rejected">Cần sửa lại</option>
+                <option value="all">Mọi trạng thái</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="schoolYearProgressBox" class="progress-wrap">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+              <strong id="schoolYearProgressLabel">Tiến độ hoàn thành hoạt động năm học: 0%</strong>
+              <span id="schoolYearProgressCount" style="font-size:13.5px;color:var(--text-sub);font-weight:700;">0 / 0 hoàn thành</span>
+            </div>
+            <div class="progress-bar-bg">
+              <div id="schoolYearProgressBar" class="progress-bar-fill" style="width:0%;"></div>
+            </div>
+          </div>
+
+          <div id="schoolYearTopicsContainer"></div>
+        </section>
+
+        <!-- TAB 1C: HOẠT ĐỘNG ĐÃ THAM GIA -->
+        <section id="tab-activities-joined" class="content-panel hidden">
+          <div class="list-toolbar">
+            <strong style="font-size:15px;">Hoạt Động Đã Tham Gia</strong>
+            <span id="joinedCountBadge" style="font-size:14px;color:var(--text-sub);font-weight:700;">0 hoạt động</span>
+          </div>
+          <div class="table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Tên hoạt động</th>
+                  <th>Thời gian</th>
+                  <th>Địa điểm</th>
+                  <th>Ban phụ trách / Đơn vị</th>
+                  <th style="text-align:right;">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="joinedTableBody"></tbody>
+            </table>
+          </div>
+          <div id="mobileJoinedCardsContainer" class="mobile-cards-list"></div>
+        </section>
+
+        <!-- TAB 2A: ĐĂNG HOẠT ĐỘNG THƯỜNG KỲ -->
+        <section id="tab-post-regular" class="content-panel hidden">
+          <strong id="regularFormTitle" style="display:block;font-size:15px;margin-bottom:12px;">Đăng Ký Hoạt Động Thường Kỳ</strong>
+          <form id="regularActivityForm">
+            <input type="hidden" id="regularEditingId" />
             <div class="form-group">
               <label>Tên hoạt động *</label>
-              <input id="formTitleInput" class="input-control" type="text" required placeholder="Tên hoạt động phong trào..." />
+              <input id="regTitleInput" class="input-control" type="text" required placeholder="Tên hoạt động phong trào..." />
             </div>
             <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;">
               <div class="form-group">
                 <label>Đơn vị thực hiện *</label>
-                <select id="formBranchInput" class="input-control" required></select>
+                <select id="regBranchInput" class="input-control" required></select>
               </div>
               <div class="form-group">
                 <label>Ngày tổ chức *</label>
-                <input id="formDateInput" class="input-control" type="date" required />
+                <input id="regDateInput" class="input-control" type="date" required />
               </div>
               <div class="form-group">
                 <label>Địa điểm *</label>
-                <input id="formLocationInput" class="input-control" type="text" required placeholder="Địa điểm..." />
+                <input id="regLocationInput" class="input-control" type="text" required placeholder="Địa điểm..." />
               </div>
             </div>
             <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px;">
               <div class="form-group">
                 <label>Đăng ký từ ngày *</label>
-                <input id="formRegStartInput" class="input-control" type="date" required />
+                <input id="regStartInput" class="input-control" type="date" required />
               </div>
               <div class="form-group">
                 <label>Đăng ký đến ngày *</label>
-                <input id="formRegEndInput" class="input-control" type="date" required />
+                <input id="regEndInput" class="input-control" type="date" required />
               </div>
               <div class="form-group">
                 <label>Số ĐV dự kiến</label>
-                <input id="formParticipantsInput" class="input-control" type="number" min="1" value="30" />
+                <input id="regParticipantsInput" class="input-control" type="number" min="1" value="30" />
               </div>
               <div class="form-group">
                 <label>Điểm rèn luyện (+đ)</label>
-                <input id="formPointsInput" class="input-control" type="number" min="0" value="10" />
+                <input id="regPointsInput" class="input-control" type="number" min="0" value="10" />
               </div>
             </div>
             <div class="form-group">
               <label>Nội dung kế hoạch</label>
-              <textarea id="formDescInput" class="input-control" rows="2" placeholder="Mô tả ngắn gọn nội dung..."></textarea>
+              <textarea id="regDescInput" class="input-control" rows="2" placeholder="Mô tả ngắn gọn nội dung..."></textarea>
             </div>
             <div style="display:flex;gap:8px;">
-              <button type="submit" class="btn btn-primary" id="btnSubmitForm">Gửi Chờ Duyệt</button>
-              <button type="button" class="btn btn-outline hidden" id="btnCancelEdit" onclick="cancelEditing()">Hủy</button>
+              <button type="submit" class="btn btn-primary" id="btnSubmitRegularForm">Gửi Chờ Duyệt</button>
+              <button type="button" class="btn btn-outline hidden" id="btnCancelRegularEdit" onclick="cancelRegularEditing()">Hủy</button>
             </div>
           </form>
 
-          <!-- DANH SÁCH HOẠT ĐỘNG ĐANG CHỜ DUYỆT -->
           <div class="pending-section-divider">
             <div class="list-toolbar" style="margin-bottom:12px;">
-              <strong style="font-size:15px;">Hoạt Động Đang Chờ Duyệt / Cần Chỉnh Sửa</strong>
-              <span id="pendingCountBadge" style="font-size:14px;color:var(--text-sub);font-weight:600;"></span>
+              <strong style="font-size:15px;">Hoạt Động Thường Kỳ Đang Chờ Duyệt / Cần Chỉnh Sửa</strong>
+              <span id="pendingRegularCountBadge" style="font-size:14px;color:var(--text-sub);font-weight:600;"></span>
             </div>
             <div class="table-container">
               <table class="data-table">
                 <thead>
                   <tr>
-                    <th>Tên hoạt động & Thời gian đăng ký</th>
-                    <th>Đơn vị & Ngày tổ chức</th>
-                    <th>Người đăng</th>
-                    <th>Trạng thái</th>
+                    <th>Tên hoạt động</th>
+                    <th>Thời gian</th>
+                    <th>Địa điểm</th>
+                    <th>Ban phụ trách / Đơn vị</th>
                     <th style="text-align:right;">Thao tác</th>
                   </tr>
                 </thead>
-                <tbody id="pendingTableBody"></tbody>
+                <tbody id="pendingRegularTableBody"></tbody>
               </table>
             </div>
-            <div id="mobilePendingCardsContainer" class="mobile-cards-list"></div>
+          </div>
+        </section>
+
+        <!-- TAB 2B: ĐĂNG HOẠT ĐỘNG NĂM HỌC -->
+        <section id="tab-post-schoolyear" class="content-panel hidden">
+          <strong id="schoolYearFormTitle" style="display:block;font-size:15px;margin-bottom:12px;">Đăng Ký Hoạt Động Năm Học</strong>
+          <form id="schoolYearActivityForm">
+            <input type="hidden" id="syEditingId" />
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+              <div class="form-group">
+                <label>Chủ đề hoạt động *</label>
+                <input id="syTopicInput" class="input-control" type="text" required placeholder="VD: Tháng Thanh Niên, Chiến dịch Xuân Tình Nguyện..." />
+              </div>
+              <div class="form-group">
+                <label>Tên hoạt động *</label>
+                <input id="syTitleInput" class="input-control" type="text" required placeholder="Tên hoạt động cụ thể trong chủ đề..." />
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;">
+              <div class="form-group">
+                <label>Ban phụ trách *</label>
+                <select id="syCommitteeSelect" class="input-control" required></select>
+              </div>
+              <div class="form-group">
+                <label>Thời gian hoàn thành *</label>
+                <input id="syCompletionDateInput" class="input-control" type="date" required />
+              </div>
+              <div class="form-group">
+                <label>Địa điểm *</label>
+                <input id="syLocationInput" class="input-control" type="text" required placeholder="Địa điểm thực hiện..." />
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+              <div class="form-group">
+                <label>Số ĐV dự kiến</label>
+                <input id="syParticipantsInput" class="input-control" type="number" min="1" value="30" />
+              </div>
+              <div class="form-group">
+                <label>Điểm rèn luyện (+đ)</label>
+                <input id="syPointsInput" class="input-control" type="number" min="0" value="10" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Nội dung kế hoạch</label>
+              <textarea id="syDescInput" class="input-control" rows="2" placeholder="Mô tả nội dung, chỉ tiêu hoàn thành..."></textarea>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button type="submit" class="btn btn-primary" id="btnSubmitSyForm">Gửi Chờ Duyệt</button>
+              <button type="button" class="btn btn-outline hidden" id="btnCancelSyEdit" onclick="cancelSyEditing()">Hủy</button>
+            </div>
+          </form>
+
+          <div class="pending-section-divider">
+            <div class="list-toolbar" style="margin-bottom:12px;">
+              <strong style="font-size:15px;">Hoạt Động Năm Học Đang Chờ Duyệt / Cần Chỉnh Sửa</strong>
+              <span id="pendingSyCountBadge" style="font-size:14px;color:var(--text-sub);font-weight:600;"></span>
+            </div>
+            <div class="table-container">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Tên hoạt động</th>
+                    <th>Thời gian hoàn thành</th>
+                    <th>Địa điểm</th>
+                    <th>Ban phụ trách</th>
+                    <th style="text-align:right;">Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody id="pendingSyTableBody"></tbody>
+              </table>
+            </div>
           </div>
         </section>
 
         <!-- TAB 3A: TÀI KHOẢN -->
         <section id="tab-users" class="content-panel hidden">
           <div class="create-user-compact-box">
-            <form id="createUserForm" class="create-grid-6">
+            <form id="createUserForm" class="create-grid-6" style="grid-template-columns:repeat(4, 1fr) auto;">
               <div class="form-group">
                 <label>Họ và tên *</label>
                 <input id="newFullName" class="input-control" type="text" required placeholder="Họ tên..." />
@@ -1161,6 +1310,11 @@
                   <option value="admin">Quản trị viên</option>
                 </select>
               </div>
+              <div class="form-group">
+                <label>Ban chuyên môn</label>
+                <input id="newSpecialtyInput" class="input-control" type="text" list="specialtySuggestions" placeholder="Không bắt buộc..." />
+              </div>
+              <datalist id="specialtySuggestions"></datalist>
               <button type="submit" class="btn btn-primary" style="padding:7px 12px;">+ Tạo</button>
             </form>
           </div>
@@ -1329,11 +1483,43 @@
             <option value="admin">Quản trị viên</option>
           </select>
         </div>
+        <div class="form-group">
+          <label>Ban chuyên môn</label>
+          <input id="editSpecialtyInput" class="input-control" type="text" placeholder="Không bắt buộc..." />
+        </div>
         <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
           <button type="button" class="btn btn-outline" onclick="closeEditUserModal()">Hủy</button>
           <button type="submit" class="btn btn-primary">Lưu Thay Đổi</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- MODAL XEM CHI TIẾT HOẠT ĐỘNG -->
+  <div id="detailModal" class="modal-overlay hidden">
+    <div class="modal-dialog" style="max-width:540px;">
+      <div class="modal-header">
+        <h3>Chi Tiết Hoạt Động</h3>
+        <button class="close-btn" onclick="closeDetailModal()">&times;</button>
+      </div>
+      <div id="detailModalBody"></div>
+      <div style="display:flex;justify-content:flex-end;margin-top:14px;">
+        <button type="button" class="btn btn-outline" onclick="closeDetailModal()">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL ĐIỂM DANH HOẠT ĐỘNG -->
+  <div id="attendanceModal" class="modal-overlay hidden">
+    <div class="modal-dialog" style="max-width:560px;">
+      <div class="modal-header">
+        <h3>Điểm Danh Hoạt Động</h3>
+        <button class="close-btn" onclick="closeAttendanceModal()">&times;</button>
+      </div>
+      <div id="attendanceModalBody"></div>
+      <div style="display:flex;justify-content:flex-end;margin-top:14px;">
+        <button type="button" class="btn btn-outline" onclick="closeAttendanceModal()">Đóng</button>
+      </div>
     </div>
   </div>
 
@@ -1365,7 +1551,6 @@
       if (cached) currentUser = JSON.parse(cached);
     } catch (e) {}
 
-    // Nếu có token mà currentUser bị trống, tự động giải mã từ token
     if (!currentUser && authToken && authToken.includes('.')) {
       try {
         const part = authToken.split('.')[0].replace(/-/g, '+').replace(/_/g, '/');
@@ -1377,23 +1562,26 @@
             fullName: decoded.fullName || decoded.username,
             role: decoded.role || 'admin',
             branch: decoded.branch || 'Ban Chấp Hành',
-            position: decoded.position || 'Quản trị viên'
+            position: decoded.position || 'Quản trị viên',
+            specialty: decoded.specialty || ''
           };
           sessionStorage.setItem('doan_user_profile', JSON.stringify(currentUser));
         }
       } catch (e) {}
     }
+
     let activitiesData = [];
     let usersData = [];
     let unitsData = [];
     let positionsData = [];
+    let committeesData = [];
     let currentUserPage = 1;
     let reviewingActivityId = null;
     let notificationsData = [];
     let lastNotifId = 0;
     let notifPollInterval = null;
     let inactivityTimer = null;
-    const INACTIVITY_LIMIT_MS = 5 * 60 * 1000; // 5 phút không thao tác tự đăng xuất
+    const INACTIVITY_LIMIT_MS = 5 * 60 * 1000;
 
     const ROLES = {
       admin: { name: 'Quản trị viên', class: 'role-badge-admin' },
@@ -1402,9 +1590,24 @@
       member: { name: 'Đoàn viên', class: 'role-badge-member' }
     };
 
-    function fillDemo(u, p) {
-      document.getElementById('loginUsername').value = u;
-      document.getElementById('loginPassword').value = p;
+    const ALL_TABS = [
+      'activities-regular',
+      'activities-schoolyear',
+      'activities-joined',
+      'post-regular',
+      'post-schoolyear',
+      'users',
+      'units',
+      'positions'
+    ];
+
+    function toggleSubMenu(menuId, caretId) {
+      const el = document.getElementById(menuId);
+      if (!el) return;
+      const isOpen = el.style.display !== 'none';
+      el.style.display = isOpen ? 'none' : 'block';
+      const caret = document.getElementById(caretId);
+      if (caret) caret.style.transform = isOpen ? 'rotate(0deg)' : 'rotate(180deg)';
     }
 
     function toggleUserDropdown(e) {
@@ -1507,20 +1710,15 @@
       }
     }
 
-        async function checkAuthSession() {
-      // 1. Nếu chưa có token -> Bắt buộc hiện màn hình đăng nhập
+    async function checkAuthSession() {
       if (!authToken) {
         document.getElementById('loginView').classList.remove('hidden');
         document.getElementById('appView').classList.add('hidden');
         return;
       }
-
-      // 2. Nếu đã có token và thông tin phiên -> Khởi chạy ngay màn hình quản trị của tài khoản đó
       if (currentUser) {
         launchApp();
       }
-
-      // 3. Xác thực lại với server
       try {
         const res = await fetchAPI('/api/me');
         if (res && res.user) {
@@ -1529,14 +1727,13 @@
           launchApp();
         }
       } catch (err) {
-        // Chỉ khi server báo token hết hạn (401) hoặc bị khóa (403) thì mới đưa về đăng nhập
         if (err.status === 401 || err.status === 403) {
           logout();
         }
       }
     }
 
-        function launchApp() {
+    function launchApp() {
       if (!currentUser) return;
       document.getElementById('loginView').classList.add('hidden');
       document.getElementById('appView').classList.remove('hidden');
@@ -1544,7 +1741,8 @@
       const ch = (currentUser.fullName || 'Đ').charAt(0).toUpperCase();
       document.getElementById('sidebarUserName').textContent = currentUser.fullName;
       document.getElementById('sidebarBranchTitle').textContent = currentUser.branch;
-      document.getElementById('sidebarUserRole').textContent = ROLES[currentUser.role]?.name || currentUser.role;
+      const specText = currentUser.specialty ? ` • ${currentUser.specialty}` : '';
+      document.getElementById('sidebarUserRole').textContent = (ROLES[currentUser.role]?.name || currentUser.role) + specText;
       document.getElementById('sidebarAvatar').textContent = ch;
 
       document.getElementById('topNavFullName').textContent = currentUser.fullName;
@@ -1552,31 +1750,35 @@
       document.getElementById('topNavAvatar').textContent = ch;
 
       document.getElementById('ddFullName').textContent = currentUser.fullName;
-      document.getElementById('ddBranch').textContent = currentUser.branch || '';
+      document.getElementById('ddBranch').textContent = (currentUser.branch || '') + (currentUser.specialty ? ` • Ban: ${currentUser.specialty}` : '');
 
       const canPost = currentUser.role === 'poster' || currentUser.role === 'admin';
       const isAdmin = currentUser.role === 'admin';
-      document.getElementById('navItemPost').classList.toggle('hidden', !canPost);
+      document.getElementById('navPostGroup').classList.toggle('hidden', !canPost);
       document.getElementById('mobileNavPost').classList.toggle('hidden', !canPost);
       document.getElementById('navUsersGroup').classList.toggle('hidden', !isAdmin);
       document.getElementById('mobileNavUsers').classList.toggle('hidden', !isAdmin);
+
       const canReview = currentUser.role === 'approver' || currentUser.role === 'admin';
-      const filterEl = document.getElementById('filterStatus');
-      if (filterEl) {
-        filterEl.value = 'approved';
-        filterEl.classList.toggle('hidden', !canReview);
-      }
+      ['filterRegularStatus', 'filterSchoolYearStatus'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.value = 'approved';
+          el.classList.toggle('hidden', !canReview);
+        }
+      });
 
       resetInactivityTimer();
-      loadPublicUnits();
+      loadPublicUnitsAndCommittees();
       loadNotifications(true);
       if (notifPollInterval) clearInterval(notifPollInterval);
       notifPollInterval = setInterval(() => {
         if (authToken) loadNotifications(false);
       }, 30000);
 
-      // Giữ nguyên tab đang xem khi bấm F5 (không bị nhảy về hoạt động)
-      const lastTab = (currentUser.role === 'member') ? 'activities' : (sessionStorage.getItem('doan_active_tab') || 'activities');
+      let lastTab = sessionStorage.getItem('doan_active_tab') || 'activities-regular';
+      if (!canPost && (lastTab === 'post-regular' || lastTab === 'post-schoolyear')) lastTab = 'activities-regular';
+      if (!isAdmin && (lastTab === 'users' || lastTab === 'units' || lastTab === 'positions')) lastTab = 'activities-regular';
       navigateTab(lastTab);
       loadActivities();
       if (isAdmin) {
@@ -1584,27 +1786,52 @@
       }
     }
 
-    async function loadPublicUnits() {
+    async function loadPublicUnitsAndCommittees() {
       try {
-        const list = await fetchAPI('/api/units');
-        if (Array.isArray(list) && list.length) {
-          unitsData = list;
-        }
-        populateActivityBranchSelect();
+        const [uList, cList] = await Promise.all([
+          fetchAPI('/api/units').catch(() => []),
+          fetchAPI('/api/committees').catch(() => [])
+        ]);
+        if (Array.isArray(uList) && uList.length) unitsData = uList;
+        committeesData = Array.isArray(cList) ? cList : [];
+        populateActivitySelects();
       } catch (e) {
-        populateActivityBranchSelect();
+        populateActivitySelects();
       }
     }
 
-    function populateActivityBranchSelect(selectedVal) {
-      const sel = document.getElementById('formBranchInput');
-      if (!sel) return;
-      const target = selectedVal || (currentUser ? currentUser.branch : '');
-      const names = unitsData.map((u) => u.name);
-      if (target && !names.includes(target)) names.unshift(target);
-      if (!names.length) names.push('Chi Đoàn Cơ Sở');
-      sel.innerHTML = names.map((name) => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join('');
-      if (target) sel.value = target;
+    function populateActivitySelects(selectedBranch, selectedCommittee) {
+      const selBranch = document.getElementById('regBranchInput');
+      if (selBranch) {
+        const target = selectedBranch || (currentUser ? currentUser.branch : '');
+        const names = unitsData.map((u) => u.name);
+        if (target && !names.includes(target)) names.unshift(target);
+        if (!names.length) names.push('Chi Đoàn Cơ Sở');
+        selBranch.innerHTML = names.map((name) => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join('');
+        if (target) selBranch.value = target;
+      }
+
+      const selComm = document.getElementById('syCommitteeSelect');
+      if (selComm) {
+        const allComms = Array.from(new Set([
+          ...committeesData,
+          ...usersData.map((u) => (u.specialty || '').trim()).filter(Boolean),
+          ...(currentUser && currentUser.specialty ? [currentUser.specialty.trim()] : [])
+        ]));
+        if (!allComms.length) allComms.push('Ban Tuyên giáo', 'Ban Phong trào', 'Ban Học tập');
+        selComm.innerHTML = `<option value="">-- Chọn ban phụ trách --</option>` +
+          allComms.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+        if (selectedCommittee) selComm.value = selectedCommittee;
+      }
+
+      const dl = document.getElementById('specialtySuggestions');
+      if (dl) {
+        const allComms = Array.from(new Set([
+          ...committeesData,
+          ...usersData.map((u) => (u.specialty || '').trim()).filter(Boolean)
+        ]));
+        dl.innerHTML = allComms.map((c) => `<option value="${escapeHtml(c)}"></option>`).join('');
+      }
     }
 
     async function loadNotifications(isInitial = false) {
@@ -1651,17 +1878,15 @@
     function onClickNotification(type) {
       document.getElementById('notifDropdownMenu').classList.remove('open');
       if (type === 'new_activity' && currentUser && (currentUser.role === 'admin' || currentUser.role === 'approver')) {
-        const filterEl = document.getElementById('filterStatus');
-        if (filterEl) filterEl.value = 'pending';
-        navigateTab('activities');
+        const el = document.getElementById('filterRegularStatus');
+        if (el) el.value = 'pending';
+        navigateTab('activities-regular');
         loadActivities();
       } else if (type === 'rejected_activity' && currentUser && (currentUser.role === 'poster' || currentUser.role === 'admin')) {
-        navigateTab('post');
+        navigateTab('post-regular');
         loadActivities();
       } else {
-        const filterEl = document.getElementById('filterStatus');
-        if (filterEl) filterEl.value = 'approved';
-        navigateTab('activities');
+        navigateTab('activities-regular');
         loadActivities();
       }
     }
@@ -1677,6 +1902,7 @@
     function refreshPageData() {
       document.getElementById('userDropdownMenu').classList.remove('open');
       loadActivities();
+      loadPublicUnitsAndCommittees();
       if (currentUser && currentUser.role === 'admin') {
         loadCatalogAndUsers();
       }
@@ -1703,20 +1929,33 @@
       }
     }
 
-        function navigateTab(tabKey) {
+    function navigateTab(tabKey) {
       toggleDrawer(false);
-      if (currentUser && currentUser.role === 'member') {
-        tabKey = 'activities';
-      }
+      if (!ALL_TABS.includes(tabKey)) tabKey = 'activities-regular';
       sessionStorage.setItem('doan_active_tab', tabKey);
-      document.querySelectorAll('.nav-item').forEach((n) => n.classList.toggle('active', n.dataset.tab === tabKey));
-      document.querySelectorAll('.bottom-nav-btn').forEach((n) => n.classList.toggle('active', n.dataset.tab === tabKey));
-      document.getElementById('tab-activities').classList.toggle('hidden', tabKey !== 'activities');
-      document.getElementById('tab-post').classList.toggle('hidden', tabKey !== 'post');
-      document.getElementById('tab-users').classList.toggle('hidden', tabKey !== 'users');
-      document.getElementById('tab-units').classList.toggle('hidden', tabKey !== 'units');
-      document.getElementById('tab-positions').classList.toggle('hidden', tabKey !== 'positions');
 
+      document.querySelectorAll('.nav-item').forEach((n) => n.classList.toggle('active', n.dataset.tab === tabKey));
+      document.querySelectorAll('.bottom-nav-btn').forEach((n) => {
+        const bTab = n.dataset.tab;
+        const active = (bTab === 'activities' && tabKey.startsWith('activities-')) ||
+                       (bTab === 'post' && tabKey.startsWith('post-')) ||
+                       (bTab === 'users' && (tabKey === 'users' || tabKey === 'units' || tabKey === 'positions'));
+        n.classList.toggle('active', active);
+      });
+
+      ALL_TABS.forEach((t) => {
+        const sec = document.getElementById('tab-' + t);
+        if (sec) sec.classList.toggle('hidden', t !== tabKey);
+      });
+
+      if (tabKey.startsWith('activities-')) {
+        const actSub = document.getElementById('activitiesSubMenu');
+        if (actSub) actSub.style.display = 'block';
+      }
+      if (tabKey.startsWith('post-')) {
+        const postSub = document.getElementById('postSubMenu');
+        if (postSub) postSub.style.display = 'block';
+      }
       if (tabKey === 'users' || tabKey === 'units' || tabKey === 'positions') {
         setUsersSubMenuOpen(true);
         if (currentUser && currentUser.role === 'admin') {
@@ -1729,153 +1968,347 @@
     async function loadActivities() {
       try {
         activitiesData = await fetchAPI('/api/activities');
-        renderActivities();
+        renderAllActivitiesViews();
       } catch (err) {
         showNotice(err.message, true);
       }
     }
 
-    function formatRegRange(a) {
-      if (a.regStartDate && a.regEndDate) return `🗓️ ĐK: ${escapeHtml(a.regStartDate)} → ${escapeHtml(a.regEndDate)}`;
-      if (a.regStartDate) return `🗓️ ĐK từ: ${escapeHtml(a.regStartDate)}`;
-      if (a.regEndDate) return `🗓️ Hạn ĐK: ${escapeHtml(a.regEndDate)}`;
-      return '';
+    function renderAllActivitiesViews() {
+      renderRegularActivities();
+      renderSchoolYearActivities();
+      renderJoinedActivities();
+      renderPendingRegularActivities();
+      renderPendingSchoolYearActivities();
     }
 
-    function renderActivities() {
-      const q = (document.getElementById('searchActInput').value || '').toLowerCase().trim();
+    function getTodayISO() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function canRegisterActivity(a) {
+      if (a.status !== 'approved') return false;
+      const today = getTodayISO();
+      if (a.regStartDate && today < a.regStartDate) return false;
+      if (a.regEndDate && today > a.regEndDate) return false;
+      return true;
+    }
+
+    function canAttendActivity(a) {
+      const today = getTodayISO();
+      return Boolean(a.date && today >= a.date);
+    }
+
+    function buildActionButtonsForRegular(a, isJoinedView = false) {
       const canApprove = currentUser.role === 'approver' || currentUser.role === 'admin';
-      const st = canApprove ? document.getElementById('filterStatus').value : 'approved';
+      const canEdit = (currentUser.role === 'poster' && a.creatorUsername === currentUser.username) || currentUser.role === 'admin';
+      const canProxyAttend = currentUser.role === 'admin' || a.creatorUsername === currentUser.username;
+
+      let btns = `<button type="button" class="btn btn-sm btn-outline" onclick="openDetailModal(${a.id})">Chi tiết</button>`;
+
+      if (a.status === 'approved') {
+        if (!a.isRegistered && !isJoinedView) {
+          if (canRegisterActivity(a)) {
+            btns += `<button type="button" class="btn btn-sm btn-primary" onclick="registerForActivity(${a.id})">Đăng ký</button>`;
+          }
+        } else {
+          btns += `<span class="status-badge status-approved">Đã đăng ký</span>`;
+          if (canAttendActivity(a)) {
+            if (a.isAttended) {
+              btns += `<span class="status-badge status-approved">✓ Đã điểm danh</span>`;
+            } else {
+              btns += `<button type="button" class="btn btn-sm btn-success" onclick="attendSelf(${a.id})">Điểm danh</button>`;
+            }
+          }
+        }
+      }
+
+      if (canProxyAttend && canAttendActivity(a)) {
+        btns += `<button type="button" class="btn btn-sm btn-info" onclick="openAttendanceModal(${a.id})">Điểm danh hộ</button>`;
+      }
+
+      if (canApprove) {
+        btns += `<button type="button" class="btn btn-sm btn-success" onclick="openReviewModal(${a.id})">Duyệt</button>`;
+      }
+      if (canEdit) {
+        btns += `<button type="button" class="btn btn-sm btn-outline" onclick="editRegularActivity(${a.id})">Sửa</button>`;
+      }
+      if (currentUser.role === 'admin') {
+        btns += `<button type="button" class="btn btn-sm btn-danger" onclick="deleteActivity(${a.id})">Xóa</button>`;
+      }
+      return btns;
+    }
+
+    function renderRegularActivities() {
+      const q = (document.getElementById('searchRegularInput')?.value || '').toLowerCase().trim();
+      const canApprove = currentUser.role === 'approver' || currentUser.role === 'admin';
+      const st = canApprove ? (document.getElementById('filterRegularStatus')?.value || 'approved') : 'approved';
+
       const list = activitiesData.filter((a) => {
+        if ((a.actType || 'regular') !== 'regular') return false;
         const mSt = st === 'all' || a.status === st;
         const mQ = !q || `${a.title} ${a.branch} ${a.location} ${a.creatorName}`.toLowerCase().includes(q);
         return mSt && mQ;
       });
 
-      const dBody = document.getElementById('desktopTableBody');
+      const tbody = document.getElementById('regularTableBody');
+      if (!tbody) return;
       if (!list.length) {
-        dBody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:20px;color:var(--text-sub);">Chưa có hoạt động phù hợp.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:20px;color:var(--text-sub);">Chưa có hoạt động thường kỳ phù hợp.</td></tr>';
       } else {
-        dBody.innerHTML = list.map((a) => {
-          const canEdit = (currentUser.role === 'poster' && a.creatorUsername === currentUser.username) || currentUser.role === 'admin';
-          let actBtns = '';
-          if (canApprove) actBtns += `<button class="btn btn-sm btn-success" onclick="openReviewModal(${a.id})">Duyệt</button>`;
-          if (canEdit) actBtns += `<button class="btn btn-sm btn-outline" onclick="editActivity(${a.id})">Sửa</button>`;
-          if (currentUser.role === 'admin') actBtns += `<button class="btn btn-sm btn-danger" onclick="deleteActivity(${a.id})">Xóa</button>`;
-          const badge = a.status === 'approved'
-            ? '<span class="status-badge status-approved">● Đã duyệt</span>'
-            : (a.status === 'rejected' ? '<span class="status-badge status-rejected">● Cần sửa</span>' : '<span class="status-badge status-pending">● Chờ duyệt</span>');
-          const regTxt = formatRegRange(a);
-
+        tbody.innerHTML = list.map((a) => {
+          const timeText = a.regStartDate || a.regEndDate
+            ? `TC: ${escapeHtml(a.date)}<div style="font-size:12.5px;color:var(--text-sub);">ĐK: ${escapeHtml(a.regStartDate || '...')} → ${escapeHtml(a.regEndDate || '...')}</div>`
+            : escapeHtml(a.date);
           return `
             <tr>
-              <td><strong>${escapeHtml(a.title)}</strong><div style="font-size:12.5px;color:var(--text-sub);">📍 ${escapeHtml(a.location)} • 👥 ${a.participants || 0} ĐV • +${a.points}đ${regTxt ? ` • ${regTxt}` : ''}</div></td>
-              <td>${escapeHtml(a.branch)}<div style="font-size:12.5px;color:var(--text-sub);">Ngày TC: ${escapeHtml(a.date)}</div></td>
-              <td>${escapeHtml(a.creatorName)}</td>
-              <td>${badge}${a.approverNote ? `<div style="font-size:12px;color:var(--text-sub);">${escapeHtml(a.approverNote)}</div>` : ''}</td>
-              <td><div class="table-actions-cell">${actBtns || '<span>—</span>'}</div></td>
+              <td><strong>${escapeHtml(a.title)}</strong></td>
+              <td>${timeText}</td>
+              <td>${escapeHtml(a.location)}</td>
+              <td>${escapeHtml(a.branch)}</td>
+              <td><div class="table-actions-cell">${buildActionButtonsForRegular(a, false)}</div></td>
             </tr>
           `;
         }).join('');
       }
 
-      const mCont = document.getElementById('mobileCardsContainer');
-      mCont.innerHTML = list.map((a) => {
-        const canEdit = (currentUser.role === 'poster' && a.creatorUsername === currentUser.username) || currentUser.role === 'admin';
-        let btns = '';
-        if (canApprove) btns += `<button class="btn btn-sm btn-success" onclick="openReviewModal(${a.id})">Duyệt</button>`;
-        if (canEdit) btns += `<button class="btn btn-sm btn-outline" onclick="editActivity(${a.id})">Sửa</button>`;
-        if (currentUser.role === 'admin') btns += `<button class="btn btn-sm btn-danger" onclick="deleteActivity(${a.id})">Xóa</button>`;
-        const regTxt = formatRegRange(a);
-        return `<div class="activity-mobile-card"><div class="card-top"><strong>${escapeHtml(a.title)}</strong><span class="status-badge ${a.status === 'approved' ? 'status-approved' : (a.status === 'rejected' ? 'status-rejected' : 'status-pending')}">${a.status === 'approved' ? 'Đã duyệt' : (a.status === 'rejected' ? 'Cần sửa' : 'Chờ duyệt')}</span></div><div style="font-size:12.5px;color:var(--text-sub);">${escapeHtml(a.branch)} • ${escapeHtml(a.date)}${regTxt ? ` • ${regTxt}` : ''}</div>${btns ? `<div class="card-actions">${btns}</div>` : ''}</div>`;
-      }).join('');
-
-      renderPendingActivities();
+      const mCont = document.getElementById('mobileRegularCardsContainer');
+      if (mCont) {
+        mCont.innerHTML = list.map((a) => `
+          <div class="activity-mobile-card">
+            <div class="card-top"><strong>${escapeHtml(a.title)}</strong></div>
+            <div style="font-size:13px;color:var(--text-sub);">🕒 ${escapeHtml(a.date)} • 📍 ${escapeHtml(a.location)} • 🏢 ${escapeHtml(a.branch)}</div>
+            <div class="card-actions">${buildActionButtonsForRegular(a, false)}</div>
+          </div>
+        `).join('');
+      }
     }
 
-    function renderPendingActivities() {
-      const pBody = document.getElementById('pendingTableBody');
-      const mPending = document.getElementById('mobilePendingCardsContainer');
-      const countEl = document.getElementById('pendingCountBadge');
-      if (!pBody || !currentUser) return;
+    function renderSchoolYearActivities() {
+      const q = (document.getElementById('searchSchoolYearInput')?.value || '').toLowerCase().trim();
+      const canApprove = currentUser.role === 'approver' || currentUser.role === 'admin';
+      const st = canApprove ? (document.getElementById('filterSchoolYearStatus')?.value || 'approved') : 'approved';
 
-      const isAdmin = currentUser.role === 'admin';
-      const pendingList = activitiesData.filter((a) => {
-        if (a.status === 'approved') return false;
-        if (isAdmin) return true;
-        return a.creatorUsername === currentUser.username;
+      const allSy = activitiesData.filter((a) => (a.actType || 'regular') === 'school_year');
+      const totalCount = allSy.length;
+      const doneCount = allSy.filter((a) => Number(a.isCompleted || 0) === 1).length;
+      const pct = totalCount > 0 ? Math.round((doneCount / totalCount) * 100) : 0;
+
+      const progLabel = document.getElementById('schoolYearProgressLabel');
+      const progCount = document.getElementById('schoolYearProgressCount');
+      const progBar = document.getElementById('schoolYearProgressBar');
+      if (progLabel) progLabel.textContent = `Tiến độ hoàn thành hoạt động năm học: ${pct}%`;
+      if (progCount) progCount.textContent = `${doneCount} / ${totalCount} hoạt động đã hoàn thành`;
+      if (progBar) progBar.style.width = `${pct}%`;
+
+      const filtered = allSy.filter((a) => {
+        const mSt = st === 'all' || a.status === st;
+        const mQ = !q || `${a.topic || ''} ${a.title} ${a.assignedCommittee || ''} ${a.location}`.toLowerCase().includes(q);
+        return mSt && mQ;
       });
 
-      if (countEl) countEl.textContent = `Tổng: ${pendingList.length} hoạt động`;
+      const container = document.getElementById('schoolYearTopicsContainer');
+      if (!container) return;
+      if (!filtered.length) {
+        container.innerHTML = '<div style="text-align:center;padding:20px;color:var(--text-sub);">Chưa có hoạt động năm học nào.</div>';
+        return;
+      }
 
-      if (!pendingList.length) {
-        pBody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:18px;color:var(--text-sub);">Không có hoạt động nào đang chờ duyệt.</td></tr>';
-      } else {
-        pBody.innerHTML = pendingList.map((a) => {
-          const canEdit = (currentUser.role === 'poster' && a.creatorUsername === currentUser.username) || isAdmin;
-          let btns = '';
-          if (isAdmin) btns += `<button class="btn btn-sm btn-success" onclick="openReviewModal(${a.id})">Duyệt</button>`;
-          if (canEdit) btns += `<button class="btn btn-sm btn-outline" onclick="editActivity(${a.id})">Sửa</button>`;
-          if (isAdmin) btns += `<button class="btn btn-sm btn-danger" onclick="deleteActivity(${a.id})">Xóa</button>`;
-          const badge = a.status === 'rejected'
-            ? '<span class="status-badge status-rejected">● Cần sửa</span>'
-            : '<span class="status-badge status-pending">● Chờ duyệt</span>';
-          const regTxt = formatRegRange(a);
+      const grouped = new Map();
+      for (const item of filtered) {
+        const topicName = (item.topic || '').trim() || 'Chủ đề chung';
+        if (!grouped.has(topicName)) grouped.set(topicName, []);
+        grouped.get(topicName).push(item);
+      }
+
+      let htmlOut = '';
+      for (const [topicName, items] of grouped.entries()) {
+        const tDone = items.filter((x) => Number(x.isCompleted || 0) === 1).length;
+        const tPct = items.length > 0 ? Math.round((tDone / items.length) * 100) : 0;
+
+        const rowsHtml = items.map((a) => {
+          const isDone = Number(a.isCompleted || 0) === 1;
+          const userSpec = String(currentUser.specialty || '').trim();
+          const actComm = String(a.assignedCommittee || '').trim();
+          const canMarkDone = currentUser.role === 'admin' || (actComm && userSpec && actComm === userSpec);
+          const canApprove = currentUser.role === 'approver' || currentUser.role === 'admin';
+          const canEdit = (currentUser.role === 'poster' && a.creatorUsername === currentUser.username) || currentUser.role === 'admin';
+
+          let btns = `<button type="button" class="btn btn-sm btn-outline" onclick="openDetailModal(${a.id})">Chi tiết</button>`;
+          if (canMarkDone && a.status === 'approved') {
+            btns += `<button type="button" class="btn btn-sm ${isDone ? 'btn-outline' : 'btn-success'}" onclick="toggleSchoolYearCompleted(${a.id})">${isDone ? '✓ Đã hoàn thành' : 'Đã hoàn thành'}</button>`;
+          } else if (isDone) {
+            btns += `<span class="status-badge status-approved">✓ Đã hoàn thành</span>`;
+          } else {
+            btns += `<span class="status-badge status-pending">Đang thực hiện</span>`;
+          }
+          if (canApprove) {
+            btns += `<button type="button" class="btn btn-sm btn-success" onclick="openReviewModal(${a.id})">Duyệt</button>`;
+          }
+          if (canEdit) {
+            btns += `<button type="button" class="btn btn-sm btn-outline" onclick="editSchoolYearActivity(${a.id})">Sửa</button>`;
+          }
+          if (currentUser.role === 'admin') {
+            btns += `<button type="button" class="btn btn-sm btn-danger" onclick="deleteActivity(${a.id})">Xóa</button>`;
+          }
 
           return `
             <tr>
-              <td><strong>${escapeHtml(a.title)}</strong><div style="font-size:12.5px;color:var(--text-sub);">📍 ${escapeHtml(a.location)} • 👥 ${a.participants || 0} ĐV • +${a.points}đ${regTxt ? ` • ${regTxt}` : ''}</div></td>
-              <td>${escapeHtml(a.branch)}<div style="font-size:12.5px;color:var(--text-sub);">Ngày TC: ${escapeHtml(a.date)}</div></td>
-              <td>${escapeHtml(a.creatorName)}</td>
-              <td>${badge}${a.approverNote ? `<div style="font-size:12px;color:var(--text-sub);">${escapeHtml(a.approverNote)}</div>` : ''}</td>
-              <td><div class="table-actions-cell">${btns || '<span>—</span>'}</div></td>
+              <td><strong>${escapeHtml(a.title)}</strong></td>
+              <td>${escapeHtml(a.completionDate || a.date)}</td>
+              <td>${escapeHtml(a.location)}</td>
+              <td>${escapeHtml(a.assignedCommittee || a.branch)}</td>
+              <td><div class="table-actions-cell">${btns}</div></td>
             </tr>
           `;
         }).join('');
+
+        htmlOut += `
+          <div class="topic-group-box">
+            <div class="topic-group-header">
+              <strong>📌 Chủ đề: ${escapeHtml(topicName)}</strong>
+              <span style="font-size:13.5px;font-weight:700;color:var(--primary-dark);">Tiến độ chủ đề: ${tDone}/${items.length} (${tPct}%)</span>
+            </div>
+            <div class="table-container" style="border:none;border-radius:0;">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Tên hoạt động</th>
+                    <th>Thời gian hoàn thành</th>
+                    <th>Địa điểm</th>
+                    <th>Ban phụ trách</th>
+                    <th style="text-align:right;">Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody>${rowsHtml}</tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }
+      container.innerHTML = htmlOut;
+    }
+
+    function renderJoinedActivities() {
+      const joinedList = activitiesData.filter((a) => Boolean(a.isRegistered));
+      const badge = document.getElementById('joinedCountBadge');
+      if (badge) badge.textContent = `${joinedList.length} hoạt động`;
+
+      const tbody = document.getElementById('joinedTableBody');
+      if (!tbody) return;
+      if (!joinedList.length) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:20px;color:var(--text-sub);">Bạn chưa đăng ký tham gia hoạt động nào.</td></tr>';
+      } else {
+        tbody.innerHTML = joinedList.map((a) => `
+          <tr>
+            <td><strong>${escapeHtml(a.title)}</strong></td>
+            <td>${escapeHtml(a.date)}</td>
+            <td>${escapeHtml(a.location)}</td>
+            <td>${escapeHtml(a.assignedCommittee || a.branch)}</td>
+            <td><div class="table-actions-cell">${buildActionButtonsForRegular(a, true)}</div></td>
+          </tr>
+        `).join('');
       }
 
-      if (mPending) {
-        mPending.innerHTML = pendingList.map((a) => {
-          const canEdit = (currentUser.role === 'poster' && a.creatorUsername === currentUser.username) || isAdmin;
-          let btns = '';
-          if (isAdmin) btns += `<button class="btn btn-sm btn-success" onclick="openReviewModal(${a.id})">Duyệt</button>`;
-          if (canEdit) btns += `<button class="btn btn-sm btn-outline" onclick="editActivity(${a.id})">Sửa</button>`;
-          if (isAdmin) btns += `<button class="btn btn-sm btn-danger" onclick="deleteActivity(${a.id})">Xóa</button>`;
-          const regTxt = formatRegRange(a);
-          return `<div class="activity-mobile-card"><div class="card-top"><strong>${escapeHtml(a.title)}</strong><span class="status-badge ${a.status === 'rejected' ? 'status-rejected' : 'status-pending'}">${a.status === 'rejected' ? 'Cần sửa' : 'Chờ duyệt'}</span></div><div style="font-size:12.5px;color:var(--text-sub);">${escapeHtml(a.branch)} • ${escapeHtml(a.date)}${regTxt ? ` • ${regTxt}` : ''}</div>${btns ? `<div class="card-actions">${btns}</div>` : ''}</div>`;
-        }).join('');
+      const mCont = document.getElementById('mobileJoinedCardsContainer');
+      if (mCont) {
+        mCont.innerHTML = joinedList.map((a) => `
+          <div class="activity-mobile-card">
+            <div class="card-top"><strong>${escapeHtml(a.title)}</strong></div>
+            <div style="font-size:13px;color:var(--text-sub);">🕒 ${escapeHtml(a.date)} • 📍 ${escapeHtml(a.location)}</div>
+            <div class="card-actions">${buildActionButtonsForRegular(a, true)}</div>
+          </div>
+        `).join('');
       }
     }
 
-    document.getElementById('activityForm').addEventListener('submit', async (e) => {
+    function renderPendingRegularActivities() {
+      const tbody = document.getElementById('pendingRegularTableBody');
+      const countEl = document.getElementById('pendingRegularCountBadge');
+      if (!tbody || !currentUser) return;
+      const isAdmin = currentUser.role === 'admin';
+      const list = activitiesData.filter((a) => {
+        if ((a.actType || 'regular') !== 'regular') return false;
+        if (a.status === 'approved') return false;
+        return isAdmin || a.creatorUsername === currentUser.username;
+      });
+      if (countEl) countEl.textContent = `Tổng: ${list.length}`;
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:16px;color:var(--text-sub);">Không có hoạt động thường kỳ chờ duyệt.</td></tr>';
+      } else {
+        tbody.innerHTML = list.map((a) => `
+          <tr>
+            <td><strong>${escapeHtml(a.title)}</strong></td>
+            <td>${escapeHtml(a.date)}</td>
+            <td>${escapeHtml(a.location)}</td>
+            <td>${escapeHtml(a.branch)}</td>
+            <td><div class="table-actions-cell">${buildActionButtonsForRegular(a, false)}</div></td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    function renderPendingSchoolYearActivities() {
+      const tbody = document.getElementById('pendingSyTableBody');
+      const countEl = document.getElementById('pendingSyCountBadge');
+      if (!tbody || !currentUser) return;
+      const isAdmin = currentUser.role === 'admin';
+      const list = activitiesData.filter((a) => {
+        if ((a.actType || 'regular') !== 'school_year') return false;
+        if (a.status === 'approved') return false;
+        return isAdmin || a.creatorUsername === currentUser.username;
+      });
+      if (countEl) countEl.textContent = `Tổng: ${list.length}`;
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:16px;color:var(--text-sub);">Không có hoạt động năm học chờ duyệt.</td></tr>';
+      } else {
+        tbody.innerHTML = list.map((a) => `
+          <tr>
+            <td><strong>${escapeHtml(a.title)}</strong> <span style="font-size:12.5px;color:var(--text-sub);">(${escapeHtml(a.topic || '')})</span></td>
+            <td>${escapeHtml(a.completionDate || a.date)}</td>
+            <td>${escapeHtml(a.location)}</td>
+            <td>${escapeHtml(a.assignedCommittee || a.branch)}</td>
+            <td><div class="table-actions-cell">
+              <button type="button" class="btn btn-sm btn-outline" onclick="openDetailModal(${a.id})">Chi tiết</button>
+              <button type="button" class="btn btn-sm btn-outline" onclick="editSchoolYearActivity(${a.id})">Sửa</button>
+              ${isAdmin ? `<button type="button" class="btn btn-sm btn-danger" onclick="deleteActivity(${a.id})">Xóa</button>` : ''}
+            </div></td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    // REGULAR ACTIVITY FORM
+    document.getElementById('regularActivityForm').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const editId = document.getElementById('editingId').value;
-      const regStartDate = document.getElementById('formRegStartInput').value;
-      const regEndDate = document.getElementById('formRegEndInput').value;
+      const editId = document.getElementById('regularEditingId').value;
+      const regStartDate = document.getElementById('regStartInput').value;
+      const regEndDate = document.getElementById('regEndInput').value;
       if (regStartDate && regEndDate && regEndDate < regStartDate) {
         showPopup('Ngày kết thúc đăng ký không được nhỏ hơn ngày bắt đầu đăng ký.', 'error');
         return;
       }
       const payload = {
-        title: document.getElementById('formTitleInput').value.trim(),
-        branch: document.getElementById('formBranchInput').value.trim(),
-        date: document.getElementById('formDateInput').value,
+        actType: 'regular',
+        title: document.getElementById('regTitleInput').value.trim(),
+        branch: document.getElementById('regBranchInput').value.trim(),
+        date: document.getElementById('regDateInput').value,
         regStartDate,
         regEndDate,
-        location: document.getElementById('formLocationInput').value.trim(),
-        participants: Number(document.getElementById('formParticipantsInput').value) || 20,
-        points: Number(document.getElementById('formPointsInput').value) || 5,
-        description: document.getElementById('formDescInput').value.trim()
+        location: document.getElementById('regLocationInput').value.trim(),
+        participants: Number(document.getElementById('regParticipantsInput').value) || 20,
+        points: Number(document.getElementById('regPointsInput').value) || 5,
+        description: document.getElementById('regDescInput').value.trim()
       };
       try {
         if (editId) {
           await fetchAPI(`/api/activities/${editId}`, { method: 'PUT', body: JSON.stringify(payload) });
-          showPopup('Đã cập nhật hoạt động và gửi chờ duyệt lại.', 'success');
+          showPopup('Đã cập nhật hoạt động thường kỳ.', 'success');
         } else {
           await fetchAPI('/api/activities', { method: 'POST', body: JSON.stringify(payload) });
-          showPopup('Đã gửi hoạt động chờ duyệt thành công.', 'success');
+          showPopup('Đã gửi hoạt động thường kỳ chờ duyệt.', 'success');
         }
-        cancelEditing();
+        cancelRegularEditing();
         await loadActivities();
         loadNotifications(true);
       } catch (err) {
@@ -1883,32 +2316,219 @@
       }
     });
 
-    function editActivity(id) {
+    function editRegularActivity(id) {
       const a = activitiesData.find((x) => x.id === id);
       if (!a) return;
-      document.getElementById('editingId').value = a.id;
-      document.getElementById('formTitle').textContent = 'Chỉnh Sửa Hoạt Động';
-      document.getElementById('btnSubmitForm').textContent = 'Lưu & Gửi Duyệt';
-      document.getElementById('btnCancelEdit').classList.remove('hidden');
-      document.getElementById('formTitleInput').value = a.title;
-      populateActivityBranchSelect(a.branch);
-      document.getElementById('formDateInput').value = a.date;
-      document.getElementById('formRegStartInput').value = a.regStartDate || '';
-      document.getElementById('formRegEndInput').value = a.regEndDate || '';
-      document.getElementById('formLocationInput').value = a.location;
-      document.getElementById('formParticipantsInput').value = a.participants;
-      document.getElementById('formPointsInput').value = a.points;
-      document.getElementById('formDescInput').value = a.description || '';
-      navigateTab('post');
+      document.getElementById('regularEditingId').value = a.id;
+      document.getElementById('regularFormTitle').textContent = 'Chỉnh Sửa Hoạt Động Thường Kỳ';
+      document.getElementById('btnSubmitRegularForm').textContent = 'Lưu & Gửi Duyệt';
+      document.getElementById('btnCancelRegularEdit').classList.remove('hidden');
+      document.getElementById('regTitleInput').value = a.title;
+      populateActivitySelects(a.branch, '');
+      document.getElementById('regDateInput').value = a.date;
+      document.getElementById('regStartInput').value = a.regStartDate || '';
+      document.getElementById('regEndInput').value = a.regEndDate || '';
+      document.getElementById('regLocationInput').value = a.location;
+      document.getElementById('regParticipantsInput').value = a.participants;
+      document.getElementById('regPointsInput').value = a.points;
+      document.getElementById('regDescInput').value = a.description || '';
+      navigateTab('post-regular');
     }
 
-    function cancelEditing() {
-      document.getElementById('editingId').value = '';
-      document.getElementById('formTitle').textContent = 'Đăng Ký Hoạt Động Mới';
-      document.getElementById('btnSubmitForm').textContent = 'Gửi Chờ Duyệt';
-      document.getElementById('btnCancelEdit').classList.add('hidden');
-      document.getElementById('activityForm').reset();
-      populateActivityBranchSelect(currentUser ? currentUser.branch : '');
+    function cancelRegularEditing() {
+      document.getElementById('regularEditingId').value = '';
+      document.getElementById('regularFormTitle').textContent = 'Đăng Ký Hoạt Động Thường Kỳ';
+      document.getElementById('btnSubmitRegularForm').textContent = 'Gửi Chờ Duyệt';
+      document.getElementById('btnCancelRegularEdit').classList.add('hidden');
+      document.getElementById('regularActivityForm').reset();
+      populateActivitySelects(currentUser ? currentUser.branch : '', '');
+    }
+
+    // SCHOOL YEAR ACTIVITY FORM
+    document.getElementById('schoolYearActivityForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const editId = document.getElementById('syEditingId').value;
+      const assignedCommittee = document.getElementById('syCommitteeSelect').value.trim();
+      if (!assignedCommittee) {
+        showPopup('Vui lòng chọn Ban phụ trách cho hoạt động năm học.', 'error');
+        return;
+      }
+      const completionDate = document.getElementById('syCompletionDateInput').value;
+      const payload = {
+        actType: 'school_year',
+        topic: document.getElementById('syTopicInput').value.trim(),
+        title: document.getElementById('syTitleInput').value.trim(),
+        assignedCommittee,
+        branch: currentUser ? currentUser.branch : assignedCommittee,
+        date: completionDate,
+        completionDate,
+        location: document.getElementById('syLocationInput').value.trim(),
+        participants: Number(document.getElementById('syParticipantsInput').value) || 20,
+        points: Number(document.getElementById('syPointsInput').value) || 5,
+        description: document.getElementById('syDescInput').value.trim()
+      };
+      try {
+        if (editId) {
+          await fetchAPI(`/api/activities/${editId}`, { method: 'PUT', body: JSON.stringify(payload) });
+          showPopup('Đã cập nhật hoạt động năm học.', 'success');
+        } else {
+          await fetchAPI('/api/activities', { method: 'POST', body: JSON.stringify(payload) });
+          showPopup('Đã gửi hoạt động năm học chờ duyệt.', 'success');
+        }
+        cancelSyEditing();
+        await loadActivities();
+        loadNotifications(true);
+      } catch (err) {
+        showNotice(err.message, true);
+      }
+    });
+
+    function editSchoolYearActivity(id) {
+      const a = activitiesData.find((x) => x.id === id);
+      if (!a) return;
+      document.getElementById('syEditingId').value = a.id;
+      document.getElementById('schoolYearFormTitle').textContent = 'Chỉnh Sửa Hoạt Động Năm Học';
+      document.getElementById('btnSubmitSyForm').textContent = 'Lưu & Gửi Duyệt';
+      document.getElementById('btnCancelSyEdit').classList.remove('hidden');
+      document.getElementById('syTopicInput').value = a.topic || '';
+      document.getElementById('syTitleInput').value = a.title;
+      populateActivitySelects('', a.assignedCommittee || '');
+      document.getElementById('syCompletionDateInput').value = a.completionDate || a.date || '';
+      document.getElementById('syLocationInput').value = a.location;
+      document.getElementById('syParticipantsInput').value = a.participants;
+      document.getElementById('syPointsInput').value = a.points;
+      document.getElementById('syDescInput').value = a.description || '';
+      navigateTab('post-schoolyear');
+    }
+
+    function cancelSyEditing() {
+      document.getElementById('syEditingId').value = '';
+      document.getElementById('schoolYearFormTitle').textContent = 'Đăng Ký Hoạt Động Năm Học';
+      document.getElementById('btnSubmitSyForm').textContent = 'Gửi Chờ Duyệt';
+      document.getElementById('btnCancelSyEdit').classList.add('hidden');
+      document.getElementById('schoolYearActivityForm').reset();
+      populateActivitySelects('', '');
+    }
+
+    // REGISTER, ATTEND, COMPLETE, DETAIL
+    async function registerForActivity(id) {
+      try {
+        await fetchAPI(`/api/activities/${id}/register`, { method: 'POST' });
+        showPopup('Đã đăng ký tham gia hoạt động thành công.', 'success');
+        await loadActivities();
+      } catch (err) {
+        showPopup(err.message, 'error');
+      }
+    }
+
+    async function attendSelf(id) {
+      try {
+        await fetchAPI(`/api/activities/${id}/attend-self`, { method: 'POST' });
+        showPopup('Điểm danh thành công.', 'success');
+        await loadActivities();
+      } catch (err) {
+        showPopup(err.message, 'error');
+      }
+    }
+
+    async function toggleSchoolYearCompleted(id) {
+      try {
+        await fetchAPI(`/api/activities/${id}/complete`, { method: 'PATCH' });
+        showPopup('Đã cập nhật trạng thái hoàn thành hoạt động năm học.', 'success');
+        await loadActivities();
+      } catch (err) {
+        showPopup(err.message, 'error');
+      }
+    }
+
+    function openDetailModal(id) {
+      const a = activitiesData.find((x) => x.id === id);
+      if (!a) return;
+      const isSy = (a.actType || 'regular') === 'school_year';
+      const rows = [
+        ['Tên hoạt động', escapeHtml(a.title)],
+        ['Loại hoạt động', isSy ? 'Hoạt động năm học' : 'Hoạt động thường kỳ'],
+        ...(isSy ? [['Chủ đề hoạt động', escapeHtml(a.topic || '—')]] : []),
+        ['Thời gian', isSy ? `Hoàn thành: ${escapeHtml(a.completionDate || a.date)}` : `Tổ chức: ${escapeHtml(a.date)}`],
+        ...(!isSy && (a.regStartDate || a.regEndDate) ? [['Thời gian đăng ký', `${escapeHtml(a.regStartDate || '...')} → ${escapeHtml(a.regEndDate || '...')}`]] : []),
+        ['Địa điểm', escapeHtml(a.location)],
+        ['Ban phụ trách / Đơn vị', escapeHtml(a.assignedCommittee || a.branch)],
+        ['Số lượng đoàn viên', `${a.participants || 0} ĐV (Đã đăng ký: ${a.registeredCount || 0})`],
+        ['Nội dung kế hoạch', escapeHtml(a.description || 'Không có mô tả chi tiết.')]
+      ];
+      document.getElementById('detailModalBody').innerHTML = rows.map(([k, v]) => `
+        <div class="detail-row">
+          <strong style="color:#334155;">${k}:</strong>
+          <span style="text-align:right;color:#0f172a;">${v}</span>
+        </div>
+      `).join('');
+      document.getElementById('detailModal').classList.remove('hidden');
+    }
+
+    function closeDetailModal() {
+      document.getElementById('detailModal').classList.add('hidden');
+    }
+
+    function openAttendanceModal(id) {
+      const a = activitiesData.find((x) => x.id === id);
+      if (!a) return;
+      const regs = Array.isArray(a.registrations) ? a.registrations : [];
+      const body = document.getElementById('attendanceModalBody');
+      if (!regs.length) {
+        body.innerHTML = `<p style="color:var(--text-sub);">Chưa có đoàn viên nào đăng ký hoạt động "<strong>${escapeHtml(a.title)}</strong>".</p>`;
+      } else {
+        body.innerHTML = `
+          <p style="margin-bottom:12px;">Hoạt động: <strong>${escapeHtml(a.title)}</strong> (${escapeHtml(a.date)})</p>
+          <div class="table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Họ tên</th>
+                  <th>Đơn vị</th>
+                  <th>Trạng thái</th>
+                  <th style="text-align:right;">Điểm danh hộ</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${regs.map((r) => {
+                  const isAtt = Number(r.attended || 0) === 1;
+                  return `
+                    <tr>
+                      <td><strong>${escapeHtml(r.fullName)}</strong> <small>(@${escapeHtml(r.username)})</small></td>
+                      <td>${escapeHtml(r.branch || '')}</td>
+                      <td>${isAtt ? '<span class="status-badge status-approved">✓ Có mặt</span>' : '<span class="status-badge status-pending">Chưa điểm danh</span>'}</td>
+                      <td style="text-align:right;">
+                        <button type="button" class="btn btn-sm ${isAtt ? 'btn-outline' : 'btn-success'}" onclick="proxyAttend(${a.id}, '${escapeHtml(r.username)}', ${!isAtt})">
+                          ${isAtt ? 'Bỏ điểm danh' : 'Điểm danh'}
+                        </button>
+                      </td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+      document.getElementById('attendanceModal').classList.remove('hidden');
+    }
+
+    function closeAttendanceModal() {
+      document.getElementById('attendanceModal').classList.add('hidden');
+    }
+
+    async function proxyAttend(actId, targetUsername, attended) {
+      try {
+        await fetchAPI(`/api/activities/${actId}/attend-proxy`, {
+          method: 'POST',
+          body: JSON.stringify({ targetUsername, attended })
+        });
+        showPopup(attended ? 'Đã điểm danh hộ thành công.' : 'Đã hủy điểm danh.', 'success');
+        await loadActivities();
+        openAttendanceModal(actId);
+      } catch (err) {
+        showPopup(err.message, 'error');
+      }
     }
 
     function deleteActivity(id) {
@@ -1957,7 +2577,7 @@
       }
     }
 
-    // CATALOG (1. Đơn vị, 2. Chức vụ) & USERS (Max 5 per page)
+    // CATALOG & USERS
     async function loadCatalogAndUsers() {
       try {
         const [cat, users] = await Promise.all([
@@ -1983,7 +2603,7 @@
       document.getElementById('newPositionSelect').innerHTML = pOpts || '<option value="Đoàn viên">Đoàn viên</option>';
       document.getElementById('editBranchSelect').innerHTML = uOpts || '<option value="Chi Đoàn Cơ Sở">Chi Đoàn Cơ Sở</option>';
       document.getElementById('editPositionSelect').innerHTML = pOpts || '<option value="Đoàn viên">Đoàn viên</option>';
-      populateActivityBranchSelect();
+      populateActivitySelects();
     }
 
     function renderTrees() {
@@ -2078,7 +2698,7 @@
       const q = (document.getElementById('searchUserInput').value || '').toLowerCase().trim();
       if (!q) return usersData;
       return usersData.filter((u) =>
-        `${u.fullName} ${u.username} ${u.branch} ${u.position || ''}`.toLowerCase().includes(q)
+        `${u.fullName} ${u.username} ${u.branch} ${u.position || ''} ${u.specialty || ''}`.toLowerCase().includes(q)
       );
     }
 
@@ -2099,12 +2719,10 @@
       document.getElementById('userCountSummary').textContent = `Tổng: ${totalItems} tài khoản (tối đa ${PAGE_SIZE}/trang)`;
       document.getElementById('paginationInfo').textContent = `Trang ${currentUserPage}/${totalPages}`;
 
-      // SVG Icons for User Actions
       const iconEdit = '<svg class="icon" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>';
       const iconKey = '<svg class="icon" viewBox="0 0 24 24"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"></path></svg>';
       const iconTrash = '<svg class="icon" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>';
 
-      // Desktop Table
       const tbody = document.getElementById('usersTableBody');
       if (!pageItems.length) {
         tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:16px;color:var(--text-sub);">Không tìm thấy tài khoản phù hợp.</td></tr>';
@@ -2113,18 +2731,19 @@
           const isSelf = currentUser && currentUser.id === u.id;
           const roleObj = ROLES[u.role] || { name: u.role, class: 'role-badge-poster' };
           const stt = startIdx + idx + 1;
+          const specBadge = u.specialty ? `<div style="font-size:12.5px;color:var(--primary-dark);font-weight:600;">Ban: ${escapeHtml(u.specialty)}</div>` : '';
           return `
             <tr>
               <td style="text-align:center;font-weight:700;color:var(--text-sub);">${stt}</td>
-              <td><strong>${escapeHtml(u.fullName)}</strong> <span style="color:var(--text-sub);font-size:14px;margin-left:4px;">(@${escapeHtml(u.username)})</span></td>
+              <td><strong>${escapeHtml(u.fullName)}</strong> <span style="color:var(--text-sub);font-size:14px;margin-left:4px;">(@${escapeHtml(u.username)})</span>${specBadge}</td>
               <td>${escapeHtml(u.branch)}</td>
               <td>${escapeHtml(u.position || 'Đoàn viên')}</td>
               <td><span class="role-badge ${roleObj.class}">${roleObj.name}</span></td>
               <td>
                 <div class="table-actions-cell">
-                  <button type="button" class="btn btn-icon btn-info" title="Sửa thông tin" aria-label="Sửa thông tin" onclick="openEditUserModal(${u.id})">${iconEdit}</button>
-                  <button type="button" class="btn btn-icon btn-warning" title="Đặt lại mật khẩu (123456)" aria-label="Đặt lại mật khẩu" onclick="resetUserPassword(${u.id}, '${escapeHtml(u.username)}')">${iconKey}</button>
-                  ${isSelf ? '' : `<button type="button" class="btn btn-icon btn-danger" title="Xóa tài khoản" aria-label="Xóa tài khoản" onclick="deleteUserAccount(${u.id}, '${escapeHtml(u.username)}')">${iconTrash}</button>`}
+                  <button type="button" class="btn btn-icon btn-info" title="Sửa thông tin" onclick="openEditUserModal(${u.id})">${iconEdit}</button>
+                  <button type="button" class="btn btn-icon btn-warning" title="Đặt lại mật khẩu (123456)" onclick="resetUserPassword(${u.id}, '${escapeHtml(u.username)}')">${iconKey}</button>
+                  ${isSelf ? '' : `<button type="button" class="btn btn-icon btn-danger" title="Xóa tài khoản" onclick="deleteUserAccount(${u.id}, '${escapeHtml(u.username)}')">${iconTrash}</button>`}
                 </div>
               </td>
             </tr>
@@ -2132,7 +2751,6 @@
         }).join('');
       }
 
-      // Mobile Cards
       document.getElementById('mobileUsersContainer').innerHTML = pageItems.map((u, idx) => {
         const isSelf = currentUser && currentUser.id === u.id;
         const roleObj = ROLES[u.role] || { name: u.role, class: 'role-badge-poster' };
@@ -2140,19 +2758,18 @@
         return `
           <div class="activity-mobile-card">
             <div class="card-top">
-              <div><span style="color:var(--text-sub);font-weight:700;margin-right:4px;">#${stt}</span><strong>${escapeHtml(u.fullName)}</strong> <small>(@${escapeHtml(u.username)})</small><div style="font-size:12px;color:var(--text-sub);">${escapeHtml(u.branch)} • ${escapeHtml(u.position || 'Đoàn viên')}</div></div>
+              <div><span style="color:var(--text-sub);font-weight:700;margin-right:4px;">#${stt}</span><strong>${escapeHtml(u.fullName)}</strong> <small>(@${escapeHtml(u.username)})</small><div style="font-size:12px;color:var(--text-sub);">${escapeHtml(u.branch)} • ${escapeHtml(u.position || 'Đoàn viên')}${u.specialty ? ` • Ban: ${escapeHtml(u.specialty)}` : ''}</div></div>
               <span class="role-badge ${roleObj.class}">${roleObj.name}</span>
             </div>
             <div class="card-actions">
-              <button type="button" class="btn btn-sm btn-info" title="Sửa thông tin" onclick="openEditUserModal(${u.id})">${iconEdit} Sửa</button>
-              <button type="button" class="btn btn-sm btn-warning" title="Đặt lại mật khẩu" onclick="resetUserPassword(${u.id}, '${escapeHtml(u.username)}')">${iconKey} Reset MK</button>
-              ${isSelf ? '' : `<button type="button" class="btn btn-sm btn-danger" title="Xóa tài khoản" onclick="deleteUserAccount(${u.id}, '${escapeHtml(u.username)}')">${iconTrash} Xóa</button>`}
+              <button type="button" class="btn btn-sm btn-info" onclick="openEditUserModal(${u.id})">${iconEdit} Sửa</button>
+              <button type="button" class="btn btn-sm btn-warning" onclick="resetUserPassword(${u.id}, '${escapeHtml(u.username)}')">${iconKey} Reset MK</button>
+              ${isSelf ? '' : `<button type="button" class="btn btn-sm btn-danger" onclick="deleteUserAccount(${u.id}, '${escapeHtml(u.username)}')">${iconTrash} Xóa</button>`}
             </div>
           </div>
         `;
       }).join('');
 
-      // Pagination buttons
       let pagHtml = `<button class="page-btn" ${currentUserPage <= 1 ? 'disabled' : ''} onclick="goUserPage(${currentUserPage - 1})">Trước</button>`;
       for (let p = 1; p <= totalPages; p++) {
         pagHtml += `<button class="page-btn ${p === currentUserPage ? 'active' : ''}" onclick="goUserPage(${p})">${p}</button>`;
@@ -2177,12 +2794,14 @@
             password: document.getElementById('newPassword').value,
             branch: document.getElementById('newBranchSelect').value,
             position: document.getElementById('newPositionSelect').value,
-            role: document.getElementById('newRole').value
+            role: document.getElementById('newRole').value,
+            specialty: document.getElementById('newSpecialtyInput').value.trim()
           })
         });
         document.getElementById('newFullName').value = '';
         document.getElementById('newUsername').value = '';
         document.getElementById('newPassword').value = '123456';
+        document.getElementById('newSpecialtyInput').value = '';
         showPopup('Đã tạo tài khoản thành công.', 'success');
         await loadCatalogAndUsers();
       } catch (err) {
@@ -2199,6 +2818,7 @@
       document.getElementById('editBranchSelect').value = u.branch;
       document.getElementById('editPositionSelect').value = u.position || 'Đoàn viên';
       document.getElementById('editRole').value = u.role;
+      document.getElementById('editSpecialtyInput').value = u.specialty || '';
       document.getElementById('editUserModal').classList.remove('hidden');
     }
 
@@ -2216,7 +2836,8 @@
             fullName: document.getElementById('editFullName').value.trim(),
             branch: document.getElementById('editBranchSelect').value,
             position: document.getElementById('editPositionSelect').value,
-            role: document.getElementById('editRole').value
+            role: document.getElementById('editRole').value,
+            specialty: document.getElementById('editSpecialtyInput').value.trim()
           })
         });
         closeEditUserModal();
@@ -2250,33 +2871,14 @@
       });
     }
 
-    async function toggleUserStatus(id, active) {
-      try {
-        await fetchAPI(`/api/users/${id}`, { method: 'PATCH', body: JSON.stringify({ active }) });
-        showPopup(active ? 'Đã mở khóa tài khoản.' : 'Đã khóa tài khoản.', 'success');
-        await loadCatalogAndUsers();
-      } catch (err) {
-        showNotice(err.message, true);
-      }
-    }
-
-    
-    // POPUP SYSTEM (Thay thế toàn bộ alert / confirm / inline notice)
-    function showPopup(msg, type = 'success', title = '') {
+    function showPopup(msg, type = 'success') {
       const container = document.getElementById('popupToastContainer');
       if (!container) return;
       const toast = document.createElement('div');
       toast.className = 'popup-toast ' + (type === true || type === 'error' ? 'error' : (type === 'info' ? 'info' : 'success'));
-      
       let icon = '✅';
-      let defTitle = 'Thành công';
-      if (type === true || type === 'error') {
-        icon = '❌';
-        defTitle = 'Thông báo lỗi';
-      } else if (type === 'info') {
-        icon = 'ℹ️';
-        defTitle = 'Thông báo';
-      }
+      if (type === true || type === 'error') icon = '❌';
+      else if (type === 'info') icon = 'ℹ️';
 
       toast.innerHTML = `
         <div class="popup-toast-icon">${icon}</div>
@@ -2285,11 +2887,8 @@
         </div>
         <button type="button" class="popup-toast-close" onclick="closeToast(this)">&times;</button>
       `;
-
       container.appendChild(toast);
-      setTimeout(() => {
-        closeToast(toast.querySelector('.popup-toast-close'));
-      }, 4500);
+      setTimeout(() => { closeToast(toast.querySelector('.popup-toast-close')); }, 4500);
     }
 
     function closeToast(btn) {
@@ -2297,9 +2896,7 @@
       const toast = btn.closest ? btn.closest('.popup-toast') : btn;
       if (!toast) return;
       toast.style.animation = 'popupFadeOut 0.25s forwards';
-      setTimeout(() => {
-        if (toast.parentNode) toast.parentNode.removeChild(toast);
-      }, 250);
+      setTimeout(() => { if (toast.parentNode) toast.parentNode.removeChild(toast); }, 250);
     }
 
     function showNotice(msg, isError = false) {
@@ -2314,7 +2911,6 @@
       const okBtn = document.getElementById('confirmModalOkBtn');
       okBtn.className = 'btn ' + (isDanger ? 'btn-danger' : 'btn-primary');
       modal.classList.remove('hidden');
-
       onConfirmCallback = onOk;
     }
 
@@ -2330,7 +2926,6 @@
       if (cb) cb();
     });
 
-    // TẢI FILE EXCEL ĐỘNG TỪ SERVER
     async function downloadFileFromApi(url, defaultFilename) {
       try {
         showPopup('Đang chuẩn bị file...', 'info');
@@ -2356,48 +2951,25 @@
       }
     }
 
-    function downloadUserTemplateExcel() {
-      downloadFileFromApi('/api/excel/template-users', 'file-mau-nhap-tai-khoan.xlsx');
-    }
-
-    function exportUsersExcel() {
-      downloadFileFromApi('/api/excel/export-users', 'danh-sach-tai-khoan.xlsx');
-    }
-
-    function downloadUnitTemplateExcel() {
-      downloadFileFromApi('/api/excel/template-units', 'file-mau-nhap-don-vi.xlsx');
-    }
-
-    function exportUnitsExcel() {
-      downloadFileFromApi('/api/excel/export-units', 'danh-sach-don-vi.xlsx');
-    }
+    function downloadUserTemplateExcel() { downloadFileFromApi('/api/excel/template-users', 'file-mau-nhap-tai-khoan.xlsx'); }
+    function exportUsersExcel() { downloadFileFromApi('/api/excel/export-users', 'danh-sach-tai-khoan.xlsx'); }
+    function downloadUnitTemplateExcel() { downloadFileFromApi('/api/excel/template-units', 'file-mau-nhap-don-vi.xlsx'); }
+    function exportUnitsExcel() { downloadFileFromApi('/api/excel/export-units', 'danh-sach-don-vi.xlsx'); }
 
     function triggerImportUsersExcel() {
       const inp = document.getElementById('importUsersFileInput');
-      if (inp) {
-        inp.value = '';
-        inp.click();
-      }
+      if (inp) { inp.value = ''; inp.click(); }
     }
 
     async function handleImportUsersExcel(event) {
       const file = event.target.files && event.target.files[0];
-      if (!file) return;
-      if (typeof XLSX === 'undefined') {
-        showPopup('Không tải được thư viện đọc Excel.', 'error');
-        return;
-      }
+      if (!file || typeof XLSX === 'undefined') return;
       try {
         showPopup('Đang đọc file và nhập tài khoản...', 'info');
         const buffer = await file.arrayBuffer();
         const wb = XLSX.read(buffer, { type: 'array' });
         const sheetName = wb.SheetNames.includes('DanhSachTaiKhoan') ? 'DanhSachTaiKhoan' : wb.SheetNames[0];
         const rawRows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { defval: '' });
-        if (!rawRows.length) {
-          showPopup('File Excel không có dữ liệu tài khoản.', 'error');
-          return;
-        }
-
         const normalizeRole = (val) => {
           const s = String(val || '').trim().toLowerCase();
           if (s.includes('admin') || s.includes('quản trị') || s.includes('quan tri')) return 'admin';
@@ -2405,35 +2977,21 @@
           if (s.includes('poster') || s.includes('đăng') || s.includes('dang')) return 'poster';
           return 'member';
         };
-
-        let created = 0;
-        let failed = 0;
+        let created = 0, failed = 0;
         for (const r of rawRows) {
           const fullName = String(r['Họ và tên'] || r['Ho va ten'] || r['fullName'] || '').trim();
           const username = String(r['Tên đăng nhập'] || r['Ten dang nhap'] || r['username'] || '').trim();
           const password = String(r['Mật khẩu'] || r['Mat khau'] || r['password'] || '123456').trim() || '123456';
           const branch = String(r['Đơn vị'] || r['Don vi'] || r['branch'] || (unitsData[0]?.name || 'Chi Đoàn Cơ Sở')).trim();
           const position = String(r['Chức vụ'] || r['Chuc vu'] || r['position'] || (positionsData[0]?.name || 'Đoàn viên')).trim();
-          const role = r['Phân quyền'] || r['Phan quyen'] || r['role']
-            ? normalizeRole(r['Phân quyền'] || r['Phan quyen'] || r['role'])
-            : ((position.includes('Bí thư') || position.includes('Bi thu') || position.includes('Phó Bí thư')) ? 'approver' : 'member');
-
-          if (!fullName || !username) {
-            failed++;
-            continue;
-          }
-
+          const specialty = String(r['Ban chuyên môn'] || r['Ban chuyen mon'] || r['specialty'] || '').trim();
+          const role = normalizeRole(r['Phân quyền'] || r['Phan quyen'] || r['role'] || '');
+          if (!fullName || !username) { failed++; continue; }
           try {
-            await fetchAPI('/api/users', {
-              method: 'POST',
-              body: JSON.stringify({ fullName, username, password, branch, position, role })
-            });
+            await fetchAPI('/api/users', { method: 'POST', body: JSON.stringify({ fullName, username, password, branch, position, specialty, role }) });
             created++;
-          } catch {
-            failed++;
-          }
+          } catch { failed++; }
         }
-
         await loadCatalogAndUsers();
         showPopup(`Đã nhập xong: thêm ${created} tài khoản${failed ? `, bỏ qua/lỗi ${failed}` : ''}.`, failed > 0 && created === 0 ? 'error' : 'success');
       } catch (err) {
@@ -2443,59 +3001,32 @@
 
     function triggerImportUnitsExcel() {
       const inp = document.getElementById('importUnitsFileInput');
-      if (inp) {
-        inp.value = '';
-        inp.click();
-      }
+      if (inp) { inp.value = ''; inp.click(); }
     }
 
     async function handleImportUnitsExcel(event) {
       const file = event.target.files && event.target.files[0];
-      if (!file) return;
-      if (typeof XLSX === 'undefined') {
-        showPopup('Không tải được thư viện đọc Excel.', 'error');
-        return;
-      }
+      if (!file || typeof XLSX === 'undefined') return;
       try {
         showPopup('Đang đọc file và nhập đơn vị...', 'info');
         const buffer = await file.arrayBuffer();
         const wb = XLSX.read(buffer, { type: 'array' });
-        const firstSheet = wb.Sheets[wb.SheetNames[0]];
-        const rawRows = XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
-        if (!rawRows.length) {
-          showPopup('File Excel không có dữ liệu đơn vị.', 'error');
-          return;
-        }
-
-        let created = 0;
-        let failed = 0;
+        const rawRows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '' });
+        let created = 0, failed = 0;
         for (const r of rawRows) {
           const name = String(r['Tên đơn vị'] || r['Ten don vi'] || r['name'] || r['Đơn vị'] || r['Don vi'] || '').trim();
-          if (!name) {
-            failed++;
-            continue;
-          }
-
+          if (!name) { failed++; continue; }
           try {
-            await fetchAPI('/api/units', {
-              method: 'POST',
-              body: JSON.stringify({ name })
-            });
+            await fetchAPI('/api/units', { method: 'POST', body: JSON.stringify({ name }) });
             created++;
-          } catch {
-            failed++;
-          }
+          } catch { failed++; }
         }
-
         await loadCatalogAndUsers();
         showPopup(`Đã nhập xong: thêm ${created} đơn vị${failed ? `, bỏ qua/trùng ${failed}` : ''}.`, failed > 0 && created === 0 ? 'error' : 'success');
       } catch (err) {
         showPopup('Lỗi đọc file Excel đơn vị: ' + err.message, 'error');
       }
     }
-
-
-
 
     function escapeHtml(str) {
       return String(str || '').replace(/[&<>"']/g, (s) => ({
