@@ -131,6 +131,8 @@ async function initDatabase() {
         title TEXT NOT NULL,
         branch TEXT NOT NULL,
         date TEXT NOT NULL,
+        regStartDate TEXT DEFAULT '',
+        regEndDate TEXT DEFAULT '',
         location TEXT NOT NULL,
         participants INTEGER DEFAULT 20,
         points INTEGER DEFAULT 5,
@@ -141,6 +143,29 @@ async function initDatabase() {
         status TEXT DEFAULT 'pending',
         approverName TEXT,
         approverNote TEXT,
+        createdAt TEXT DEFAULT CURRENT_TIMESTAMP
+      )
+    `,
+    args: []
+  });
+
+  try {
+    await db.execute({ sql: "ALTER TABLE activities ADD COLUMN regStartDate TEXT DEFAULT ''", args: [] });
+  } catch (e) {}
+  try {
+    await db.execute({ sql: "ALTER TABLE activities ADD COLUMN regEndDate TEXT DEFAULT ''", args: [] });
+  } catch (e) {}
+
+  await db.execute({
+    sql: `
+      CREATE TABLE IF NOT EXISTS notifications (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        type TEXT NOT NULL,
+        message TEXT NOT NULL,
+        activityId INTEGER,
+        targetRole TEXT DEFAULT 'all',
+        targetUsername TEXT DEFAULT '',
+        isRead INTEGER DEFAULT 0,
         createdAt TEXT DEFAULT CURRENT_TIMESTAMP
       )
     `,
@@ -225,6 +250,55 @@ app.get('/api/me', authMiddleware, async (req, res) => {
     res.json({ user });
   } catch (err) {
     res.status(500).json({ error: 'Lỗi truy vấn tài khoản.' });
+  }
+});
+
+// Danh sách đơn vị cho mọi tài khoản đã đăng nhập (dùng cho dropdown đăng ký hoạt động)
+app.get('/api/units', authMiddleware, async (req, res) => {
+  try {
+    const uRes = await db.execute({ sql: 'SELECT id, name FROM units ORDER BY id ASC', args: [] });
+    res.json(uRes.rows || []);
+  } catch (err) {
+    res.status(500).json({ error: 'Lỗi tải danh sách đơn vị.' });
+  }
+});
+
+// Thông báo hệ thống
+app.get('/api/notifications', authMiddleware, async (req, res) => {
+  try {
+    const role = req.user.role;
+    const username = req.user.username;
+    const result = await db.execute({
+      sql: `SELECT * FROM notifications
+            WHERE targetRole = 'all'
+               OR targetRole = ?
+               OR (targetRole = 'approver_admin' AND ? IN ('admin', 'approver'))
+               OR targetUsername = ?
+            ORDER BY id DESC
+            LIMIT 30`,
+      args: [role, role, username]
+    });
+    res.json(result.rows || []);
+  } catch (err) {
+    res.status(500).json({ error: 'Lỗi tải thông báo.' });
+  }
+});
+
+app.patch('/api/notifications/read-all', authMiddleware, async (req, res) => {
+  try {
+    const role = req.user.role;
+    const username = req.user.username;
+    await db.execute({
+      sql: `UPDATE notifications SET isRead = 1
+            WHERE targetRole = 'all'
+               OR targetRole = ?
+               OR (targetRole = 'approver_admin' AND ? IN ('admin', 'approver'))
+               OR targetUsername = ?`,
+      args: [role, role, username]
+    });
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ error: 'Lỗi cập nhật thông báo.' });
   }
 });
 
@@ -697,7 +771,7 @@ app.get('/api/activities', authMiddleware, async (req, res) => {
 
 app.post('/api/activities', authMiddleware, requireRole('poster', 'admin'), async (req, res) => {
   try {
-    const { title, branch, date, location, participants, points, budget, description } = req.body || {};
+    const { title, branch, date, regStartDate, regEndDate, location, participants, points, description } = req.body || {};
     if (!title || !date || !location) {
       return res.status(400).json({ error: 'Vui lòng nhập tên hoạt động, ngày tổ chức và địa điểm.' });
     }
@@ -705,24 +779,35 @@ app.post('/api/activities', authMiddleware, requireRole('poster', 'admin'), asyn
 
     const ins = await db.execute({
       sql: `INSERT INTO activities (
-        title, branch, date, location, participants, points, budget, description,
+        title, branch, date, regStartDate, regEndDate, location, participants, points, budget, description,
         creatorUsername, creatorName, status
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')`,
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, '', ?, ?, ?, 'pending')`,
       args: [
         String(title).trim(),
         finalBranch,
         String(date).trim(),
+        String(regStartDate || '').trim(),
+        String(regEndDate || '').trim(),
         String(location).trim(),
         Number(participants) || 20,
         Number(points) || 5,
-        String(budget || '0đ').trim(),
         String(description || '').trim(),
         req.user.username,
         req.user.fullName
       ]
     });
 
-    res.status(201).json({ id: Number(ins.lastInsertRowid), status: 'pending' });
+    const newActId = Number(ins.lastInsertRowid);
+    // Tạo thông báo có hoạt động mới chờ duyệt
+    try {
+      await db.execute({
+        sql: `INSERT INTO notifications (type, message, activityId, targetRole, targetUsername, isRead)
+              VALUES ('new_activity', ?, ?, 'approver_admin', '', 0)`,
+        args: [`Hoạt động mới chờ duyệt: "${String(title).trim()}" (${finalBranch} - ${req.user.fullName})`, newActId]
+      });
+    } catch (e) {}
+
+    res.status(201).json({ id: newActId, status: 'pending' });
   } catch (err) {
     res.status(500).json({ error: 'Không thể lưu hoạt động.' });
   }
@@ -738,21 +823,22 @@ app.put('/api/activities/:id', authMiddleware, requireRole('poster', 'admin'), a
       return res.status(403).json({ error: 'Bạn chỉ có thể chỉnh sửa hoạt động do chính mình đăng.' });
     }
 
-    const { title, branch, date, location, participants, points, budget, description } = req.body || {};
+    const { title, branch, date, regStartDate, regEndDate, location, participants, points, description } = req.body || {};
     await db.execute({
       sql: `UPDATE activities SET
-        title = ?, branch = ?, date = ?, location = ?,
-        participants = ?, points = ?, budget = ?, description = ?,
+        title = ?, branch = ?, date = ?, regStartDate = ?, regEndDate = ?, location = ?,
+        participants = ?, points = ?, description = ?,
         status = 'pending', approverNote = NULL
        WHERE id = ?`,
       args: [
         title ? String(title).trim() : act.title,
         branch ? String(branch).trim() : act.branch,
         date ? String(date).trim() : act.date,
+        regStartDate !== undefined ? String(regStartDate).trim() : (act.regStartDate || ''),
+        regEndDate !== undefined ? String(regEndDate).trim() : (act.regEndDate || ''),
         location ? String(location).trim() : act.location,
         participants !== undefined ? Number(participants) : act.participants,
         points !== undefined ? Number(points) : act.points,
-        budget !== undefined ? String(budget).trim() : act.budget,
         description !== undefined ? String(description).trim() : act.description,
         actId
       ]
@@ -771,11 +857,32 @@ app.patch('/api/activities/:id/review', authMiddleware, requireRole('approver', 
     if (!['approved', 'rejected', 'pending'].includes(status)) {
       return res.status(400).json({ error: 'Trạng thái duyệt không hợp lệ.' });
     }
+    const found = await db.execute({ sql: 'SELECT title, branch, creatorUsername FROM activities WHERE id = ?', args: [actId] });
+    const act = found.rows?.[0];
     const upd = await db.execute({
       sql: 'UPDATE activities SET status = ?, approverName = ?, approverNote = ? WHERE id = ?',
       args: [status, req.user.fullName, String(approverNote || '').trim(), actId]
     });
     if (!upd.rowsAffected) return res.status(404).json({ error: 'Không tìm thấy hoạt động.' });
+
+    if (act) {
+      try {
+        if (status === 'approved') {
+          await db.execute({
+            sql: `INSERT INTO notifications (type, message, activityId, targetRole, targetUsername, isRead)
+                  VALUES ('approved_activity', ?, ?, 'all', '', 0)`,
+            args: [`Hoạt động đã được duyệt: "${act.title}" (${act.branch})`, actId]
+          });
+        } else if (status === 'rejected') {
+          await db.execute({
+            sql: `INSERT INTO notifications (type, message, activityId, targetRole, targetUsername, isRead)
+                  VALUES ('rejected_activity', ?, ?, '', ?, 0)`,
+            args: [`Hoạt động cần chỉnh sửa: "${act.title}"`, actId, act.creatorUsername || '']
+          });
+        }
+      } catch (e) {}
+    }
+
     res.json({ id: actId, status, approverName: req.user.fullName });
   } catch (err) {
     res.status(500).json({ error: 'Lỗi cập nhật trạng thái duyệt.' });

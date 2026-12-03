@@ -448,6 +448,94 @@
     .mobile-menu-btn { display: none; background: none; border: none; padding: 5px; color: var(--text-main); cursor: pointer; }
     .header-main-title { font-size: 17.5px; font-weight: 800; color: #003d82; display: flex; align-items: center; gap: 7px; text-transform: uppercase; }
 
+    /* Notification Bell */
+    .topbar-right { display: flex; align-items: center; gap: 10px; }
+    .notif-menu-container { position: relative; }
+    .notif-trigger-btn {
+      position: relative;
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-pill);
+      border: 1.2px solid var(--border);
+      background: #fff;
+      color: #334155;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .notif-trigger-btn:hover { background: #f1f5f9; color: var(--primary); border-color: #94a3b8; }
+    .notif-badge {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 9999px;
+      background: #ef4444;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 4px rgba(239, 68, 68, 0.35);
+    }
+    .notif-dropdown-popover {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      width: 340px;
+      max-width: calc(100vw - 24px);
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-lg);
+      z-index: 65;
+      display: none;
+      overflow: hidden;
+    }
+    .notif-dropdown-popover.open { display: block; }
+    .notif-dd-header {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #f8fafc;
+    }
+    .notif-dd-header strong { font-size: 14.5px; color: #0f172a; }
+    .notif-read-btn {
+      background: none;
+      border: none;
+      color: var(--primary);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .notif-read-btn:hover { text-decoration: underline; }
+    .notif-list { max-height: 320px; overflow-y: auto; }
+    .notif-item {
+      padding: 10px 14px;
+      border-bottom: 1px solid #f1f5f9;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .notif-item:hover { background: #f8fafc; }
+    .notif-item.unread { background: #eff6ff; border-left: 3px solid var(--primary); }
+    .notif-item-msg { font-size: 14px; color: #1e293b; line-height: 1.4; }
+    .notif-item-time { font-size: 12px; color: var(--text-sub); margin-top: 3px; }
+    .notif-empty { padding: 20px 14px; text-align: center; color: var(--text-sub); font-size: 14px; }
+
+    /* Pending section below Post Activity form */
+    .pending-section-divider {
+      margin-top: 26px;
+      padding-top: 20px;
+      border-top: 2px dashed var(--border);
+    }
+
     /* Top-right User Dropdown */
     .user-profile-menu-container { position: relative; }
     .user-profile-trigger {
@@ -791,23 +879,28 @@
     <!-- LEFT HERO SHOWCASE -->
     <div class="login-hero-showcase">
       <div class="hero-badge-pill">
-        <span>⭐ ĐOÀN TNCS HỒ CHÍ MINH TRƯỜNG CAO ĐẲNG TIỀN GIANG ⭐</span>
+        <span>⭐ ĐOÀN THANH NIÊN CỘNG SẢN HỒ CHÍ MINH</span>
       </div>
       <h1 class="hero-main-heading">
         HỆ THỐNG QUẢN LÝ
         <span>ĐOÀN VIÊN & PHONG TRÀO CƠ SỞ</span>
       </h1>
-      <img src="/banner/poster.png" alt="Banner Đoàn Thanh Niên" style="width: 100%; max-width: 560px; margin-top: 24px; border-radius: 12px; box-shadow: 0 12px 24px rgba(0, 0, 0, 0.3); display: block;" />
+      <p class="hero-sub-text">
+        NỀN TẢNG SỐ HÓA CÔNG TÁC QUẢN LÝ ĐOÀN VIÊN, PHÂN QUYỀN ĐƠN VỊ, CHỨC VỤ VÀ PHÊ DUYỆT HOẠT ĐỘNG THANH NIÊN
+      </p>
+      <img src="/banner/poster.png" alt="Banner Đoàn Thanh Niên" onerror="this.style.display='none'" style="width: 100%; max-width: 560px; margin-top: 24px; border-radius: 12px; box-shadow: 0 12px 24px rgba(0, 0, 0, 0.3); display: block;" />
     </div>
 
     <!-- RIGHT LOGIN BOX (CHỮ IN HOA, THIẾT KẾ GỌN GÀNG, KHÔNG XÉO LỆCH) -->
     <div class="login-box-wrapper">
       <div class="login-box">
         <div style="display: flex; align-items: center; justify-content: center; gap: 18px; margin-bottom: 14px;">
-        <img src="/banner/logo1.png" alt="Logo 1" style="height: 60px; width: auto; max-width: 140px; object-fit: contain;" />
-        <img src="/banner/logo2.png" alt="Logo 2" style="height: 60px; width: auto; max-width: 140px; object-fit: contain;" />
+          <img src="/banner/logo1.png" alt="Logo 1" onerror="this.style.display='none'" style="height: 60px; width: auto; max-width: 140px; object-fit: contain;" />
+          <img src="/banner/logo2.png" alt="Logo 2" onerror="this.style.display='none'" style="height: 60px; width: auto; max-width: 140px; object-fit: contain;" />
         </div>
+        <div class="badge-tag">CỔNG ĐĂNG NHẬP HỆ THỐNG</div>
         <h1>ĐĂNG NHẬP TÀI KHOẢN</h1>
+        <p class="sub">VUI LÒNG ĐĂNG NHẬP ĐỂ TRUY CẬP HỆ THỐNG QUẢN LÝ</p>
         <div id="loginError" class="alert-banner error hidden"></div>
         <form id="loginForm">
           <div class="form-group">
@@ -884,7 +977,24 @@
           </h1>
         </div>
 
-        <div class="user-profile-menu-container">
+        <div class="topbar-right">
+          <div class="notif-menu-container">
+            <button type="button" id="notifBellBtn" class="notif-trigger-btn" title="Thông báo" onclick="toggleNotifDropdown(event)">
+              <svg class="icon-lg" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+              <span id="notifBadge" class="notif-badge hidden">0</span>
+            </button>
+            <div id="notifDropdownMenu" class="notif-dropdown-popover">
+              <div class="notif-dd-header">
+                <strong>Thông báo</strong>
+                <button type="button" class="notif-read-btn" onclick="markAllNotificationsRead()">Đánh dấu đã đọc</button>
+              </div>
+              <div id="notifListContainer" class="notif-list">
+                <div class="notif-empty">Chưa có thông báo mới.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="user-profile-menu-container">
           <div id="userProfileBtn" class="user-profile-trigger" onclick="toggleUserDropdown(event)">
             <div class="user-top-avatar" id="topNavAvatar">Đ</div>
             <div class="user-top-info">
@@ -902,6 +1012,7 @@
             <button type="button" class="dropdown-action-btn logout" onclick="logout()">Đăng xuất</button>
           </div>
         </div>
+        </div>
       </header>
 
       <main class="app-content">
@@ -917,10 +1028,10 @@
                 <input id="searchActInput" type="text" placeholder="Tìm hoạt động, địa điểm..." oninput="renderActivities()" />
               </div>
               <select id="filterStatus" class="input-control" style="width:auto;" onchange="renderActivities()">
-                <option value="all">Mọi trạng thái</option>
-                <option value="pending">Chờ duyệt</option>
                 <option value="approved">Đã duyệt</option>
+                <option value="pending">Chờ duyệt</option>
                 <option value="rejected">Cần sửa lại</option>
+                <option value="all">Mọi trạng thái</option>
               </select>
             </div>
           </div>
@@ -944,7 +1055,7 @@
 
         <!-- TAB 2: POST ACTIVITY -->
         <section id="tab-post" class="content-panel hidden">
-          <strong id="formTitle" style="display:block;font-size:14px;margin-bottom:10px;">Đăng Ký Hoạt Động Mới</strong>
+          <strong id="formTitle" style="display:block;font-size:15px;margin-bottom:12px;">Đăng Ký Hoạt Động Mới</strong>
           <form id="activityForm">
             <input type="hidden" id="editingId" />
             <div class="form-group">
@@ -954,7 +1065,7 @@
             <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;">
               <div class="form-group">
                 <label>Đơn vị thực hiện *</label>
-                <input id="formBranchInput" class="input-control" type="text" required />
+                <select id="formBranchInput" class="input-control" required></select>
               </div>
               <div class="form-group">
                 <label>Ngày tổ chức *</label>
@@ -965,7 +1076,15 @@
                 <input id="formLocationInput" class="input-control" type="text" required placeholder="Địa điểm..." />
               </div>
             </div>
-            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;">
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px;">
+              <div class="form-group">
+                <label>Đăng ký từ ngày *</label>
+                <input id="formRegStartInput" class="input-control" type="date" required />
+              </div>
+              <div class="form-group">
+                <label>Đăng ký đến ngày *</label>
+                <input id="formRegEndInput" class="input-control" type="date" required />
+              </div>
               <div class="form-group">
                 <label>Số ĐV dự kiến</label>
                 <input id="formParticipantsInput" class="input-control" type="number" min="1" value="30" />
@@ -973,10 +1092,6 @@
               <div class="form-group">
                 <label>Điểm rèn luyện (+đ)</label>
                 <input id="formPointsInput" class="input-control" type="number" min="0" value="10" />
-              </div>
-              <div class="form-group">
-                <label>Dự trù kinh phí</label>
-                <input id="formBudgetInput" class="input-control" type="text" value="1.000.000đ" />
               </div>
             </div>
             <div class="form-group">
@@ -988,6 +1103,29 @@
               <button type="button" class="btn btn-outline hidden" id="btnCancelEdit" onclick="cancelEditing()">Hủy</button>
             </div>
           </form>
+
+          <!-- DANH SÁCH HOẠT ĐỘNG ĐANG CHỜ DUYỆT -->
+          <div class="pending-section-divider">
+            <div class="list-toolbar" style="margin-bottom:12px;">
+              <strong style="font-size:15px;">Hoạt Động Đang Chờ Duyệt / Cần Chỉnh Sửa</strong>
+              <span id="pendingCountBadge" style="font-size:14px;color:var(--text-sub);font-weight:600;"></span>
+            </div>
+            <div class="table-container">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Tên hoạt động & Thời gian đăng ký</th>
+                    <th>Đơn vị & Ngày tổ chức</th>
+                    <th>Người đăng</th>
+                    <th>Trạng thái</th>
+                    <th style="text-align:right;">Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody id="pendingTableBody"></tbody>
+              </table>
+            </div>
+            <div id="mobilePendingCardsContainer" class="mobile-cards-list"></div>
+          </div>
         </section>
 
         <!-- TAB 3A: TÀI KHOẢN -->
@@ -1220,10 +1358,10 @@
   <script>
     const API = '';
     const PAGE_SIZE = 5;
-    let authToken = localStorage.getItem('doan_v6_token') || '';
+    let authToken = sessionStorage.getItem('doan_v6_token') || '';
     let currentUser = null;
     try {
-      const cached = localStorage.getItem('doan_user_profile');
+      const cached = sessionStorage.getItem('doan_user_profile');
       if (cached) currentUser = JSON.parse(cached);
     } catch (e) {}
 
@@ -1241,7 +1379,7 @@
             branch: decoded.branch || 'Ban Chấp Hành',
             position: decoded.position || 'Quản trị viên'
           };
-          localStorage.setItem('doan_user_profile', JSON.stringify(currentUser));
+          sessionStorage.setItem('doan_user_profile', JSON.stringify(currentUser));
         }
       } catch (e) {}
     }
@@ -1251,6 +1389,11 @@
     let positionsData = [];
     let currentUserPage = 1;
     let reviewingActivityId = null;
+    let notificationsData = [];
+    let lastNotifId = 0;
+    let notifPollInterval = null;
+    let inactivityTimer = null;
+    const INACTIVITY_LIMIT_MS = 5 * 60 * 1000; // 5 phút không thao tác tự đăng xuất
 
     const ROLES = {
       admin: { name: 'Quản trị viên', class: 'role-badge-admin' },
@@ -1270,12 +1413,39 @@
       pop.classList.toggle('open');
     }
 
+    function toggleNotifDropdown(e) {
+      if (e) e.stopPropagation();
+      const pop = document.getElementById('notifDropdownMenu');
+      const userPop = document.getElementById('userDropdownMenu');
+      if (userPop) userPop.classList.remove('open');
+      pop.classList.toggle('open');
+    }
+
     document.addEventListener('click', (e) => {
       const pop = document.getElementById('userDropdownMenu');
       const trig = document.getElementById('userProfileBtn');
-      if (pop && !pop.contains(e.target) && !trig.contains(e.target)) {
+      if (pop && !pop.contains(e.target) && trig && !trig.contains(e.target)) {
         pop.classList.remove('open');
       }
+      const nPop = document.getElementById('notifDropdownMenu');
+      const nTrig = document.getElementById('notifBellBtn');
+      if (nPop && !nPop.contains(e.target) && nTrig && !nTrig.contains(e.target)) {
+        nPop.classList.remove('open');
+      }
+    });
+
+    function resetInactivityTimer() {
+      if (!authToken || !currentUser) return;
+      if (inactivityTimer) clearTimeout(inactivityTimer);
+      inactivityTimer = setTimeout(() => {
+        if (authToken) {
+          logout('Phiên làm việc đã hết hạn do không thao tác trong 5 phút. Vui lòng đăng nhập lại.');
+        }
+      }, INACTIVITY_LIMIT_MS);
+    }
+
+    ['mousemove', 'mousedown', 'keydown', 'scroll', 'touchstart', 'click'].forEach((evt) => {
+      document.addEventListener(evt, resetInactivityTimer, { passive: true });
     });
 
     function toggleDrawer(open) {
@@ -1309,9 +1479,9 @@
           })
         });
         authToken = res.token;
-        localStorage.setItem('doan_v6_token', authToken);
+        sessionStorage.setItem('doan_v6_token', authToken);
         currentUser = res.user;
-        localStorage.setItem('doan_user_profile', JSON.stringify(currentUser));
+        sessionStorage.setItem('doan_user_profile', JSON.stringify(currentUser));
         launchApp();
       } catch (err) {
         errBox.textContent = err.message;
@@ -1319,15 +1489,22 @@
       }
     });
 
-        function logout() {
+    function logout(reasonMsg = '') {
       authToken = '';
       currentUser = null;
-      localStorage.removeItem('doan_v6_token');
-      localStorage.removeItem('doan_user_profile');
-      localStorage.removeItem('doan_active_tab');
+      if (inactivityTimer) { clearTimeout(inactivityTimer); inactivityTimer = null; }
+      if (notifPollInterval) { clearInterval(notifPollInterval); notifPollInterval = null; }
+      sessionStorage.removeItem('doan_v6_token');
+      sessionStorage.removeItem('doan_user_profile');
+      sessionStorage.removeItem('doan_active_tab');
       document.getElementById('appView').classList.add('hidden');
       document.getElementById('loginView').classList.remove('hidden');
       toggleDrawer(false);
+      const errBox = document.getElementById('loginError');
+      if (reasonMsg && errBox) {
+        errBox.textContent = reasonMsg;
+        errBox.classList.remove('hidden');
+      }
     }
 
         async function checkAuthSession() {
@@ -1348,7 +1525,7 @@
         const res = await fetchAPI('/api/me');
         if (res && res.user) {
           currentUser = res.user;
-          localStorage.setItem('doan_user_profile', JSON.stringify(currentUser));
+          sessionStorage.setItem('doan_user_profile', JSON.stringify(currentUser));
           launchApp();
         }
       } catch (err) {
@@ -1383,15 +1560,118 @@
       document.getElementById('mobileNavPost').classList.toggle('hidden', !canPost);
       document.getElementById('navUsersGroup').classList.toggle('hidden', !isAdmin);
       document.getElementById('mobileNavUsers').classList.toggle('hidden', !isAdmin);
-      document.getElementById('formBranchInput').value = currentUser.branch || '';
+      const canReview = currentUser.role === 'approver' || currentUser.role === 'admin';
+      const filterEl = document.getElementById('filterStatus');
+      if (filterEl) {
+        filterEl.value = 'approved';
+        filterEl.classList.toggle('hidden', !canReview);
+      }
+
+      resetInactivityTimer();
+      loadPublicUnits();
+      loadNotifications(true);
+      if (notifPollInterval) clearInterval(notifPollInterval);
+      notifPollInterval = setInterval(() => {
+        if (authToken) loadNotifications(false);
+      }, 30000);
 
       // Giữ nguyên tab đang xem khi bấm F5 (không bị nhảy về hoạt động)
-      const lastTab = (currentUser.role === 'member') ? 'activities' : (localStorage.getItem('doan_active_tab') || 'activities');
+      const lastTab = (currentUser.role === 'member') ? 'activities' : (sessionStorage.getItem('doan_active_tab') || 'activities');
       navigateTab(lastTab);
       loadActivities();
       if (isAdmin) {
         loadCatalogAndUsers();
       }
+    }
+
+    async function loadPublicUnits() {
+      try {
+        const list = await fetchAPI('/api/units');
+        if (Array.isArray(list) && list.length) {
+          unitsData = list;
+        }
+        populateActivityBranchSelect();
+      } catch (e) {
+        populateActivityBranchSelect();
+      }
+    }
+
+    function populateActivityBranchSelect(selectedVal) {
+      const sel = document.getElementById('formBranchInput');
+      if (!sel) return;
+      const target = selectedVal || (currentUser ? currentUser.branch : '');
+      const names = unitsData.map((u) => u.name);
+      if (target && !names.includes(target)) names.unshift(target);
+      if (!names.length) names.push('Chi Đoàn Cơ Sở');
+      sel.innerHTML = names.map((name) => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`).join('');
+      if (target) sel.value = target;
+    }
+
+    async function loadNotifications(isInitial = false) {
+      try {
+        const list = await fetchAPI('/api/notifications');
+        notificationsData = Array.isArray(list) ? list : [];
+        if (notificationsData.length) {
+          const newestId = Number(notificationsData[0].id || 0);
+          if (!isInitial && lastNotifId > 0 && newestId > lastNotifId) {
+            const newer = notificationsData.filter((n) => Number(n.id) > lastNotifId);
+            newer.forEach((n) => showPopup(n.message, 'info'));
+            loadActivities();
+          }
+          lastNotifId = newestId;
+        }
+        renderNotifications();
+      } catch (e) {}
+    }
+
+    function renderNotifications() {
+      const unreadCount = notificationsData.filter((n) => !Number(n.isRead)).length;
+      const badge = document.getElementById('notifBadge');
+      if (badge) {
+        badge.textContent = unreadCount > 99 ? '99+' : String(unreadCount);
+        badge.classList.toggle('hidden', unreadCount === 0);
+      }
+      const listEl = document.getElementById('notifListContainer');
+      if (!listEl) return;
+      if (!notificationsData.length) {
+        listEl.innerHTML = '<div class="notif-empty">Chưa có thông báo mới.</div>';
+        return;
+      }
+      listEl.innerHTML = notificationsData.map((n) => {
+        const icon = n.type === 'approved_activity' ? '✅' : (n.type === 'rejected_activity' ? '⚠️' : '📢');
+        return `
+          <div class="notif-item ${Number(n.isRead) ? '' : 'unread'}" onclick="onClickNotification('${escapeHtml(n.type)}')">
+            <div class="notif-item-msg">${icon} ${escapeHtml(n.message)}</div>
+            <div class="notif-item-time">${escapeHtml(n.createdAt || '')}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function onClickNotification(type) {
+      document.getElementById('notifDropdownMenu').classList.remove('open');
+      if (type === 'new_activity' && currentUser && (currentUser.role === 'admin' || currentUser.role === 'approver')) {
+        const filterEl = document.getElementById('filterStatus');
+        if (filterEl) filterEl.value = 'pending';
+        navigateTab('activities');
+        loadActivities();
+      } else if (type === 'rejected_activity' && currentUser && (currentUser.role === 'poster' || currentUser.role === 'admin')) {
+        navigateTab('post');
+        loadActivities();
+      } else {
+        const filterEl = document.getElementById('filterStatus');
+        if (filterEl) filterEl.value = 'approved';
+        navigateTab('activities');
+        loadActivities();
+      }
+    }
+
+    async function markAllNotificationsRead() {
+      try {
+        await fetchAPI('/api/notifications/read-all', { method: 'PATCH' });
+        notificationsData = notificationsData.map((n) => Object.assign({}, n, { isRead: 1 }));
+        renderNotifications();
+      } catch (e) {}
     }
 
     function refreshPageData() {
@@ -1428,7 +1708,7 @@
       if (currentUser && currentUser.role === 'member') {
         tabKey = 'activities';
       }
-      localStorage.setItem('doan_active_tab', tabKey);
+      sessionStorage.setItem('doan_active_tab', tabKey);
       document.querySelectorAll('.nav-item').forEach((n) => n.classList.toggle('active', n.dataset.tab === tabKey));
       document.querySelectorAll('.bottom-nav-btn').forEach((n) => n.classList.toggle('active', n.dataset.tab === tabKey));
       document.getElementById('tab-activities').classList.toggle('hidden', tabKey !== 'activities');
@@ -1455,19 +1735,26 @@
       }
     }
 
+    function formatRegRange(a) {
+      if (a.regStartDate && a.regEndDate) return `🗓️ ĐK: ${escapeHtml(a.regStartDate)} → ${escapeHtml(a.regEndDate)}`;
+      if (a.regStartDate) return `🗓️ ĐK từ: ${escapeHtml(a.regStartDate)}`;
+      if (a.regEndDate) return `🗓️ Hạn ĐK: ${escapeHtml(a.regEndDate)}`;
+      return '';
+    }
+
     function renderActivities() {
       const q = (document.getElementById('searchActInput').value || '').toLowerCase().trim();
-      const st = document.getElementById('filterStatus').value;
+      const canApprove = currentUser.role === 'approver' || currentUser.role === 'admin';
+      const st = canApprove ? document.getElementById('filterStatus').value : 'approved';
       const list = activitiesData.filter((a) => {
         const mSt = st === 'all' || a.status === st;
         const mQ = !q || `${a.title} ${a.branch} ${a.location} ${a.creatorName}`.toLowerCase().includes(q);
         return mSt && mQ;
       });
 
-      const canApprove = currentUser.role === 'approver' || currentUser.role === 'admin';
       const dBody = document.getElementById('desktopTableBody');
       if (!list.length) {
-        dBody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:20px;color:var(--text-sub);">Không có hoạt động.</td></tr>';
+        dBody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:20px;color:var(--text-sub);">Chưa có hoạt động phù hợp.</td></tr>';
       } else {
         dBody.innerHTML = list.map((a) => {
           const canEdit = (currentUser.role === 'poster' && a.creatorUsername === currentUser.username) || currentUser.role === 'admin';
@@ -1478,13 +1765,14 @@
           const badge = a.status === 'approved'
             ? '<span class="status-badge status-approved">● Đã duyệt</span>'
             : (a.status === 'rejected' ? '<span class="status-badge status-rejected">● Cần sửa</span>' : '<span class="status-badge status-pending">● Chờ duyệt</span>');
+          const regTxt = formatRegRange(a);
 
           return `
             <tr>
-              <td><strong>${escapeHtml(a.title)}</strong><div style="font-size:11.5px;color:var(--text-sub);">📍 ${escapeHtml(a.location)} • +${a.points}đ • ${escapeHtml(a.budget || '0đ')}</div></td>
-              <td>${escapeHtml(a.branch)}<div style="font-size:11.5px;color:var(--text-sub);">${escapeHtml(a.date)}</div></td>
+              <td><strong>${escapeHtml(a.title)}</strong><div style="font-size:12.5px;color:var(--text-sub);">📍 ${escapeHtml(a.location)} • 👥 ${a.participants || 0} ĐV • +${a.points}đ${regTxt ? ` • ${regTxt}` : ''}</div></td>
+              <td>${escapeHtml(a.branch)}<div style="font-size:12.5px;color:var(--text-sub);">Ngày TC: ${escapeHtml(a.date)}</div></td>
               <td>${escapeHtml(a.creatorName)}</td>
-              <td>${badge}${a.approverNote ? `<div style="font-size:11px;color:var(--text-sub);">${escapeHtml(a.approverNote)}</div>` : ''}</td>
+              <td>${badge}${a.approverNote ? `<div style="font-size:12px;color:var(--text-sub);">${escapeHtml(a.approverNote)}</div>` : ''}</td>
               <td><div class="table-actions-cell">${actBtns || '<span>—</span>'}</div></td>
             </tr>
           `;
@@ -1498,34 +1786,98 @@
         if (canApprove) btns += `<button class="btn btn-sm btn-success" onclick="openReviewModal(${a.id})">Duyệt</button>`;
         if (canEdit) btns += `<button class="btn btn-sm btn-outline" onclick="editActivity(${a.id})">Sửa</button>`;
         if (currentUser.role === 'admin') btns += `<button class="btn btn-sm btn-danger" onclick="deleteActivity(${a.id})">Xóa</button>`;
-        return `<div class="activity-mobile-card"><div class="card-top"><strong>${escapeHtml(a.title)}</strong><span>${a.status}</span></div><div style="font-size:12px;color:var(--text-sub);">${escapeHtml(a.branch)} • ${escapeHtml(a.date)}</div>${btns ? `<div class="card-actions">${btns}</div>` : ''}</div>`;
+        const regTxt = formatRegRange(a);
+        return `<div class="activity-mobile-card"><div class="card-top"><strong>${escapeHtml(a.title)}</strong><span class="status-badge ${a.status === 'approved' ? 'status-approved' : (a.status === 'rejected' ? 'status-rejected' : 'status-pending')}">${a.status === 'approved' ? 'Đã duyệt' : (a.status === 'rejected' ? 'Cần sửa' : 'Chờ duyệt')}</span></div><div style="font-size:12.5px;color:var(--text-sub);">${escapeHtml(a.branch)} • ${escapeHtml(a.date)}${regTxt ? ` • ${regTxt}` : ''}</div>${btns ? `<div class="card-actions">${btns}</div>` : ''}</div>`;
       }).join('');
+
+      renderPendingActivities();
+    }
+
+    function renderPendingActivities() {
+      const pBody = document.getElementById('pendingTableBody');
+      const mPending = document.getElementById('mobilePendingCardsContainer');
+      const countEl = document.getElementById('pendingCountBadge');
+      if (!pBody || !currentUser) return;
+
+      const isAdmin = currentUser.role === 'admin';
+      const pendingList = activitiesData.filter((a) => {
+        if (a.status === 'approved') return false;
+        if (isAdmin) return true;
+        return a.creatorUsername === currentUser.username;
+      });
+
+      if (countEl) countEl.textContent = `Tổng: ${pendingList.length} hoạt động`;
+
+      if (!pendingList.length) {
+        pBody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:18px;color:var(--text-sub);">Không có hoạt động nào đang chờ duyệt.</td></tr>';
+      } else {
+        pBody.innerHTML = pendingList.map((a) => {
+          const canEdit = (currentUser.role === 'poster' && a.creatorUsername === currentUser.username) || isAdmin;
+          let btns = '';
+          if (isAdmin) btns += `<button class="btn btn-sm btn-success" onclick="openReviewModal(${a.id})">Duyệt</button>`;
+          if (canEdit) btns += `<button class="btn btn-sm btn-outline" onclick="editActivity(${a.id})">Sửa</button>`;
+          if (isAdmin) btns += `<button class="btn btn-sm btn-danger" onclick="deleteActivity(${a.id})">Xóa</button>`;
+          const badge = a.status === 'rejected'
+            ? '<span class="status-badge status-rejected">● Cần sửa</span>'
+            : '<span class="status-badge status-pending">● Chờ duyệt</span>';
+          const regTxt = formatRegRange(a);
+
+          return `
+            <tr>
+              <td><strong>${escapeHtml(a.title)}</strong><div style="font-size:12.5px;color:var(--text-sub);">📍 ${escapeHtml(a.location)} • 👥 ${a.participants || 0} ĐV • +${a.points}đ${regTxt ? ` • ${regTxt}` : ''}</div></td>
+              <td>${escapeHtml(a.branch)}<div style="font-size:12.5px;color:var(--text-sub);">Ngày TC: ${escapeHtml(a.date)}</div></td>
+              <td>${escapeHtml(a.creatorName)}</td>
+              <td>${badge}${a.approverNote ? `<div style="font-size:12px;color:var(--text-sub);">${escapeHtml(a.approverNote)}</div>` : ''}</td>
+              <td><div class="table-actions-cell">${btns || '<span>—</span>'}</div></td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      if (mPending) {
+        mPending.innerHTML = pendingList.map((a) => {
+          const canEdit = (currentUser.role === 'poster' && a.creatorUsername === currentUser.username) || isAdmin;
+          let btns = '';
+          if (isAdmin) btns += `<button class="btn btn-sm btn-success" onclick="openReviewModal(${a.id})">Duyệt</button>`;
+          if (canEdit) btns += `<button class="btn btn-sm btn-outline" onclick="editActivity(${a.id})">Sửa</button>`;
+          if (isAdmin) btns += `<button class="btn btn-sm btn-danger" onclick="deleteActivity(${a.id})">Xóa</button>`;
+          const regTxt = formatRegRange(a);
+          return `<div class="activity-mobile-card"><div class="card-top"><strong>${escapeHtml(a.title)}</strong><span class="status-badge ${a.status === 'rejected' ? 'status-rejected' : 'status-pending'}">${a.status === 'rejected' ? 'Cần sửa' : 'Chờ duyệt'}</span></div><div style="font-size:12.5px;color:var(--text-sub);">${escapeHtml(a.branch)} • ${escapeHtml(a.date)}${regTxt ? ` • ${regTxt}` : ''}</div>${btns ? `<div class="card-actions">${btns}</div>` : ''}</div>`;
+        }).join('');
+      }
     }
 
     document.getElementById('activityForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const editId = document.getElementById('editingId').value;
+      const regStartDate = document.getElementById('formRegStartInput').value;
+      const regEndDate = document.getElementById('formRegEndInput').value;
+      if (regStartDate && regEndDate && regEndDate < regStartDate) {
+        showPopup('Ngày kết thúc đăng ký không được nhỏ hơn ngày bắt đầu đăng ký.', 'error');
+        return;
+      }
       const payload = {
         title: document.getElementById('formTitleInput').value.trim(),
         branch: document.getElementById('formBranchInput').value.trim(),
         date: document.getElementById('formDateInput').value,
+        regStartDate,
+        regEndDate,
         location: document.getElementById('formLocationInput').value.trim(),
         participants: Number(document.getElementById('formParticipantsInput').value) || 20,
         points: Number(document.getElementById('formPointsInput').value) || 5,
-        budget: document.getElementById('formBudgetInput').value.trim() || '0đ',
         description: document.getElementById('formDescInput').value.trim()
       };
       try {
         if (editId) {
           await fetchAPI(`/api/activities/${editId}`, { method: 'PUT', body: JSON.stringify(payload) });
-          showPopup('Đã cập nhật hoạt động.', 'success');
+          showPopup('Đã cập nhật hoạt động và gửi chờ duyệt lại.', 'success');
         } else {
           await fetchAPI('/api/activities', { method: 'POST', body: JSON.stringify(payload) });
-          showPopup('Đã đăng hoạt động thành công.', 'success');
+          showPopup('Đã gửi hoạt động chờ duyệt thành công.', 'success');
         }
         cancelEditing();
         await loadActivities();
-        navigateTab('activities');
+        loadNotifications(true);
       } catch (err) {
         showNotice(err.message, true);
       }
@@ -1539,12 +1891,13 @@
       document.getElementById('btnSubmitForm').textContent = 'Lưu & Gửi Duyệt';
       document.getElementById('btnCancelEdit').classList.remove('hidden');
       document.getElementById('formTitleInput').value = a.title;
-      document.getElementById('formBranchInput').value = a.branch;
+      populateActivityBranchSelect(a.branch);
       document.getElementById('formDateInput').value = a.date;
+      document.getElementById('formRegStartInput').value = a.regStartDate || '';
+      document.getElementById('formRegEndInput').value = a.regEndDate || '';
       document.getElementById('formLocationInput').value = a.location;
       document.getElementById('formParticipantsInput').value = a.participants;
       document.getElementById('formPointsInput').value = a.points;
-      document.getElementById('formBudgetInput').value = a.budget;
       document.getElementById('formDescInput').value = a.description || '';
       navigateTab('post');
     }
@@ -1555,7 +1908,7 @@
       document.getElementById('btnSubmitForm').textContent = 'Gửi Chờ Duyệt';
       document.getElementById('btnCancelEdit').classList.add('hidden');
       document.getElementById('activityForm').reset();
-      document.getElementById('formBranchInput').value = currentUser ? currentUser.branch : '';
+      populateActivityBranchSelect(currentUser ? currentUser.branch : '');
     }
 
     function deleteActivity(id) {
@@ -1598,6 +1951,7 @@
         closeReviewModal();
         showPopup('Đã lưu quyết định duyệt.', 'success');
         await loadActivities();
+        loadNotifications(true);
       } catch (err) {
         showNotice(err.message, true);
       }
@@ -1629,6 +1983,7 @@
       document.getElementById('newPositionSelect').innerHTML = pOpts || '<option value="Đoàn viên">Đoàn viên</option>';
       document.getElementById('editBranchSelect').innerHTML = uOpts || '<option value="Chi Đoàn Cơ Sở">Chi Đoàn Cơ Sở</option>';
       document.getElementById('editPositionSelect').innerHTML = pOpts || '<option value="Đoàn viên">Đoàn viên</option>';
+      populateActivityBranchSelect();
     }
 
     function renderTrees() {
