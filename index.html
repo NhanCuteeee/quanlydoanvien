@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hệ Thống Quản Lý Đoàn Viên</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .modal {
+            transition: opacity 0.25s ease;
+        }
+        body.modal-active {
+            overflow-x: hidden;
+            overflow-y: visible !important;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans text-gray-800">
+
+    <div class="flex h-screen overflow-hidden">
+        
+        <!-- ================= SIDEBAR BÊN TRÁI ================= -->
+        <aside class="w-64 bg-slate-900 text-white flex flex-col justify-between shrink-0">
+            <div>
+                <!-- Header Sidebar -->
+                <div class="p-4 font-bold text-lg border-b border-slate-700 tracking-wide flex items-center gap-2">
+                    <i class="fa-solid font-bold text-cyan-400">Đ</i> QUẢN LÝ ĐOÀN VIÊN
+                </div>
+                <div class="px-4 py-2 text-xs text-gray-400 font-semibold uppercase tracking-wider">Ban Chấp Hành</div>
+                
+                <!-- Navigation -->
+                <nav class="p-2 space-y-1">
+                    
+                    <!-- Menu 1: Danh sách hoạt động -->
+                    <div>
+                        <button onclick="toggleSubmenu('menu-hoatdong', 'icon-hoatdong')" class="w-full flex items-center justify-between p-3 rounded hover:bg-slate-800 transition text-left">
+                            <span class="flex items-center gap-2.5 text-sm font-medium"><i class="fa-regular fa-calendar-days text-gray-400"></i> Danh Sách Hoạt Động</span>
+                            <i id="icon-hoatdong" class="fa-solid fa-chevron-down text-xs text-gray-400 transition-transform duration-200"></i>
+                        </button>
+                        <div id="menu-hoatdong" class="hidden pl-7 space-y-1 text-sm text-gray-300 py-1">
+                            <a href="#" class="block p-1.5 hover:text-white hover:bg-slate-800 rounded">└ Hoạt động thường kỳ</a>
+                            <a href="#" class="block p-1.5 hover:text-white hover:bg-slate-800 rounded">└ Hoạt động năm học</a>
+                            <a href="#" class="block p-1.5 hover:text-white hover:bg-slate-800 rounded">└ Hoạt động đã tham gia</a>
+                        </div>
+                    </div>
+
+                    <!-- Menu 2: Đăng hoạt động mới -->
+                    <div>
+                        <button onclick="toggleSubmenu('menu-danghoatdong', 'icon-danghoatdong')" class="w-full flex items-center justify-between p-3 rounded hover:bg-slate-800 transition text-left">
+                            <span class="flex items-center gap-2.5 text-sm font-medium"><i class="fa-regular fa-square-plus text-gray-400"></i> Đăng Hoạt Động Mới</span>
+                            <i id="icon-danghoatdong" class="fa-solid fa-chevron-down text-xs text-gray-400 transition-transform duration-200"></i>
+                        </button>
+                        <div id="menu-danghoatdong" class="hidden pl-7 space-y-1 text-sm text-gray-300 py-1">
+                            <a href="#" class="block p-1.5 hover:text-white hover:bg-slate-800 rounded">└ Hoạt động thường kỳ</a>
+                            <a href="#" class="block p-1.5 hover:text-white hover:bg-slate-800 rounded">└ Hoạt động năm học</a>
+                        </div>
+                    </div>
+
+                    <!-- Menu 3: Tài khoản & Phân quyền -->
+                    <div>
+                        <button onclick="toggleSubmenu('menu-taikhoan', 'icon-taikhoan')" class="w-full flex items-center justify-between p-3 bg-cyan-700 text-white rounded transition text-left">
+                            <span class="flex items-center gap-2.5 text-sm font-medium"><i class="fa-solid fa-user-gear"></i> Tài Khoản & Phân Quyền</span>
+                            <i id="icon-taikhoan" class="fa-solid fa-chevron-up text-xs text-gray-200 transition-transform duration-200"></i>
+                        </button>
+                        <div id="menu-taikhoan" class="block pl-7 space-y-1 text-sm text-gray-200 py-1">
+                            <a href="#" class="block p-1.5 hover:text-white hover:bg-slate-800 rounded">└ 1. Đơn vị</a>
+                            <a href="#" class="block p-1.5 hover:text-white hover:bg-slate-800 rounded">└ 2. Chức vụ</a>
+                            <!-- Mục 3. Ban chuyên môn -->
+                            <a href="#" class="block p-1.5 font-semibold text-cyan-300 hover:text-white hover:bg-slate-800 rounded">└ 3. Ban chuyên môn</a>
+                        </div>
+                    </div>
+
+                </nav>
+            </div>
+
+            <!-- Footer Sidebar User Info -->
+            <div class="p-3 border-t border-slate-800 flex items-center gap-3">
+                <div class="w-8 h-8 rounded-full bg-cyan-600 flex items-center justify-center font-bold text-xs">N</div>
+                <div class="overflow-hidden">
+                    <p class="text-xs font-semibold truncate">Nguyễn Hoàng Nhân</p>
+                    <p class="text-[10px] text-gray-400 truncate">Quản trị viên</p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- ================= NỘI DUNG CHÍNH ================= -->
+        <main class="flex-1 flex flex-col min-w-0 overflow-y-auto">
+            
+            <!-- Topbar Header -->
+            <header class="bg-white border-b px-6 py-3 flex justify-between items-center shrink-0">
+                <h1 class="text-base font-bold text-slate-800 uppercase flex items-center gap-2">
+                    <i class="fa-solid fa-layer-group text-cyan-600"></i> Hệ Thống Quản Lý Đoàn Viên
+                </h1>
+                <div class="flex items-center gap-4">
+                    <button class="relative text-gray-500 hover:text-gray-700">
+                        <i class="fa-regular fa-bell text-lg"></i>
+                        <span class="absolute -top-1 -right-1 w-2 h-2 bg-red-500 rounded-full"></span>
+                    </button>
+                    <div class="flex items-center gap-2 text-sm border-l pl-4">
+                        <div class="w-7 h-7 rounded-full bg-cyan-600 text-white flex items-center justify-center text-xs font-bold">N</div>
+                        <div>
+                            <p class="text-xs font-semibold leading-tight">Nguyễn Hoàng Nhân</p>
+                            <p class="text-[10px] text-gray-500">Quản trị viên</p>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <div class="p-6 space-y-5">
+                
+                <!-- THẺ THỐNG KÊ TỔNG SỐ HOẠT ĐỘNG -->
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 border-l-4 border-l-blue-500 flex justify-between items-center">
+                        <div>
+                            <p class="text-xs font-medium text-gray-500 uppercase">Tổng số hoạt động</p>
+                            <p class="text-2xl font-extrabold text-slate-800 mt-1">25</p>
+                        </div>
+                        <div class="w-10 h-10 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center text-lg"><i class="fa-solid fa-chart-pie"></i></div>
+                    </div>
+
+                    <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 border-l-4 border-l-emerald-500 flex justify-between items-center">
+                        <div>
+                            <p class="text-xs font-medium text-gray-500 uppercase">Hoạt động thường kỳ</p>
+                            <p class="text-2xl font-extrabold text-slate-800 mt-1">10</p>
+                        </div>
+                        <div class="w-10 h-10 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg"><i class="fa-solid fa-clock-rotate-left"></i></div>
+                    </div>
+
+                    <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 border-l-4 border-l-amber-500 flex justify-between items-center">
+                        <div>
+                            <p class="text-xs font-medium text-gray-500 uppercase">Hoạt động năm học</p>
+                            <p class="text-2xl font-extrabold text-slate-800 mt-1">8</p>
+                        </div>
+                        <div class="w-10 h-10 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center text-lg"><i class="fa-solid fa-graduation-cap"></i></div>
+                    </div>
+
+                    <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 border-l-4 border-l-purple-500 flex justify-between items-center">
+                        <div>
+                            <p class="text-xs font-medium text-gray-500 uppercase">Hoạt động đã tham gia</p>
+                            <p class="text-2xl font-extrabold text-slate-800 mt-1">7</p>
+                        </div>
+                        <div class="w-10 h-10 rounded-full bg-purple-50 text-purple-600 flex items-center justify-center text-lg"><i class="fa-solid fa-circle-check"></i></div>
+                    </div>
+                </div>
+
+                <!-- THANH TÌM KIẾM VÀ NÚT TẠO MỚI (GOM THÀNH NÚT BẤM) -->
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-200 flex flex-wrap justify-between items-center gap-3">
+                    <div class="relative flex-1 min-w-[240px] max-w-md">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-gray-400 text-sm"></i>
+                        <input type="text" placeholder="Tìm tài khoản, họ tên, đơn vị, chức vụ..." class="w-full pl-9 pr-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500">
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <!-- Nút Gom Form Tạo Tài Khoản -->
+                        <button onclick="openModal('modal-account')" class="bg-cyan-600 hover:bg-cyan-700 text-white px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-1.5 shadow-sm transition">
+                            <i class="fa-solid fa-plus"></i> Thêm tài khoản
+                        </button>
+                        <!-- Nút Gom Form Tạo Hoạt Động -->
+                        <button onclick="openModal('modal-activity')" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-1.5 shadow-sm transition">
+                            <i class="fa-solid fa-plus"></i> Thêm hoạt động
+                        </button>
+
+                        <button class="border border-gray-300 hover:bg-gray-50 text-gray-700 px-3 py-2 rounded-lg text-sm flex items-center gap-1.5"><i class="fa-regular fa-file-excel text-green-600"></i> File excel mẫu</button>
+                        <button class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 rounded-lg text-sm flex items-center gap-1.5"><i class="fa-solid fa-file-export"></i> Xuất Excel</button>
+                        <button class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-lg text-sm flex items-center gap-1.5"><i class="fa-solid fa-file-import"></i> Nhập Excel</button>
+                    </div>
+                </div>
+
+                <!-- BẢNG DANH SÁCH TÀI KHOẢN -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+                    <div class="px-4 py-3 border-b border-gray-100 flex justify-between items-center">
+                        <span class="text-sm font-semibold text-gray-700">Danh sách tài khoản hệ thống</span>
+                        <span class="text-xs text-gray-500">Tổng: 4 tài khoản (tối đa 5/trang)</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm">
+                            <thead class="bg-gray-50 border-b border-gray-200 text-gray-600 font-semibold text-xs uppercase tracking-wider">
+                                <tr>
+                                    <th class="p-3 text-center w-12">STT</th>
+                                    <th class="p-3">Họ tên đoàn viên</th>
+                                    <th class="p-3">Đơn vị</th>
+                                    <th class="p-3">Chức vụ</th>
+                                    <th class="p-3">Phân quyền</th>
+                                    <th class="p-3 text-center">Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-100 text-gray-700">
+                                <tr class="hover:bg-gray-50 transition">
+                                    <td class="p-3 text-center font-medium">1</td>
+                                    <td class="p-3 font-semibold text-gray-900">Nguyễn Hoàng Nhân <span class="text-xs text-gray-400 font-normal">(@admin)</span></td>
+                                    <td class="p-3">Ban Chấp Hành</td>
+                                    <td class="p-3">Ủy viên Ban chấp hành</td>
+                                    <td class="p-3"><span class="bg-red-100 text-red-600 px-2.5 py-1 rounded-full text-xs font-semibold">Quản trị viên</span></td>
+                                    <td class="p-3 text-center space-x-1">
+                                        <button class="bg-cyan-500 hover:bg-cyan-600 text-white p-1.5 rounded-lg text-xs"><i class="fa-solid fa-pen"></i></button>
+                                        <button class="bg-amber-500 hover:bg-amber-600 text-white p-1.5 rounded-lg text-xs"><i class="fa-solid fa-key"></i></button>
+                                    </td>
+                                </tr>
+                                <tr class="hover:bg-gray-50 transition">
+                                    <td class="p-3 text-center font-medium">2</td>
+                                    <td class="p-3 font-semibold text-gray-900">Trần Trí Nguyên <span class="text-xs text-gray-400 font-normal">(@tuyengiao)</span></td>
+                                    <td class="p-3">Ban Thường Vụ</td>
+                                    <td class="p-3">Ủy viên Ban Thường vụ</td>
+                                    <td class="p-3"><span class="bg-blue-100 text-blue-600 px-2.5 py-1 rounded-full text-xs font-semibold">Người đăng</span></td>
+                                    <td class="p-3 text-center space-x-1">
+                                        <button class="bg-cyan-500 hover:bg-cyan-600 text-white p-1.5 rounded-lg text-xs"><i class="fa-solid fa-pen"></i></button>
+                                        <button class="bg-amber-500 hover:bg-amber-600 text-white p-1.5 rounded-lg text-xs"><i class="fa-solid fa-key"></i></button>
+                                        <button class="bg-red-500 hover:bg-red-600 text-white p-1.5 rounded-lg text-xs"><i class="fa-solid fa-trash"></i></button>
+                                    </td>
+                                </tr>
+                                <tr class="hover:bg-gray-50 transition">
+                                    <td class="p-3 text-center font-medium">3</td>
+                                    <td class="p-3 font-semibold text-gray-900">Nguyễn Thị Trúc Ly <span class="text-xs text-gray-400 font-normal">(@vanphong)</span></td>
+                                    <td class="p-3">Chi đoàn Viên Chức</td>
+                                    <td class="p-3">Ủy viên Ban chấp hành</td>
+                                    <td class="p-3"><span class="bg-slate-100 text-slate-600 px-2.5 py-1 rounded-full text-xs font-semibold">Đoàn viên</span></td>
+                                    <td class="p-3 text-center space-x-1">
+                                        <button class="bg-cyan-500 hover:bg-cyan-600 text-white p-1.5 rounded-lg text-xs"><i class="fa-solid fa-pen"></i></button>
+                                        <button class="bg-amber-500 hover:bg-amber-600 text-white p-1.5 rounded-lg text-xs"><i class="fa-solid fa-key"></i></button>
+                                        <button class="bg-red-500 hover:bg-red-600 text-white p-1.5 rounded-lg text-xs"><i class="fa-solid fa-trash"></i></button>
+                                    </td>
+                                </tr>
+                                <tr class="hover:bg-gray-50 transition">
+                                    <td class="p-3 text-center font-medium">4</td>
+                                    <td class="p-3 font-semibold text-gray-900">Nguyễn Văn An <span class="text-xs text-gray-400 font-normal">(@doanvien)</span></td>
+                                    <td class="p-3">Chi Đoàn CNT26A1</td>
+                                    <td class="p-3">Ủy viên</td>
+                                    <td class="p-3"><span class="bg-slate-100 text-slate-600 px-2.5 py-1 rounded-full text-xs font-semibold">Đoàn viên</span></td>
+                                    <td class="p-3 text-center space-x-1">
+                                        <button class="bg-cyan-500 hover:bg-cyan-600 text-white p-1.5 rounded-lg text-xs"><i class="fa-solid fa-pen"></i></button>
+                                        <button class="bg-amber-500 hover:bg-amber-600 text-white p-1.5 rounded-lg text-xs"><i class="fa-solid fa-key"></i></button>
+                                        <button class="bg-red-500 hover:bg-red-600 text-white p-1.5 rounded-lg text-xs"><i class="fa-solid fa-trash"></i></button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- ================= MODAL FORM TẠO TÀI KHOẢN ================= -->
+    <div id="modal-account" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center hidden z-50 p-4">
+        <div class="bg-white rounded-xl w-full max-w-2xl shadow-2xl overflow-hidden animate-fadeIn">
+            <div class="px-6 py-4 bg-gray-50 border-b flex justify-between items-center">
+                <h3 class="font-bold text-gray-800 text-base flex items-center gap-2">
+                    <i class="fa-solid fa-user-plus text-cyan-600"></i> Tạo Tài Khoản Mới
+                </h3>
+                <button onclick="closeModal('modal-account')" class="text-gray-400 hover:text-gray-600 text-lg"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            
+            <form class="p-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Họ và tên *</label>
+                        <input type="text" placeholder="Họ tên..." class="w-full border border-gray-300 p-2.5 rounded-lg text-sm focus:ring-2 focus:ring-cyan-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Tên đăng nhập *</label>
+                        <input type="text" placeholder="username..." class="w-full border border-gray-300 p-2.5 rounded-lg text-sm focus:ring-2 focus:ring-cyan-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Mật khẩu *</label>
+                        <input type="password" value="123456" class="w-full border border-gray-300 p-2.5 rounded-lg text-sm focus:ring-2 focus:ring-cyan-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Đơn vị *</label>
+                        <select class="w-full border border-gray-300 p-2.5 rounded-lg text-sm focus:ring-2 focus:ring-cyan-500 focus:outline-none">
+                            <option>Ban Chấp Hành</option>
+                            <option>Ban Thường Vụ</option>
+                            <option>Chi đoàn Viên Chức</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Chức vụ *</label>
+                        <select class="w-full border border-gray-300 p-2.5 rounded-lg text-sm focus:ring-2 focus:ring-cyan-500 focus:outline-none">
+                            <option>Bí thư Đoàn Trường</option>
+                            <option>Ủy viên Ban chấp hành</option>
+                            <option>Ủy viên Ban Thường vụ</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Phân quyền *</label>
+                        <select class="w-full border border-gray-300 p-2.5 rounded-lg text-sm focus:ring-2 focus:ring-cyan-500 focus:outline-none">
+                            <option>Đoàn viên (Chỉ xem)</option>
+                            <option>Người đăng bài</option>
+                            <option>Quản trị viên</option>
+                        </select>
+                    </div>
+
+                    <!-- MỤC BAN CHUYÊN MÔN (Có thể chọn hoặc không) -->
+                    <div class="md:col-span-2">
+                        <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Ban chuyên môn (Không bắt buộc)</label>
+                        <select class="w-full border border-gray-300 p-2.5 rounded-lg text-sm bg-gray-50 focus:ring-2 focus:ring-cyan-500 focus:outline-none">
+                            <option value="">-- Không chọn --</option>
+                            <option value="Tuyên giáo">Ban Tuyên giáo</option>
+                            <option value="Tổ chức">Ban Tổ chức</option>
+                            <option value="Văn phòng">Văn phòng Đoàn</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-2 mt-6 pt-4 border-t border-gray-100">
+                    <button type="button" onclick="closeModal('modal-account')" class="px-4 py-2 border border-gray-300 rounded-lg text-sm text-gray-600 hover:bg-gray-100 font-medium">Hủy</button>
+                    <button type="button" onclick="closeModal('modal-account')" class="px-5 py-2 bg-cyan-600 hover:bg-cyan-700 text-white rounded-lg text-sm font-medium shadow-sm">+ Tạo tài khoản</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================= MODAL FORM TẠO HOẠT ĐỘNG ================= -->
+    <div id="modal-activity" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center hidden z-50 p-4">
+        <div class="bg-white rounded-xl w-full max-w-xl shadow-2xl overflow-hidden animate-fadeIn">
+            <div class="px-6 py-4 bg-gray-50 border-b flex justify-between items-center">
+                <h3 class="font-bold text-gray-800 text-base flex items-center gap-2">
+                    <i class="fa-regular fa-calendar-plus text-indigo-600"></i> Đăng Hoạt Động Mới
+                </h3>
+                <button onclick="closeModal('modal-activity')" class="text-gray-400 hover:text-gray-600 text-lg"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            
+            <form class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Tên hoạt động *</label>
+                    <input type="text" placeholder="Nhập tên hoạt động..." class="w-full border border-gray-300 p-2.5 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Loại hoạt động *</label>
+                    <select class="w-full border border-gray-300 p-2.5 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                        <option>Hoạt động thường kỳ</option>
+                        <option>Hoạt động năm học</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Nội dung chi tiết</label>
+                    <textarea placeholder="Mô tả nội dung..." class="w-full border border-gray-300 p-2.5 rounded-lg text-sm h-28 focus:ring-2 focus:ring-indigo-500 focus:outline-none"></textarea>
+                </div>
+
+                <div class="flex justify-end gap-2 mt-6 pt-4 border-t border-gray-100">
+                    <button type="button" onclick="closeModal('modal-activity')" class="px-4 py-2 border border-gray-300 rounded-lg text-sm text-gray-600 hover:bg-gray-100 font-medium">Hủy</button>
+                    <button type="button" onclick="closeModal('modal-activity')" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-medium shadow-sm">+ Đăng hoạt động</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================= JAVASCRIPT XỬ LÝ ĐÓNG/MỞ MENU VÀ MODAL ================= -->
+    <script>
+        function toggleSubmenu(menuId, iconId) {
+            const menu = document.getElementById(menuId);
+            const icon = document.getElementById(iconId);
+            
+            if (menu.classList.contains('hidden')) {
+                menu.classList.remove('hidden');
+                menu.classList.add('block');
+                if (icon) icon.className = "fa-solid fa-chevron-up text-xs text-gray-200 transition-transform duration-200";
+            } else {
+                menu.classList.remove('block');
+                menu.classList.add('hidden');
+                if (icon) icon.className = "fa-solid fa-chevron-down text-xs text-gray-400 transition-transform duration-200";
+            }
+        }
+
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.remove('hidden');
+            document.body.classList.add('modal-active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.add('hidden');
+            document.body.classList.remove('modal-active');
+        }
+    </script>
+</body>
+</html>

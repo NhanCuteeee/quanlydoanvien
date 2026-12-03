@@ -1,22 +1,17 @@
-# Cập Nhật Giao Diện & Quản Lý Tài Khoản (Bản v5)
+# Hệ Thống Quản Lý Đoàn Viên - Package Tổng Hợp V29
 
-## Các thay đổi chính:
-1. **Bỏ 4 ô thẻ thống kê ở đầu** (Tổng hoạt động, Chờ phê duyệt, Đã phê duyệt, Yêu cầu sửa) giúp giao diện tinh gọn, tập trung vào công tác quản trị.
-2. **Cột 'Phân quyền' trong danh sách tài khoản:**
-   - Đã bỏ ô chọn dropdown trực tiếp.
-   - Hiển thị dạng thẻ huy hiệu (Badge) gọn gàng, rõ ràng (Quản trị viên, Người duyệt hoạt động, Người đăng hoạt động).
-3. **Bổ sung các nút thao tác cho từng tài khoản:**
-   - **Nút "Sửa":** Mở hộp thoại (Modal) cho phép Admin chỉnh sửa Họ tên, Chi đoàn và Phân quyền vai trò của tài khoản.
-   - **Nút "Reset MK":** Đặt lại mật khẩu về mặc định **123456** chỉ với một cú nhấp (kèm xác nhận).
-   - **Nút "Xóa":** Xóa tài khoản vĩnh viễn khỏi hệ thống (có xác nhận cảnh báo, bảo vệ an toàn không cho tự xóa tài khoản đang đăng nhập).
-   - **Nút "Khóa / Mở":** Khóa hoặc mở lại quyền truy cập của tài khoản.
+Gói ZIP này chứa đầy đủ cả 2 phiên bản cho dự án của bạn:
 
-## Cách cập nhật lên Render:
-1. Giải nén file zip này và copy đè vào thư mục repository GitHub bạn đang liên kết với Render.
-2. Commit và Push lên GitHub:
-   ```bash
-   git add .
-   git commit -m "Cap nhat quan ly tai khoan va bo thong ke"
-   git push origin main
-   ```
-3. Render sẽ tự động build và cập nhật phiên bản mới nhất ngay lập tức.
+1. **Phiên bản Web Tĩnh HTML (`index.html`)**:
+   - Dành cho các dự án HTML/JS thuần (v28 trở về trước).
+   - Mở trực tiếp bằng trình duyệt hoặc copy vào thư mục public của server.
+
+2. **Phiên bản React & Node.js (`src/App.jsx`, `server.js`)**:
+   - Dành cho dự án xây dựng bằng React / Vite / Express.
+
+## Tất cả các tính năng v29 đã tích hợp:
+- Ban chuyên môn là mục con `└─ 3. Ban chuyên môn` trong Tài khoản & Phân quyền.
+- Tùy chọn Ban chuyên môn trong form có thể chọn hoặc không chọn.
+- Gom gọn Form tạo tài khoản và Form tạo hoạt động thành nút bấm (hiện Modal Popup).
+- Đã sửa lỗi Accordion Menu bên trái đóng/mở linh hoạt.
+- Thêm các thẻ đếm thống kê tổng số hoạt động.
