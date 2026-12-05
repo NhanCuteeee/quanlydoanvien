@@ -6,7 +6,6 @@
     <title>Hệ Thống Quản Lý Đoàn Viên</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- SheetJS hỗ trợ đọc & xuất file Excel (.xlsx) -->
     <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
     <style>
         body.modal-active {
@@ -103,22 +102,22 @@
 
             <div class="p-6 space-y-5">
                 
-                <!-- THẺ THỐNG KÊ -->
+                <!-- THẺ THỐNG KÊ: TỔNG SỐ TÀI KHOẢN & TỔNG SỐ ĐƠN VỊ -->
                 <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
-                    <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 border-l-4 border-l-blue-500 flex justify-between items-center">
+                    <div onclick="openAccountsSection(false)" class="cursor-pointer bg-white p-4 rounded-xl shadow-sm border border-gray-100 border-l-4 border-l-blue-500 flex justify-between items-center hover:bg-blue-50/30 transition">
                         <div>
-                            <p class="text-xs font-medium text-gray-500 uppercase">Tổng số hoạt động</p>
-                            <p id="stat-total-activities" class="text-2xl font-extrabold text-slate-800 mt-1">25</p>
+                            <p class="text-xs font-medium text-gray-500 uppercase">Tổng số tài khoản</p>
+                            <p id="stat-total-accounts" class="text-2xl font-extrabold text-slate-800 mt-1">4</p>
                         </div>
-                        <div class="w-10 h-10 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center text-lg"><i class="fa-solid fa-chart-pie"></i></div>
+                        <div class="w-10 h-10 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center text-lg"><i class="fa-solid fa-users"></i></div>
                     </div>
 
-                    <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 border-l-4 border-l-emerald-500 flex justify-between items-center">
+                    <div onclick="selectMasterSection('units')" class="cursor-pointer bg-white p-4 rounded-xl shadow-sm border border-gray-100 border-l-4 border-l-emerald-500 flex justify-between items-center hover:bg-emerald-50/30 transition">
                         <div>
-                            <p class="text-xs font-medium text-gray-500 uppercase">Hoạt động thường kỳ</p>
-                            <p class="text-2xl font-extrabold text-slate-800 mt-1">10</p>
+                            <p class="text-xs font-medium text-gray-500 uppercase">Tổng số đơn vị</p>
+                            <p id="stat-total-units" class="text-2xl font-extrabold text-slate-800 mt-1">4</p>
                         </div>
-                        <div class="w-10 h-10 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg"><i class="fa-solid fa-clock-rotate-left"></i></div>
+                        <div class="w-10 h-10 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg"><i class="fa-solid fa-sitemap"></i></div>
                     </div>
 
                     <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 border-l-4 border-l-amber-500 flex justify-between items-center">
@@ -205,6 +204,11 @@
                         </div>
 
                         <div class="flex flex-wrap items-center gap-2">
+                            <!-- Nút xóa nhiều tài khoản chỉ hiện khi chọn >= 1 tài khoản -->
+                            <button type="button" id="btn-delete-selected" onclick="deleteSelectedAccounts()" class="hidden bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-1.5 shadow-sm transition cursor-pointer">
+                                <i class="fa-solid fa-trash"></i> <span id="delete-selected-label">Xóa (0) tài khoản đã chọn</span>
+                            </button>
+
                             <button type="button" onclick="openModal('modal-account')" class="bg-cyan-600 hover:bg-cyan-700 text-white px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-1.5 shadow-sm transition">
                                 <i class="fa-solid fa-plus"></i> Thêm tài khoản
                             </button>
@@ -230,6 +234,9 @@
                             <table class="w-full text-left text-sm">
                                 <thead class="bg-gray-50 border-b border-gray-200 text-gray-600 font-semibold text-xs uppercase tracking-wider">
                                     <tr>
+                                        <th class="p-3 text-center w-11">
+                                            <input id="select-all-accounts" type="checkbox" onchange="toggleSelectAllAccounts(this.checked)" class="w-4 h-4 rounded border-gray-300 text-cyan-600 focus:ring-cyan-500 cursor-pointer" title="Chọn tất cả tài khoản có thể xóa">
+                                        </th>
                                         <th class="p-3 text-center w-12">STT</th>
                                         <th class="p-3">Họ tên đoàn viên</th>
                                         <th class="p-3">Đơn vị</th>
@@ -273,9 +280,7 @@
                 </div>
                 <div>
                     <label id="label-master-extra" class="block text-xs font-bold text-gray-700 uppercase mb-1">Thông tin bổ sung</label>
-                    <!-- Ô nhập chữ dùng cho Đơn vị & Chức vụ -->
                     <input id="input-master-extra-text" type="text" placeholder="Nhập thông tin..." class="w-full border border-gray-300 p-2.5 rounded-lg text-sm focus:ring-2 focus:ring-cyan-500 focus:outline-none">
-                    <!-- Dropdown thành viên dùng riêng cho Trưởng ban / Phụ trách của Ban chuyên môn -->
                     <select id="input-master-extra-select" class="hidden w-full border border-gray-300 p-2.5 rounded-lg text-sm bg-white focus:ring-2 focus:ring-cyan-500 focus:outline-none"></select>
                 </div>
                 <div>
@@ -422,6 +427,7 @@
 
         let state = {
             currentMasterType: 'boards',
+            selectedAccountIds: [],
             accounts: [
                 { id: 1, name: 'Nguyễn Hoàng Nhân', username: 'admin', unit: 'Ban Chấp Hành', role: 'Ủy viên Ban chấp hành', permission: 'Quản trị viên', subCommittee: 'Ban Tuyên giáo' },
                 { id: 2, name: 'Trần Trí Nguyên', username: 'tuyengiao', unit: 'Ban Thường Vụ', role: 'Ủy viên Ban Thường vụ', permission: 'Người đăng', subCommittee: '' },
@@ -467,11 +473,19 @@
                 if (actRes.ok) state.activities = await actRes.json();
             } catch (err) {}
 
+            updateSummaryStats();
             refreshAccountSelectOptions();
             refreshBoardHeadDropdown();
             renderAccounts();
             renderActivities();
             renderMasterTable();
+        }
+
+        function updateSummaryStats() {
+            const accEl = document.getElementById('stat-total-accounts');
+            const unitEl = document.getElementById('stat-total-units');
+            if (accEl) accEl.textContent = state.accounts.length;
+            if (unitEl) unitEl.textContent = state.units.length;
         }
 
         function refreshBoardHeadDropdown() {
@@ -646,6 +660,7 @@
             } catch (err) {}
 
             state[type].push(savedItem);
+            updateSummaryStats();
             refreshAccountSelectOptions();
             renderMasterTable();
             closeModal('modal-master');
@@ -657,6 +672,7 @@
                 await fetch(`${cfg.api}/${id}`, { method: 'DELETE' });
             } catch (err) {}
             state[type] = state[type].filter(item => item.id !== id);
+            updateSummaryStats();
             refreshAccountSelectOptions();
             renderMasterTable();
         }
@@ -672,15 +688,104 @@
                 state.boards.map(b => `<option value="${escapeHtml(b.name)}">${escapeHtml(b.name)}</option>`).join('');
         }
 
-        function renderAccounts() {
+        /* ================= CHỌN NHIỀU & XOÁ HÀNG LOẠT TÀI KHOẢN ================= */
+        function getFilteredAccounts() {
             const q = (document.getElementById('search-account-input').value || '').toLowerCase().trim();
-            const list = state.accounts.filter(acc =>
+            return state.accounts.filter(acc =>
                 (acc.name || '').toLowerCase().includes(q) ||
                 (acc.username || '').toLowerCase().includes(q) ||
                 (acc.unit || '').toLowerCase().includes(q) ||
                 (acc.role || '').toLowerCase().includes(q)
             );
+        }
 
+        function updateBulkDeleteUI() {
+            const validIds = new Set(
+                state.accounts
+                    .filter(a => (a.username || '').replace(/^@/, '') !== 'admin')
+                    .map(a => Number(a.id))
+            );
+            state.selectedAccountIds = state.selectedAccountIds.filter(id => validIds.has(Number(id)));
+
+            const count = state.selectedAccountIds.length;
+            const btn = document.getElementById('btn-delete-selected');
+            const label = document.getElementById('delete-selected-label');
+            const selectAll = document.getElementById('select-all-accounts');
+
+            if (btn && label) {
+                if (count > 0) {
+                    btn.classList.remove('hidden');
+                    label.textContent = `Xóa (${count}) tài khoản đã chọn`;
+                } else {
+                    btn.classList.add('hidden');
+                }
+            }
+
+            if (selectAll) {
+                const selectableFiltered = getFilteredAccounts().filter(
+                    a => (a.username || '').replace(/^@/, '') !== 'admin'
+                );
+                selectAll.checked =
+                    selectableFiltered.length > 0 &&
+                    selectableFiltered.every(a => state.selectedAccountIds.includes(Number(a.id)));
+            }
+        }
+
+        function toggleAccountSelection(id, checked) {
+            const numId = Number(id);
+            const acc = state.accounts.find(a => Number(a.id) === numId);
+            if (!acc || (acc.username || '').replace(/^@/, '') === 'admin') return;
+
+            if (checked) {
+                if (!state.selectedAccountIds.includes(numId)) {
+                    state.selectedAccountIds.push(numId);
+                }
+            } else {
+                state.selectedAccountIds = state.selectedAccountIds.filter(item => Number(item) !== numId);
+            }
+            updateBulkDeleteUI();
+        }
+
+        function toggleSelectAllAccounts(checked) {
+            const selectableFiltered = getFilteredAccounts().filter(
+                a => (a.username || '').replace(/^@/, '') !== 'admin'
+            );
+            const targetIds = selectableFiltered.map(a => Number(a.id));
+
+            if (checked) {
+                const merged = new Set([...state.selectedAccountIds.map(Number), ...targetIds]);
+                state.selectedAccountIds = Array.from(merged);
+            } else {
+                const removeSet = new Set(targetIds);
+                state.selectedAccountIds = state.selectedAccountIds.filter(id => !removeSet.has(Number(id)));
+            }
+            renderAccounts();
+        }
+
+        async function deleteSelectedAccounts() {
+            const idsToDelete = [...state.selectedAccountIds];
+            if (!idsToDelete.length) return;
+
+            const confirmed = confirm(`Bạn có chắc muốn xóa ${idsToDelete.length} tài khoản đã chọn không?`);
+            if (!confirmed) return;
+
+            for (const id of idsToDelete) {
+                try {
+                    await fetch(`/api/accounts/${id}`, { method: 'DELETE' });
+                } catch (err) {}
+            }
+
+            const deleteSet = new Set(idsToDelete.map(Number));
+            state.accounts = state.accounts.filter(a => !deleteSet.has(Number(a.id)));
+            state.selectedAccountIds = [];
+
+            updateSummaryStats();
+            refreshBoardHeadDropdown();
+            renderAccounts();
+        }
+
+        function renderAccounts() {
+            const list = getFilteredAccounts();
             document.getElementById('account-count-label').textContent = `Tổng: ${list.length} tài khoản`;
             const tbody = document.getElementById('accounts-tbody');
 
@@ -690,12 +795,20 @@
                 else if (acc.permission === 'Người đăng') badgeClass = 'bg-blue-100 text-blue-600';
 
                 const cleanUser = (acc.username || '').replace(/^@/, '');
-                const deleteBtn = cleanUser === 'admin'
+                const isAdmin = cleanUser === 'admin';
+                const isChecked = state.selectedAccountIds.includes(Number(acc.id));
+
+                const checkboxHtml = isAdmin
+                    ? `<span class="text-xs text-gray-300" title="Tài khoản quản trị mặc định">—</span>`
+                    : `<input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleAccountSelection(${acc.id}, this.checked)" class="w-4 h-4 rounded border-gray-300 text-cyan-600 focus:ring-cyan-500 cursor-pointer">`;
+
+                const deleteBtn = isAdmin
                     ? ''
-                    : `<button type="button" onclick="deleteAccount(${acc.id})" class="bg-red-500 hover:bg-red-600 text-white p-1.5 rounded-lg text-xs"><i class="fa-solid fa-trash"></i></button>`;
+                    : `<button type="button" onclick="deleteAccount(${acc.id})" class="bg-red-500 hover:bg-red-600 text-white p-1.5 rounded-lg text-xs" title="Xóa"><i class="fa-solid fa-trash"></i></button>`;
 
                 return `
-                    <tr class="hover:bg-gray-50 transition">
+                    <tr class="hover:bg-gray-50 transition ${isChecked ? 'bg-cyan-50/40' : ''}">
+                        <td class="p-3 text-center">${checkboxHtml}</td>
                         <td class="p-3 text-center font-medium">${idx + 1}</td>
                         <td class="p-3 font-semibold text-gray-900">${escapeHtml(acc.name)} <span class="text-xs text-gray-400 font-normal">(@${escapeHtml(cleanUser)})</span></td>
                         <td class="p-3">${escapeHtml(acc.unit)}</td>
@@ -709,6 +822,8 @@
                     </tr>
                 `;
             }).join('');
+
+            updateBulkDeleteUI();
         }
 
         async function submitAccount(e) {
@@ -734,6 +849,7 @@
             } catch (err) {}
 
             state.accounts.push(saved);
+            updateSummaryStats();
             refreshBoardHeadDropdown();
             renderAccounts();
             closeModal('modal-account');
@@ -744,7 +860,9 @@
             try {
                 await fetch(`/api/accounts/${id}`, { method: 'DELETE' });
             } catch (err) {}
-            state.accounts = state.accounts.filter(a => a.id !== id);
+            state.accounts = state.accounts.filter(a => Number(a.id) !== Number(id));
+            state.selectedAccountIds = state.selectedAccountIds.filter(item => Number(item) !== Number(id));
+            updateSummaryStats();
             refreshBoardHeadDropdown();
             renderAccounts();
         }
@@ -846,6 +964,7 @@
                     addedCount++;
                 }
 
+                updateSummaryStats();
                 refreshBoardHeadDropdown();
                 renderAccounts();
                 alert(`Đã nhập thành công ${addedCount} tài khoản từ file Excel.`);
@@ -866,7 +985,6 @@
                     <td class="p-3"><span class="bg-emerald-100 text-emerald-700 px-2.5 py-1 rounded-full text-xs font-semibold">${escapeHtml(act.status || 'Đã mở đăng ký')}</span></td>
                 </tr>
             `).join('');
-            document.getElementById('stat-total-activities').textContent = 23 + state.activities.length;
         }
 
         async function submitActivity(e) {
