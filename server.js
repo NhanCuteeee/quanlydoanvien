@@ -100,7 +100,13 @@ app.post('/api/accounts', (req, res) => {
   accounts.push(newAcc);
   return res.status(201).json(newAcc);
 });
-
+app.patch('/api/activities/:id', (req, res) => {
+  const id = Number(req.params.id);
+  const idx = activities.findIndex((a) => a.id === id);
+  if (idx === -1) return res.status(404).json({ message: 'Không tìm thấy hoạt động' });
+  activities[idx] = { ...activities[idx], ...req.body };
+  return res.json(activities[idx]);
+});
 app.delete('/api/accounts/:id', (req, res) => {
   const id = Number(req.params.id);
   const target = accounts.find((a) => a.id === id);
