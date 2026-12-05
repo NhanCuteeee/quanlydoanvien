@@ -4,17 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Hệ Thống Quản Lý Đoàn Viên</title>
-    <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        .modal {
-            transition: opacity 0.25s ease;
-        }
         body.modal-active {
-            overflow-x: hidden;
-            overflow-y: visible !important;
+            overflow: hidden;
         }
     </style>
 </head>
@@ -24,10 +18,10 @@
         
         <!-- ================= SIDEBAR BÊN TRÁI ================= -->
         <aside class="w-64 bg-slate-900 text-white flex flex-col justify-between shrink-0">
-            <div>
+            <div class="overflow-y-auto">
                 <!-- Header Sidebar -->
                 <div class="p-4 font-bold text-lg border-b border-slate-700 tracking-wide flex items-center gap-2">
-                    <i class="fa-solid font-bold text-cyan-400">Đ</i> QUẢN LÝ ĐOÀN VIÊN
+                    <span class="font-bold text-cyan-400">Đ</span> QUẢN LÝ ĐOÀN VIÊN
                 </div>
                 <div class="px-4 py-2 text-xs text-gray-400 font-semibold uppercase tracking-wider">Ban Chấp Hành</div>
                 
@@ -36,40 +30,42 @@
                     
                     <!-- Menu 1: Danh sách hoạt động -->
                     <div>
-                        <button onclick="toggleSubmenu('menu-hoatdong', 'icon-hoatdong')" class="w-full flex items-center justify-between p-3 rounded hover:bg-slate-800 transition text-left">
+                        <button type="button" onclick="toggleSubmenu('menu-hoatdong', 'icon-hoatdong')" class="w-full flex items-center justify-between p-3 rounded hover:bg-slate-800 transition text-left">
                             <span class="flex items-center gap-2.5 text-sm font-medium"><i class="fa-regular fa-calendar-days text-gray-400"></i> Danh Sách Hoạt Động</span>
                             <i id="icon-hoatdong" class="fa-solid fa-chevron-down text-xs text-gray-400 transition-transform duration-200"></i>
                         </button>
                         <div id="menu-hoatdong" class="hidden pl-7 space-y-1 text-sm text-gray-300 py-1">
-                            <a href="#" class="block p-1.5 hover:text-white hover:bg-slate-800 rounded">└ Hoạt động thường kỳ</a>
-                            <a href="#" class="block p-1.5 hover:text-white hover:bg-slate-800 rounded">└ Hoạt động năm học</a>
-                            <a href="#" class="block p-1.5 hover:text-white hover:bg-slate-800 rounded">└ Hoạt động đã tham gia</a>
+                            <button type="button" onclick="showActivityList('Hoạt động thường kỳ')" class="w-full text-left block p-1.5 hover:text-white hover:bg-slate-800 rounded">└ Hoạt động thường kỳ</button>
+                            <button type="button" onclick="showActivityList('Hoạt động năm học')" class="w-full text-left block p-1.5 hover:text-white hover:bg-slate-800 rounded">└ Hoạt động năm học</button>
+                            <button type="button" onclick="showActivityList('Hoạt động đã tham gia')" class="w-full text-left block p-1.5 hover:text-white hover:bg-slate-800 rounded">└ Hoạt động đã tham gia</button>
                         </div>
                     </div>
 
                     <!-- Menu 2: Đăng hoạt động mới -->
                     <div>
-                        <button onclick="toggleSubmenu('menu-danghoatdong', 'icon-danghoatdong')" class="w-full flex items-center justify-between p-3 rounded hover:bg-slate-800 transition text-left">
-                            <span class="flex items-center gap-2.5 text-sm font-medium"><i class="fa-regular fa-square-plus text-gray-400"></i> Đăng Hoạt Động Mới</span>
+                        <button type="button" id="nav-danghoatdong" onclick="openRegisterActivitySection(true)" class="w-full flex items-center justify-between p-3 rounded hover:bg-slate-800 transition text-left">
+                            <span class="flex items-center gap-2.5 text-sm font-medium"><i class="fa-regular fa-square-plus text-indigo-400"></i> Đăng Hoạt Động Mới</span>
                             <i id="icon-danghoatdong" class="fa-solid fa-chevron-down text-xs text-gray-400 transition-transform duration-200"></i>
                         </button>
                         <div id="menu-danghoatdong" class="hidden pl-7 space-y-1 text-sm text-gray-300 py-1">
-                            <a href="#" class="block p-1.5 hover:text-white hover:bg-slate-800 rounded">└ Hoạt động thường kỳ</a>
-                            <a href="#" class="block p-1.5 hover:text-white hover:bg-slate-800 rounded">└ Hoạt động năm học</a>
+                            <button type="button" onclick="openRegisterActivitySection(false, 'Hoạt động thường kỳ')" class="w-full text-left block p-1.5 hover:text-white hover:bg-slate-800 rounded">└ Hoạt động thường kỳ</button>
+                            <button type="button" onclick="openRegisterActivitySection(false, 'Hoạt động năm học')" class="w-full text-left block p-1.5 hover:text-white hover:bg-slate-800 rounded">└ Hoạt động năm học</button>
+                            <button type="button" onclick="openRegisterActivitySection(false); openModal('modal-activity')" class="mt-1 w-full bg-indigo-600 hover:bg-indigo-500 text-white px-2.5 py-1.5 rounded text-xs font-medium flex items-center justify-center gap-1.5 transition">
+                                <i class="fa-solid fa-plus"></i> Thêm hoạt động
+                            </button>
                         </div>
                     </div>
 
                     <!-- Menu 3: Tài khoản & Phân quyền -->
                     <div>
-                        <button onclick="toggleSubmenu('menu-taikhoan', 'icon-taikhoan')" class="w-full flex items-center justify-between p-3 bg-cyan-700 text-white rounded transition text-left">
+                        <button type="button" id="nav-taikhoan" onclick="openAccountsSection(true)" class="w-full flex items-center justify-between p-3 bg-cyan-700 text-white rounded transition text-left">
                             <span class="flex items-center gap-2.5 text-sm font-medium"><i class="fa-solid fa-user-gear"></i> Tài Khoản & Phân Quyền</span>
                             <i id="icon-taikhoan" class="fa-solid fa-chevron-up text-xs text-gray-200 transition-transform duration-200"></i>
                         </button>
-                        <div id="menu-taikhoan" class="block pl-7 space-y-1 text-sm text-gray-200 py-1">
-                            <a href="#" class="block p-1.5 hover:text-white hover:bg-slate-800 rounded">└ 1. Đơn vị</a>
-                            <a href="#" class="block p-1.5 hover:text-white hover:bg-slate-800 rounded">└ 2. Chức vụ</a>
-                            <!-- Mục 3. Ban chuyên môn -->
-                            <a href="#" class="block p-1.5 font-semibold text-cyan-300 hover:text-white hover:bg-slate-800 rounded">└ 3. Ban chuyên môn</a>
+                        <div id="menu-taikhoan" class="block pl-6 space-y-1 text-sm text-gray-200 py-1.5">
+                            <button type="button" id="subnav-units" onclick="selectMasterSection('units')" class="w-full text-left block p-1.5 hover:text-white hover:bg-slate-800 rounded transition">└ 1. Đơn vị</button>
+                            <button type="button" id="subnav-positions" onclick="selectMasterSection('positions')" class="w-full text-left block p-1.5 hover:text-white hover:bg-slate-800 rounded transition">└ 2. Chức vụ</button>
+                            <button type="button" id="subnav-boards" onclick="selectMasterSection('boards')" class="w-full text-left block p-1.5 font-semibold text-cyan-300 hover:text-white hover:bg-slate-800 rounded transition">└ 3. Ban chuyên môn</button>
                         </div>
                     </div>
 
@@ -77,7 +73,7 @@
             </div>
 
             <!-- Footer Sidebar User Info -->
-            <div class="p-3 border-t border-slate-800 flex items-center gap-3">
+            <div class="p-3 border-t border-slate-800 flex items-center gap-3 shrink-0">
                 <div class="w-8 h-8 rounded-full bg-cyan-600 flex items-center justify-center font-bold text-xs">N</div>
                 <div class="overflow-hidden">
                     <p class="text-xs font-semibold truncate">Nguyễn Hoàng Nhân</p>
@@ -95,7 +91,7 @@
                     <i class="fa-solid fa-layer-group text-cyan-600"></i> Hệ Thống Quản Lý Đoàn Viên
                 </h1>
                 <div class="flex items-center gap-4">
-                    <button class="relative text-gray-500 hover:text-gray-700">
+                    <button type="button" class="relative text-gray-500 hover:text-gray-700">
                         <i class="fa-regular fa-bell text-lg"></i>
                         <span class="absolute -top-1 -right-1 w-2 h-2 bg-red-500 rounded-full"></span>
                     </button>
@@ -111,12 +107,12 @@
 
             <div class="p-6 space-y-5">
                 
-                <!-- THẺ THỐNG KÊ TỔNG SỐ HOẠT ĐỘNG -->
+                <!-- THẺ THỐNG KÊ -->
                 <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
                     <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 border-l-4 border-l-blue-500 flex justify-between items-center">
                         <div>
                             <p class="text-xs font-medium text-gray-500 uppercase">Tổng số hoạt động</p>
-                            <p class="text-2xl font-extrabold text-slate-800 mt-1">25</p>
+                            <p id="stat-total-activities" class="text-2xl font-extrabold text-slate-800 mt-1">25</p>
                         </div>
                         <div class="w-10 h-10 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center text-lg"><i class="fa-solid fa-chart-pie"></i></div>
                     </div>
@@ -146,168 +142,200 @@
                     </div>
                 </div>
 
-                <!-- THANH TÌM KIẾM VÀ NÚT TẠO MỚI (GOM THÀNH NÚT BẤM) -->
-                <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-200 flex flex-wrap justify-between items-center gap-3">
-                    <div class="relative flex-1 min-w-[240px] max-w-md">
-                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-gray-400 text-sm"></i>
-                        <input type="text" placeholder="Tìm tài khoản, họ tên, đơn vị, chức vụ..." class="w-full pl-9 pr-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500">
-                    </div>
-
-                    <div class="flex flex-wrap items-center gap-2">
-                        <!-- Nút Gom Form Tạo Tài Khoản -->
-                        <button onclick="openModal('modal-account')" class="bg-cyan-600 hover:bg-cyan-700 text-white px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-1.5 shadow-sm transition">
-                            <i class="fa-solid fa-plus"></i> Thêm tài khoản
-                        </button>
-                        <!-- Nút Gom Form Tạo Hoạt Động -->
-                        <button onclick="openModal('modal-activity')" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-1.5 shadow-sm transition">
-                            <i class="fa-solid fa-plus"></i> Thêm hoạt động
-                        </button>
-
-                        <button class="border border-gray-300 hover:bg-gray-50 text-gray-700 px-3 py-2 rounded-lg text-sm flex items-center gap-1.5"><i class="fa-regular fa-file-excel text-green-600"></i> File excel mẫu</button>
-                        <button class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 rounded-lg text-sm flex items-center gap-1.5"><i class="fa-solid fa-file-export"></i> Xuất Excel</button>
-                        <button class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-lg text-sm flex items-center gap-1.5"><i class="fa-solid fa-file-import"></i> Nhập Excel</button>
-                    </div>
-                </div>
-
-                <!-- BẢNG DANH SÁCH TÀI KHOẢN -->
-                <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-                    <div class="px-4 py-3 border-b border-gray-100 flex justify-between items-center">
-                        <span class="text-sm font-semibold text-gray-700">Danh sách tài khoản hệ thống</span>
-                        <span class="text-xs text-gray-500">Tổng: 4 tài khoản (tối đa 5/trang)</span>
+                <!-- ================= KHU VỰC ĐĂNG HOẠT ĐỘNG MỚI ================= -->
+                <section id="section-register-activity" class="hidden bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+                    <div class="p-4 border-b border-gray-100 flex flex-wrap justify-between items-center gap-3">
+                        <div>
+                            <h2 class="text-base font-bold text-slate-800">Đăng Hoạt Động Mới</h2>
+                            <p class="text-xs text-gray-500">Quản lý và tạo mới các hoạt động dành cho đoàn viên</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="openAccountsSection(false)" class="px-3 py-2 border border-gray-300 hover:bg-gray-50 rounded-lg text-xs font-medium text-gray-700">
+                                ← Danh sách tài khoản
+                            </button>
+                            <button type="button" onclick="openModal('modal-activity')" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-1.5 shadow-sm transition">
+                                <i class="fa-solid fa-plus"></i> Thêm hoạt động
+                            </button>
+                        </div>
                     </div>
                     <div class="overflow-x-auto">
                         <table class="w-full text-left text-sm">
                             <thead class="bg-gray-50 border-b border-gray-200 text-gray-600 font-semibold text-xs uppercase tracking-wider">
                                 <tr>
                                     <th class="p-3 text-center w-12">STT</th>
-                                    <th class="p-3">Họ tên đoàn viên</th>
-                                    <th class="p-3">Đơn vị</th>
-                                    <th class="p-3">Chức vụ</th>
-                                    <th class="p-3">Phân quyền</th>
-                                    <th class="p-3 text-center">Thao tác</th>
+                                    <th class="p-3">Tên hoạt động</th>
+                                    <th class="p-3">Loại hoạt động</th>
+                                    <th class="p-3">Ngày tổ chức</th>
+                                    <th class="p-3">Trạng thái</th>
                                 </tr>
                             </thead>
-                            <tbody class="divide-y divide-gray-100 text-gray-700">
-                                <tr class="hover:bg-gray-50 transition">
-                                    <td class="p-3 text-center font-medium">1</td>
-                                    <td class="p-3 font-semibold text-gray-900">Nguyễn Hoàng Nhân <span class="text-xs text-gray-400 font-normal">(@admin)</span></td>
-                                    <td class="p-3">Ban Chấp Hành</td>
-                                    <td class="p-3">Ủy viên Ban chấp hành</td>
-                                    <td class="p-3"><span class="bg-red-100 text-red-600 px-2.5 py-1 rounded-full text-xs font-semibold">Quản trị viên</span></td>
-                                    <td class="p-3 text-center space-x-1">
-                                        <button class="bg-cyan-500 hover:bg-cyan-600 text-white p-1.5 rounded-lg text-xs"><i class="fa-solid fa-pen"></i></button>
-                                        <button class="bg-amber-500 hover:bg-amber-600 text-white p-1.5 rounded-lg text-xs"><i class="fa-solid fa-key"></i></button>
-                                    </td>
-                                </tr>
-                                <tr class="hover:bg-gray-50 transition">
-                                    <td class="p-3 text-center font-medium">2</td>
-                                    <td class="p-3 font-semibold text-gray-900">Trần Trí Nguyên <span class="text-xs text-gray-400 font-normal">(@tuyengiao)</span></td>
-                                    <td class="p-3">Ban Thường Vụ</td>
-                                    <td class="p-3">Ủy viên Ban Thường vụ</td>
-                                    <td class="p-3"><span class="bg-blue-100 text-blue-600 px-2.5 py-1 rounded-full text-xs font-semibold">Người đăng</span></td>
-                                    <td class="p-3 text-center space-x-1">
-                                        <button class="bg-cyan-500 hover:bg-cyan-600 text-white p-1.5 rounded-lg text-xs"><i class="fa-solid fa-pen"></i></button>
-                                        <button class="bg-amber-500 hover:bg-amber-600 text-white p-1.5 rounded-lg text-xs"><i class="fa-solid fa-key"></i></button>
-                                        <button class="bg-red-500 hover:bg-red-600 text-white p-1.5 rounded-lg text-xs"><i class="fa-solid fa-trash"></i></button>
-                                    </td>
-                                </tr>
-                                <tr class="hover:bg-gray-50 transition">
-                                    <td class="p-3 text-center font-medium">3</td>
-                                    <td class="p-3 font-semibold text-gray-900">Nguyễn Thị Trúc Ly <span class="text-xs text-gray-400 font-normal">(@vanphong)</span></td>
-                                    <td class="p-3">Chi đoàn Viên Chức</td>
-                                    <td class="p-3">Ủy viên Ban chấp hành</td>
-                                    <td class="p-3"><span class="bg-slate-100 text-slate-600 px-2.5 py-1 rounded-full text-xs font-semibold">Đoàn viên</span></td>
-                                    <td class="p-3 text-center space-x-1">
-                                        <button class="bg-cyan-500 hover:bg-cyan-600 text-white p-1.5 rounded-lg text-xs"><i class="fa-solid fa-pen"></i></button>
-                                        <button class="bg-amber-500 hover:bg-amber-600 text-white p-1.5 rounded-lg text-xs"><i class="fa-solid fa-key"></i></button>
-                                        <button class="bg-red-500 hover:bg-red-600 text-white p-1.5 rounded-lg text-xs"><i class="fa-solid fa-trash"></i></button>
-                                    </td>
-                                </tr>
-                                <tr class="hover:bg-gray-50 transition">
-                                    <td class="p-3 text-center font-medium">4</td>
-                                    <td class="p-3 font-semibold text-gray-900">Nguyễn Văn An <span class="text-xs text-gray-400 font-normal">(@doanvien)</span></td>
-                                    <td class="p-3">Chi Đoàn CNT26A1</td>
-                                    <td class="p-3">Ủy viên</td>
-                                    <td class="p-3"><span class="bg-slate-100 text-slate-600 px-2.5 py-1 rounded-full text-xs font-semibold">Đoàn viên</span></td>
-                                    <td class="p-3 text-center space-x-1">
-                                        <button class="bg-cyan-500 hover:bg-cyan-600 text-white p-1.5 rounded-lg text-xs"><i class="fa-solid fa-pen"></i></button>
-                                        <button class="bg-amber-500 hover:bg-amber-600 text-white p-1.5 rounded-lg text-xs"><i class="fa-solid fa-key"></i></button>
-                                        <button class="bg-red-500 hover:bg-red-600 text-white p-1.5 rounded-lg text-xs"><i class="fa-solid fa-trash"></i></button>
-                                    </td>
-                                </tr>
-                            </tbody>
+                            <tbody id="activities-tbody" class="divide-y divide-gray-100 text-gray-700"></tbody>
                         </table>
                     </div>
-                </div>
+                </section>
+
+                <!-- ================= KHU VỰC DANH MỤC (1. ĐƠN VỊ / 2. CHỨC VỤ / 3. BAN CHUYÊN MÔN) ================= -->
+                <section id="section-master" class="hidden bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+                    <div class="p-4 border-b border-gray-100 flex flex-wrap justify-between items-center gap-3">
+                        <div class="flex items-center gap-3">
+                            <h2 id="master-title" class="text-base font-bold text-slate-800">Danh mục</h2>
+                            <button type="button" onclick="openAccountsSection(false)" class="text-xs text-cyan-700 hover:underline font-medium">
+                                ← Quay lại danh sách tài khoản
+                            </button>
+                        </div>
+                        <button type="button" id="btn-add-master" onclick="openMasterModal()" class="bg-cyan-600 hover:bg-cyan-700 text-white px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-1.5 shadow-sm transition">
+                            <i class="fa-solid fa-plus"></i> Thêm mới
+                        </button>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm">
+                            <thead id="master-thead" class="bg-gray-50 border-b border-gray-200 text-gray-600 font-semibold text-xs uppercase tracking-wider"></thead>
+                            <tbody id="master-tbody" class="divide-y divide-gray-100 text-gray-700"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- ================= KHU VỰC TÀI KHOẢN & PHÂN QUYỀN ================= -->
+                <section id="section-accounts" class="space-y-5">
+                    <!-- Thanh tìm kiếm & nút thao tác (Đã bỏ nút + Thêm hoạt động khỏi đây) -->
+                    <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-200 flex flex-wrap justify-between items-center gap-3">
+                        <div class="relative flex-1 min-w-[240px] max-w-md">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-gray-400 text-sm"></i>
+                            <input id="search-account-input" oninput="renderAccounts()" type="text" placeholder="Tìm tài khoản, họ tên, đơn vị, chức vụ..." class="w-full pl-9 pr-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500">
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" onclick="openModal('modal-account')" class="bg-cyan-600 hover:bg-cyan-700 text-white px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-1.5 shadow-sm transition">
+                                <i class="fa-solid fa-plus"></i> Thêm tài khoản
+                            </button>
+                            <a href="/file-mau-nhap-tai-khoan.xlsx" class="border border-gray-300 hover:bg-gray-50 text-gray-700 px-3 py-2 rounded-lg text-sm flex items-center gap-1.5">
+                                <i class="fa-regular fa-file-excel text-green-600"></i> File excel mẫu
+                            </a>
+                            <button type="button" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 rounded-lg text-sm flex items-center gap-1.5">
+                                <i class="fa-solid fa-file-export"></i> Xuất Excel
+                            </button>
+                            <button type="button" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-lg text-sm flex items-center gap-1.5">
+                                <i class="fa-solid fa-file-import"></i> Nhập Excel
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Bảng danh sách tài khoản -->
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+                        <div class="px-4 py-3 border-b border-gray-100 flex justify-between items-center">
+                            <span class="text-sm font-semibold text-gray-700">Danh sách tài khoản hệ thống</span>
+                            <span id="account-count-label" class="text-xs text-gray-500">Tổng: 4 tài khoản</span>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-sm">
+                                <thead class="bg-gray-50 border-b border-gray-200 text-gray-600 font-semibold text-xs uppercase tracking-wider">
+                                    <tr>
+                                        <th class="p-3 text-center w-12">STT</th>
+                                        <th class="p-3">Họ tên đoàn viên</th>
+                                        <th class="p-3">Đơn vị</th>
+                                        <th class="p-3">Chức vụ</th>
+                                        <th class="p-3">Phân quyền</th>
+                                        <th class="p-3 text-center">Thao tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="accounts-tbody" class="divide-y divide-gray-100 text-gray-700"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ================= KHU VỰC XEM DANH SÁCH HOẠT ĐỘNG ================= -->
+                <section id="section-activity-list" class="hidden bg-white rounded-xl shadow-sm border border-gray-200 p-5">
+                    <div class="flex items-center justify-between mb-3">
+                        <h2 id="activity-list-title" class="text-base font-bold text-slate-800">Danh sách hoạt động</h2>
+                        <button type="button" onclick="openRegisterActivitySection(true)" class="text-xs font-medium text-indigo-600 hover:underline">
+                            Đi tới Đăng Hoạt Động Mới →
+                        </button>
+                    </div>
+                    <p class="text-sm text-gray-600">Chuyên mục đang xem: <strong id="activity-list-filter"></strong>.</p>
+                </section>
 
             </div>
         </main>
     </div>
 
+    <!-- ================= MODAL THÊM ĐƠN VỊ / CHỨC VỤ / BAN CHUYÊN MÔN ================= -->
+    <div id="modal-master" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center hidden z-50 p-4">
+        <div class="bg-white rounded-xl w-full max-w-lg shadow-2xl overflow-hidden">
+            <div class="px-6 py-4 bg-gray-50 border-b flex justify-between items-center">
+                <h3 id="modal-master-title" class="font-bold text-gray-800 text-base">Thêm danh mục</h3>
+                <button type="button" onclick="closeModal('modal-master')" class="text-gray-400 hover:text-gray-600 text-lg"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form onsubmit="submitMasterItem(event)" class="p-6 space-y-4">
+                <div>
+                    <label id="label-master-name" class="block text-xs font-bold text-gray-700 uppercase mb-1">Tên *</label>
+                    <input id="input-master-name" type="text" required placeholder="Nhập tên..." class="w-full border border-gray-300 p-2.5 rounded-lg text-sm focus:ring-2 focus:ring-cyan-500 focus:outline-none">
+                </div>
+                <div>
+                    <label id="label-master-extra" class="block text-xs font-bold text-gray-700 uppercase mb-1">Thông tin bổ sung</label>
+                    <input id="input-master-extra" type="text" placeholder="Nhập thông tin..." class="w-full border border-gray-300 p-2.5 rounded-lg text-sm focus:ring-2 focus:ring-cyan-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Ghi chú</label>
+                    <input id="input-master-note" type="text" placeholder="Ghi chú thêm..." class="w-full border border-gray-300 p-2.5 rounded-lg text-sm focus:ring-2 focus:ring-cyan-500 focus:outline-none">
+                </div>
+                <div class="flex justify-end gap-2 pt-4 border-t border-gray-100">
+                    <button type="button" onclick="closeModal('modal-master')" class="px-4 py-2 border border-gray-300 rounded-lg text-sm text-gray-600 hover:bg-gray-100 font-medium">Hủy</button>
+                    <button type="submit" class="px-5 py-2 bg-cyan-600 hover:bg-cyan-700 text-white rounded-lg text-sm font-medium shadow-sm">Lưu lại</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- ================= MODAL FORM TẠO TÀI KHOẢN ================= -->
     <div id="modal-account" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center hidden z-50 p-4">
-        <div class="bg-white rounded-xl w-full max-w-2xl shadow-2xl overflow-hidden animate-fadeIn">
+        <div class="bg-white rounded-xl w-full max-w-2xl shadow-2xl overflow-hidden">
             <div class="px-6 py-4 bg-gray-50 border-b flex justify-between items-center">
                 <h3 class="font-bold text-gray-800 text-base flex items-center gap-2">
                     <i class="fa-solid fa-user-plus text-cyan-600"></i> Tạo Tài Khoản Mới
                 </h3>
-                <button onclick="closeModal('modal-account')" class="text-gray-400 hover:text-gray-600 text-lg"><i class="fa-solid fa-xmark"></i></button>
+                <button type="button" onclick="closeModal('modal-account')" class="text-gray-400 hover:text-gray-600 text-lg"><i class="fa-solid fa-xmark"></i></button>
             </div>
             
-            <form class="p-6">
+            <form onsubmit="submitAccount(event)" class="p-6">
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Họ và tên *</label>
-                        <input type="text" placeholder="Họ tên..." class="w-full border border-gray-300 p-2.5 rounded-lg text-sm focus:ring-2 focus:ring-cyan-500 focus:outline-none">
+                        <input id="acc-name" type="text" required placeholder="Họ tên..." class="w-full border border-gray-300 p-2.5 rounded-lg text-sm focus:ring-2 focus:ring-cyan-500 focus:outline-none">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Tên đăng nhập *</label>
-                        <input type="text" placeholder="username..." class="w-full border border-gray-300 p-2.5 rounded-lg text-sm focus:ring-2 focus:ring-cyan-500 focus:outline-none">
+                        <input id="acc-username" type="text" required placeholder="username..." class="w-full border border-gray-300 p-2.5 rounded-lg text-sm focus:ring-2 focus:ring-cyan-500 focus:outline-none">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Mật khẩu *</label>
-                        <input type="password" value="123456" class="w-full border border-gray-300 p-2.5 rounded-lg text-sm focus:ring-2 focus:ring-cyan-500 focus:outline-none">
+                        <input id="acc-password" type="password" value="123456" class="w-full border border-gray-300 p-2.5 rounded-lg text-sm focus:ring-2 focus:ring-cyan-500 focus:outline-none">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Đơn vị *</label>
-                        <select class="w-full border border-gray-300 p-2.5 rounded-lg text-sm focus:ring-2 focus:ring-cyan-500 focus:outline-none">
-                            <option>Ban Chấp Hành</option>
-                            <option>Ban Thường Vụ</option>
-                            <option>Chi đoàn Viên Chức</option>
-                        </select>
+                        <select id="acc-unit" class="w-full border border-gray-300 p-2.5 rounded-lg text-sm focus:ring-2 focus:ring-cyan-500 focus:outline-none"></select>
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Chức vụ *</label>
-                        <select class="w-full border border-gray-300 p-2.5 rounded-lg text-sm focus:ring-2 focus:ring-cyan-500 focus:outline-none">
-                            <option>Bí thư Đoàn Trường</option>
-                            <option>Ủy viên Ban chấp hành</option>
-                            <option>Ủy viên Ban Thường vụ</option>
-                        </select>
+                        <select id="acc-role" class="w-full border border-gray-300 p-2.5 rounded-lg text-sm focus:ring-2 focus:ring-cyan-500 focus:outline-none"></select>
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Phân quyền *</label>
-                        <select class="w-full border border-gray-300 p-2.5 rounded-lg text-sm focus:ring-2 focus:ring-cyan-500 focus:outline-none">
-                            <option>Đoàn viên (Chỉ xem)</option>
-                            <option>Người đăng bài</option>
-                            <option>Quản trị viên</option>
+                        <select id="acc-permission" class="w-full border border-gray-300 p-2.5 rounded-lg text-sm focus:ring-2 focus:ring-cyan-500 focus:outline-none">
+                            <option value="Đoàn viên">Đoàn viên</option>
+                            <option value="Người đăng">Người đăng</option>
+                            <option value="Quản trị viên">Quản trị viên</option>
                         </select>
                     </div>
-
-                    <!-- MỤC BAN CHUYÊN MÔN (Có thể chọn hoặc không) -->
                     <div class="md:col-span-2">
                         <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Ban chuyên môn (Không bắt buộc)</label>
-                        <select class="w-full border border-gray-300 p-2.5 rounded-lg text-sm bg-gray-50 focus:ring-2 focus:ring-cyan-500 focus:outline-none">
-                            <option value="">-- Không chọn --</option>
-                            <option value="Tuyên giáo">Ban Tuyên giáo</option>
-                            <option value="Tổ chức">Ban Tổ chức</option>
-                            <option value="Văn phòng">Văn phòng Đoàn</option>
-                        </select>
+                        <select id="acc-board" class="w-full border border-gray-300 p-2.5 rounded-lg text-sm bg-gray-50 focus:ring-2 focus:ring-cyan-500 focus:outline-none"></select>
                     </div>
                 </div>
 
                 <div class="flex justify-end gap-2 mt-6 pt-4 border-t border-gray-100">
                     <button type="button" onclick="closeModal('modal-account')" class="px-4 py-2 border border-gray-300 rounded-lg text-sm text-gray-600 hover:bg-gray-100 font-medium">Hủy</button>
-                    <button type="button" onclick="closeModal('modal-account')" class="px-5 py-2 bg-cyan-600 hover:bg-cyan-700 text-white rounded-lg text-sm font-medium shadow-sm">+ Tạo tài khoản</button>
+                    <button type="submit" class="px-5 py-2 bg-cyan-600 hover:bg-cyan-700 text-white rounded-lg text-sm font-medium shadow-sm">+ Tạo tài khoản</button>
                 </div>
             </form>
         </div>
@@ -315,46 +343,137 @@
 
     <!-- ================= MODAL FORM TẠO HOẠT ĐỘNG ================= -->
     <div id="modal-activity" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center hidden z-50 p-4">
-        <div class="bg-white rounded-xl w-full max-w-xl shadow-2xl overflow-hidden animate-fadeIn">
+        <div class="bg-white rounded-xl w-full max-w-xl shadow-2xl overflow-hidden">
             <div class="px-6 py-4 bg-gray-50 border-b flex justify-between items-center">
                 <h3 class="font-bold text-gray-800 text-base flex items-center gap-2">
                     <i class="fa-regular fa-calendar-plus text-indigo-600"></i> Đăng Hoạt Động Mới
                 </h3>
-                <button onclick="closeModal('modal-activity')" class="text-gray-400 hover:text-gray-600 text-lg"><i class="fa-solid fa-xmark"></i></button>
+                <button type="button" onclick="closeModal('modal-activity')" class="text-gray-400 hover:text-gray-600 text-lg"><i class="fa-solid fa-xmark"></i></button>
             </div>
             
-            <form class="p-6 space-y-4">
+            <form onsubmit="submitActivity(event)" class="p-6 space-y-4">
                 <div>
                     <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Tên hoạt động *</label>
-                    <input type="text" placeholder="Nhập tên hoạt động..." class="w-full border border-gray-300 p-2.5 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                    <input id="act-title" type="text" required placeholder="Nhập tên hoạt động..." class="w-full border border-gray-300 p-2.5 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Loại hoạt động *</label>
-                    <select class="w-full border border-gray-300 p-2.5 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
-                        <option>Hoạt động thường kỳ</option>
-                        <option>Hoạt động năm học</option>
+                    <select id="act-category" class="w-full border border-gray-300 p-2.5 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                        <option value="Hoạt động thường kỳ">Hoạt động thường kỳ</option>
+                        <option value="Hoạt động năm học">Hoạt động năm học</option>
                     </select>
                 </div>
                 <div>
+                    <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Ngày tổ chức</label>
+                    <input id="act-date" type="date" class="w-full border border-gray-300 p-2.5 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                </div>
+                <div>
                     <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Nội dung chi tiết</label>
-                    <textarea placeholder="Mô tả nội dung..." class="w-full border border-gray-300 p-2.5 rounded-lg text-sm h-28 focus:ring-2 focus:ring-indigo-500 focus:outline-none"></textarea>
+                    <textarea id="act-desc" placeholder="Mô tả nội dung..." class="w-full border border-gray-300 p-2.5 rounded-lg text-sm h-24 focus:ring-2 focus:ring-indigo-500 focus:outline-none"></textarea>
                 </div>
 
                 <div class="flex justify-end gap-2 mt-6 pt-4 border-t border-gray-100">
                     <button type="button" onclick="closeModal('modal-activity')" class="px-4 py-2 border border-gray-300 rounded-lg text-sm text-gray-600 hover:bg-gray-100 font-medium">Hủy</button>
-                    <button type="button" onclick="closeModal('modal-activity')" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-medium shadow-sm">+ Đăng hoạt động</button>
+                    <button type="submit" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-medium shadow-sm">+ Đăng hoạt động</button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- ================= JAVASCRIPT XỬ LÝ ĐÓNG/MỞ MENU VÀ MODAL ================= -->
     <script>
-        function toggleSubmenu(menuId, iconId) {
+        const MASTER_CONFIG = {
+            units: {
+                title: '1. Đơn vị',
+                addText: '+ Thêm đơn vị',
+                nameLabel: 'Tên đơn vị *',
+                extraLabel: 'Mã đơn vị',
+                extraPlaceholder: 'VD: BCH, BTV, CNT26A1',
+                extraField: 'code',
+                colExtra: 'Mã đơn vị',
+                api: '/api/units'
+            },
+            positions: {
+                title: '2. Chức vụ',
+                addText: '+ Thêm chức vụ',
+                nameLabel: 'Tên chức vụ *',
+                extraLabel: 'Cấp quản lý',
+                extraPlaceholder: 'VD: Ban Chấp Hành / Chi đoàn',
+                extraField: 'level',
+                colExtra: 'Cấp quản lý',
+                api: '/api/positions'
+            },
+            boards: {
+                title: '3. Ban chuyên môn',
+                addText: '+ Thêm ban chuyên môn',
+                nameLabel: 'Tên ban chuyên môn *',
+                extraLabel: 'Trưởng ban / Phụ trách',
+                extraPlaceholder: 'VD: Nguyễn Văn A',
+                extraField: 'head',
+                colExtra: 'Trưởng ban',
+                api: '/api/sub-committees'
+            }
+        };
+
+        let state = {
+            currentMasterType: 'boards',
+            accounts: [
+                { id: 1, name: 'Nguyễn Hoàng Nhân', username: 'admin', unit: 'Ban Chấp Hành', role: 'Ủy viên Ban chấp hành', permission: 'Quản trị viên', subCommittee: 'Ban Tuyên giáo' },
+                { id: 2, name: 'Trần Trí Nguyên', username: 'tuyengiao', unit: 'Ban Thường Vụ', role: 'Ủy viên Ban Thường vụ', permission: 'Người đăng', subCommittee: '' },
+                { id: 3, name: 'Nguyễn Thị Trúc Ly', username: 'vanphong', unit: 'Chi đoàn Viên Chức', role: 'Ủy viên Ban chấp hành', permission: 'Đoàn viên', subCommittee: 'Văn phòng Đoàn' },
+                { id: 4, name: 'Nguyễn Văn An', username: 'doanvien', unit: 'Chi Đoàn CNT26A1', role: 'Ủy viên', permission: 'Đoàn viên', subCommittee: '' }
+            ],
+            units: [
+                { id: 1, name: 'Ban Chấp Hành', code: 'BCH', note: 'Điều hành chung' },
+                { id: 2, name: 'Ban Thường Vụ', code: 'BTV', note: 'Thường trực đoàn' },
+                { id: 3, name: 'Chi đoàn Viên Chức', code: 'CDVC', note: 'Khối viên chức' },
+                { id: 4, name: 'Chi Đoàn CNT26A1', code: 'CNT26A1', note: 'Chi đoàn sinh viên' }
+            ],
+            positions: [
+                { id: 1, name: 'Bí thư', level: 'Cấp cao', note: 'Đứng đầu đơn vị' },
+                { id: 2, name: 'Phó Bí thư', level: 'Cấp cao', note: 'Phó đơn vị' },
+                { id: 3, name: 'Ủy viên Ban chấp hành', level: 'Ban chấp hành', note: 'Thành viên BCH' },
+                { id: 4, name: 'Ủy viên', level: 'Chi đoàn', note: 'Ủy viên chi đoàn' }
+            ],
+            boards: [
+                { id: 1, name: 'Ban Tuyên giáo', head: 'Trần Trí Nguyên', note: 'Truyền thông & tư tưởng' },
+                { id: 2, name: 'Văn phòng Đoàn', head: 'Nguyễn Thị Trúc Ly', note: 'Hành chính & lưu trữ' },
+                { id: 3, name: 'Ban Phong trào', head: 'Nguyễn Hoàng Nhân', note: 'Hoạt động & tình nguyện' }
+            ],
+            activities: [
+                { id: 1, title: 'Ra quân Ngày Chủ nhật xanh', category: 'Hoạt động thường kỳ', date: '2026-12-06', status: 'Đã mở đăng ký' },
+                { id: 2, title: 'Hội trại Thanh niên năm học 2026 - 2027', category: 'Hoạt động năm học', date: '2026-12-20', status: 'Sắp mở' }
+            ]
+        };
+
+        async function loadInitialData() {
+            try {
+                const [accRes, unitRes, posRes, boardRes, actRes] = await Promise.all([
+                    fetch('/api/accounts'),
+                    fetch('/api/units'),
+                    fetch('/api/positions'),
+                    fetch('/api/sub-committees'),
+                    fetch('/api/activities')
+                ]);
+                if (accRes.ok) state.accounts = await accRes.json();
+                if (unitRes.ok) state.units = await unitRes.json();
+                if (posRes.ok) state.positions = await posRes.json();
+                if (boardRes.ok) state.boards = await boardRes.json();
+                if (actRes.ok) state.activities = await actRes.json();
+            } catch (err) {
+                // Chạy chế độ dữ liệu mẫu cục bộ nếu mở trực tiếp file HTML
+            }
+            refreshAccountSelectOptions();
+            renderAccounts();
+            renderActivities();
+            renderMasterTable();
+        }
+
+        function toggleSubmenu(menuId, iconId, forceOpen = false) {
             const menu = document.getElementById(menuId);
             const icon = document.getElementById(iconId);
-            
-            if (menu.classList.contains('hidden')) {
+            const shouldOpen = forceOpen ? true : menu.classList.contains('hidden');
+
+            if (shouldOpen) {
                 menu.classList.remove('hidden');
                 menu.classList.add('block');
                 if (icon) icon.className = "fa-solid fa-chevron-up text-xs text-gray-200 transition-transform duration-200";
@@ -363,6 +482,280 @@
                 menu.classList.add('hidden');
                 if (icon) icon.className = "fa-solid fa-chevron-down text-xs text-gray-400 transition-transform duration-200";
             }
+        }
+
+        function hideAllMainSections() {
+            document.getElementById('section-accounts').classList.add('hidden');
+            document.getElementById('section-master').classList.add('hidden');
+            document.getElementById('section-register-activity').classList.add('hidden');
+            document.getElementById('section-activity-list').classList.add('hidden');
+        }
+
+        function clearSubnavHighlight() {
+            ['units', 'positions', 'boards'].forEach(key => {
+                const el = document.getElementById(`subnav-${key}`);
+                if (el) {
+                    el.classList.remove('bg-slate-800', 'text-cyan-300', 'font-semibold');
+                }
+            });
+        }
+
+        function openAccountsSection(toggle = false) {
+            if (toggle) toggleSubmenu('menu-taikhoan', 'icon-taikhoan');
+            hideAllMainSections();
+            clearSubnavHighlight();
+            document.getElementById('section-accounts').classList.remove('hidden');
+        }
+
+        function selectMasterSection(type) {
+            state.currentMasterType = type;
+            toggleSubmenu('menu-taikhoan', 'icon-taikhoan', true);
+            hideAllMainSections();
+            clearSubnavHighlight();
+
+            const activeSub = document.getElementById(`subnav-${type}`);
+            if (activeSub) {
+                activeSub.classList.add('bg-slate-800', 'text-cyan-300', 'font-semibold');
+            }
+
+            document.getElementById('section-master').classList.remove('hidden');
+            renderMasterTable();
+        }
+
+        function openRegisterActivitySection(toggle = false, presetCategory = '') {
+            if (toggle) toggleSubmenu('menu-danghoatdong', 'icon-danghoatdong');
+            else toggleSubmenu('menu-danghoatdong', 'icon-danghoatdong', true);
+
+            if (presetCategory) {
+                document.getElementById('act-category').value = presetCategory;
+            }
+
+            hideAllMainSections();
+            clearSubnavHighlight();
+            document.getElementById('section-register-activity').classList.remove('hidden');
+            renderActivities();
+        }
+
+        function showActivityList(label) {
+            hideAllMainSections();
+            clearSubnavHighlight();
+            document.getElementById('section-activity-list').classList.remove('hidden');
+            document.getElementById('activity-list-title').textContent = `Danh sách hoạt động — ${label}`;
+            document.getElementById('activity-list-filter').textContent = label;
+        }
+
+        function renderMasterTable() {
+            const type = state.currentMasterType;
+            const cfg = MASTER_CONFIG[type];
+            const items = state[type] || [];
+
+            document.getElementById('master-title').textContent = `Quản lý ${cfg.title}`;
+            document.getElementById('btn-add-master').innerHTML = `<i class="fa-solid fa-plus"></i> ${cfg.addText}`;
+
+            document.getElementById('master-thead').innerHTML = `
+                <tr>
+                    <th class="p-3 text-center w-12">STT</th>
+                    <th class="p-3">${cfg.title.slice(3)}</th>
+                    <th class="p-3">${cfg.colExtra}</th>
+                    <th class="p-3">Ghi chú</th>
+                    <th class="p-3 text-center w-24">Thao tác</th>
+                </tr>
+            `;
+
+            const tbody = document.getElementById('master-tbody');
+            if (!items.length) {
+                tbody.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-gray-400">Chưa có dữ liệu</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = items.map((item, idx) => `
+                <tr class="hover:bg-gray-50 transition">
+                    <td class="p-3 text-center font-medium">${idx + 1}</td>
+                    <td class="p-3 font-semibold text-gray-900">${escapeHtml(item.name)}</td>
+                    <td class="p-3">${escapeHtml(item[cfg.extraField] || '')}</td>
+                    <td class="p-3 text-gray-600">${escapeHtml(item.note || '')}</td>
+                    <td class="p-3 text-center">
+                        <button type="button" onclick="deleteMasterItem('${type}', ${item.id})" class="bg-red-500 hover:bg-red-600 text-white p-1.5 rounded-lg text-xs" title="Xóa">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function openMasterModal() {
+            const cfg = MASTER_CONFIG[state.currentMasterType];
+            document.getElementById('modal-master-title').textContent = cfg.addText;
+            document.getElementById('label-master-name').textContent = cfg.nameLabel;
+            document.getElementById('label-master-extra').textContent = cfg.extraLabel;
+            document.getElementById('input-master-extra').placeholder = cfg.extraPlaceholder;
+            document.getElementById('input-master-name').value = '';
+            document.getElementById('input-master-extra').value = '';
+            document.getElementById('input-master-note').value = '';
+            openModal('modal-master');
+        }
+
+        async function submitMasterItem(e) {
+            e.preventDefault();
+            const type = state.currentMasterType;
+            const cfg = MASTER_CONFIG[type];
+            const name = document.getElementById('input-master-name').value.trim();
+            const extra = document.getElementById('input-master-extra').value.trim();
+            const note = document.getElementById('input-master-note').value.trim();
+            if (!name) return;
+
+            const payload = { name, [cfg.extraField]: extra, note };
+            let savedItem = { id: Date.now(), ...payload };
+
+            try {
+                const res = await fetch(cfg.api, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (res.ok) savedItem = await res.json();
+            } catch (err) {}
+
+            state[type].push(savedItem);
+            refreshAccountSelectOptions();
+            renderMasterTable();
+            closeModal('modal-master');
+        }
+
+        async function deleteMasterItem(type, id) {
+            const cfg = MASTER_CONFIG[type];
+            try {
+                await fetch(`${cfg.api}/${id}`, { method: 'DELETE' });
+            } catch (err) {}
+            state[type] = state[type].filter(item => item.id !== id);
+            refreshAccountSelectOptions();
+            renderMasterTable();
+        }
+
+        function refreshAccountSelectOptions() {
+            const unitSelect = document.getElementById('acc-unit');
+            const roleSelect = document.getElementById('acc-role');
+            const boardSelect = document.getElementById('acc-board');
+
+            unitSelect.innerHTML = state.units.map(u => `<option value="${escapeHtml(u.name)}">${escapeHtml(u.name)}</option>`).join('');
+            roleSelect.innerHTML = state.positions.map(p => `<option value="${escapeHtml(p.name)}">${escapeHtml(p.name)}</option>`).join('');
+            boardSelect.innerHTML = `<option value="">-- Không chọn --</option>` +
+                state.boards.map(b => `<option value="${escapeHtml(b.name)}">${escapeHtml(b.name)}</option>`).join('');
+        }
+
+        function renderAccounts() {
+            const q = (document.getElementById('search-account-input').value || '').toLowerCase().trim();
+            const list = state.accounts.filter(acc =>
+                (acc.name || '').toLowerCase().includes(q) ||
+                (acc.username || '').toLowerCase().includes(q) ||
+                (acc.unit || '').toLowerCase().includes(q) ||
+                (acc.role || '').toLowerCase().includes(q)
+            );
+
+            document.getElementById('account-count-label').textContent = `Tổng: ${list.length} tài khoản`;
+            const tbody = document.getElementById('accounts-tbody');
+
+            tbody.innerHTML = list.map((acc, idx) => {
+                let badgeClass = 'bg-slate-100 text-slate-600';
+                if (acc.permission === 'Quản trị viên') badgeClass = 'bg-red-100 text-red-600';
+                else if (acc.permission === 'Người đăng') badgeClass = 'bg-blue-100 text-blue-600';
+
+                const cleanUser = (acc.username || '').replace(/^@/, '');
+                const deleteBtn = cleanUser === 'admin'
+                    ? ''
+                    : `<button type="button" onclick="deleteAccount(${acc.id})" class="bg-red-500 hover:bg-red-600 text-white p-1.5 rounded-lg text-xs"><i class="fa-solid fa-trash"></i></button>`;
+
+                return `
+                    <tr class="hover:bg-gray-50 transition">
+                        <td class="p-3 text-center font-medium">${idx + 1}</td>
+                        <td class="p-3 font-semibold text-gray-900">${escapeHtml(acc.name)} <span class="text-xs text-gray-400 font-normal">(@${escapeHtml(cleanUser)})</span></td>
+                        <td class="p-3">${escapeHtml(acc.unit)}</td>
+                        <td class="p-3">${escapeHtml(acc.role)}</td>
+                        <td class="p-3"><span class="${badgeClass} px-2.5 py-1 rounded-full text-xs font-semibold">${escapeHtml(acc.permission)}</span></td>
+                        <td class="p-3 text-center space-x-1">
+                            <button type="button" class="bg-cyan-500 hover:bg-cyan-600 text-white p-1.5 rounded-lg text-xs"><i class="fa-solid fa-pen"></i></button>
+                            <button type="button" class="bg-amber-500 hover:bg-amber-600 text-white p-1.5 rounded-lg text-xs"><i class="fa-solid fa-key"></i></button>
+                            ${deleteBtn}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        async function submitAccount(e) {
+            e.preventDefault();
+            const name = document.getElementById('acc-name').value.trim();
+            const username = document.getElementById('acc-username').value.trim().replace(/^@/, '');
+            const unit = document.getElementById('acc-unit').value;
+            const role = document.getElementById('acc-role').value;
+            const permission = document.getElementById('acc-permission').value;
+            const subCommittee = document.getElementById('acc-board').value;
+            if (!name || !username) return;
+
+            const payload = { name, username, unit, role, permission, subCommittee };
+            let saved = { id: Date.now(), ...payload };
+
+            try {
+                const res = await fetch('/api/accounts', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (res.ok) saved = await res.json();
+            } catch (err) {}
+
+            state.accounts.push(saved);
+            renderAccounts();
+            closeModal('modal-account');
+            e.target.reset();
+        }
+
+        async function deleteAccount(id) {
+            try {
+                await fetch(`/api/accounts/${id}`, { method: 'DELETE' });
+            } catch (err) {}
+            state.accounts = state.accounts.filter(a => a.id !== id);
+            renderAccounts();
+        }
+
+        function renderActivities() {
+            const tbody = document.getElementById('activities-tbody');
+            tbody.innerHTML = state.activities.map((act, idx) => `
+                <tr class="hover:bg-gray-50 transition">
+                    <td class="p-3 text-center font-medium">${idx + 1}</td>
+                    <td class="p-3 font-semibold text-gray-900">${escapeHtml(act.title)}</td>
+                    <td class="p-3">${escapeHtml(act.category)}</td>
+                    <td class="p-3">${escapeHtml(act.date || 'Chưa cập nhật')}</td>
+                    <td class="p-3"><span class="bg-emerald-100 text-emerald-700 px-2.5 py-1 rounded-full text-xs font-semibold">${escapeHtml(act.status || 'Đã mở đăng ký')}</span></td>
+                </tr>
+            `).join('');
+            document.getElementById('stat-total-activities').textContent = 23 + state.activities.length;
+        }
+
+        async function submitActivity(e) {
+            e.preventDefault();
+            const title = document.getElementById('act-title').value.trim();
+            const category = document.getElementById('act-category').value;
+            const date = document.getElementById('act-date').value;
+            if (!title) return;
+
+            const payload = { title, category, date, status: 'Đã mở đăng ký' };
+            let saved = { id: Date.now(), ...payload };
+
+            try {
+                const res = await fetch('/api/activities', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (res.ok) saved = await res.json();
+            } catch (err) {}
+
+            state.activities.unshift(saved);
+            renderActivities();
+            closeModal('modal-activity');
+            openRegisterActivitySection(false);
+            e.target.reset();
         }
 
         function openModal(modalId) {
@@ -374,6 +767,16 @@
             document.getElementById(modalId).classList.add('hidden');
             document.body.classList.remove('modal-active');
         }
+
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        loadInitialData();
     </script>
 </body>
 </html>
