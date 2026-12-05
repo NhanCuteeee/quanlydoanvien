@@ -67,10 +67,10 @@
             </div>
 
             <div class="p-3 border-t border-slate-800 flex items-center gap-3 shrink-0">
-                <div class="w-8 h-8 rounded-full bg-cyan-600 flex items-center justify-center font-bold text-xs">N</div>
+                <div id="sidebar-avatar" class="w-8 h-8 rounded-full bg-cyan-600 flex items-center justify-center font-bold text-xs">N</div>
                 <div class="overflow-hidden">
-                    <p class="text-xs font-semibold truncate">Nguyễn Hoàng Nhân</p>
-                    <p id="sidebar-role-label" class="text-[10px] text-gray-400 truncate">Người đăng</p>
+                    <p id="sidebar-user-name" class="text-xs font-semibold truncate">Nguyễn Hoàng Nhân</p>
+                    <p id="sidebar-user-role" class="text-[10px] text-gray-400 truncate">Ủy viên Ban chấp hành</p>
                 </div>
             </div>
         </aside>
@@ -82,22 +82,43 @@
                 <h1 class="text-base font-bold text-slate-800 uppercase flex items-center gap-2">
                     <i class="fa-solid fa-layer-group text-cyan-600"></i> Hệ Thống Quản Lý Đoàn Viên
                 </h1>
-                <div class="flex items-center gap-4">
-                    <div class="flex items-center gap-2 bg-slate-100 px-3 py-1.5 rounded-lg border border-slate-200">
+
+                <div class="flex flex-wrap items-center gap-3">
+                    <!-- Chọn tài khoản đang đăng nhập để test nhanh -->
+                    <div class="flex items-center gap-1.5 bg-slate-100 px-2.5 py-1.5 rounded-lg border border-slate-200">
+                        <span class="text-xs text-slate-600 font-medium">Tài khoản:</span>
+                        <select id="active-account-select" onchange="switchLoggedInAccount(this.value)" class="text-xs font-semibold bg-white border border-slate-300 rounded px-2 py-1 focus:outline-none"></select>
+                    </div>
+
+                    <!-- Bộ chuyển phân quyền nhanh -->
+                    <div class="flex items-center gap-1.5 bg-slate-100 px-2.5 py-1.5 rounded-lg border border-slate-200">
                         <span class="text-xs text-slate-600 font-medium">Quyền hiện tại:</span>
                         <select id="current-role-select" onchange="changeCurrentRole(this.value)" class="text-xs font-semibold bg-white border border-slate-300 rounded px-2 py-1 focus:outline-none">
+                            <option value="Quản trị viên">Quản trị viên</option>
                             <option value="Người đăng">Người đăng</option>
                             <option value="Người duyệt">Người duyệt</option>
-                            <option value="Quản trị viên">Quản trị viên</option>
                             <option value="Đoàn viên">Đoàn viên</option>
                         </select>
                     </div>
 
-                    <div class="flex items-center gap-2 text-sm border-l pl-4">
-                        <div class="w-7 h-7 rounded-full bg-cyan-600 text-white flex items-center justify-center text-xs font-bold">N</div>
-                        <div>
-                            <p class="text-xs font-semibold leading-tight">Nguyễn Hoàng Nhân</p>
-                            <p id="header-role-label" class="text-[10px] text-gray-500">Người đăng</p>
+                    <!-- Cụm thông tin người dùng góc phải trên + dropdown -->
+                    <div class="relative border-l pl-3">
+                        <button type="button" onclick="toggleProfileDropdown(event)" class="flex items-center gap-2.5 text-left hover:bg-slate-50 px-2 py-1 rounded-lg transition cursor-pointer">
+                            <div id="header-avatar" class="w-8 h-8 rounded-full bg-cyan-600 text-white flex items-center justify-center text-xs font-bold shrink-0">N</div>
+                            <div>
+                                <p id="header-user-name" class="text-xs font-bold text-slate-800 leading-tight">Nguyễn Hoàng Nhân</p>
+                                <p id="header-user-role" class="text-[11px] text-gray-500 leading-tight">Ủy viên Ban chấp hành</p>
+                            </div>
+                            <i class="fa-solid fa-chevron-down text-[10px] text-gray-400 ml-1"></i>
+                        </button>
+
+                        <div id="profile-dropdown" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-xl shadow-lg border border-gray-200 py-1.5 z-40">
+                            <button type="button" onclick="openChangePasswordModal()" class="w-full px-4 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2 cursor-pointer">
+                                <i class="fa-solid fa-key text-amber-500 w-4"></i> Thay đổi mật khẩu
+                            </button>
+                            <button type="button" onclick="openLogoutScreenModal()" class="w-full px-4 py-2 text-left text-xs font-medium text-rose-600 hover:bg-rose-50 flex items-center gap-2 cursor-pointer">
+                                <i class="fa-solid fa-right-from-bracket text-rose-500 w-4"></i> Đăng xuất
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -293,6 +314,59 @@
         </main>
     </div>
 
+    <!-- ================= MODAL THAY ĐỔI MẬT KHẨU ================= -->
+    <div id="modal-change-password" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center hidden z-50 p-4">
+        <div class="bg-white rounded-xl w-full max-w-md shadow-2xl overflow-hidden">
+            <div class="px-6 py-4 bg-gray-50 border-b flex justify-between items-center">
+                <h3 class="font-bold text-gray-800 text-base flex items-center gap-2">
+                    <i class="fa-solid fa-key text-amber-500"></i> Thay Đổi Mật Khẩu
+                </h3>
+                <button type="button" onclick="closeModal('modal-change-password')" class="text-gray-400 hover:text-gray-600 text-lg"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form onsubmit="submitChangePassword(event)" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Mật khẩu hiện tại *</label>
+                    <input id="old-password" type="password" required placeholder="Nhập mật khẩu hiện tại..." class="w-full border border-gray-300 p-2.5 rounded-lg text-sm focus:ring-2 focus:ring-cyan-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Mật khẩu mới *</label>
+                    <input id="new-password" type="password" required minlength="4" placeholder="Nhập mật khẩu mới..." class="w-full border border-gray-300 p-2.5 rounded-lg text-sm focus:ring-2 focus:ring-cyan-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Xác nhận mật khẩu mới *</label>
+                    <input id="confirm-password" type="password" required minlength="4" placeholder="Nhập lại mật khẩu mới..." class="w-full border border-gray-300 p-2.5 rounded-lg text-sm focus:ring-2 focus:ring-cyan-500 focus:outline-none">
+                </div>
+                <div class="flex justify-end gap-2 pt-3 border-t border-gray-100">
+                    <button type="button" onclick="closeModal('modal-change-password')" class="px-4 py-2 border border-gray-300 rounded-lg text-sm text-gray-600 hover:bg-gray-100 font-medium">Hủy</button>
+                    <button type="submit" class="px-5 py-2 bg-cyan-600 hover:bg-cyan-700 text-white rounded-lg text-sm font-medium shadow-sm">Cập nhật mật khẩu</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================= MÀN HÌNH ĐĂNG XUẤT ================= -->
+    <div id="modal-logout" class="fixed inset-0 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center hidden z-50 p-4">
+        <div class="bg-white rounded-xl w-full max-w-md shadow-2xl overflow-hidden">
+            <div class="px-6 py-4 bg-gray-50 border-b flex justify-between items-center">
+                <h3 class="font-bold text-gray-800 text-base flex items-center gap-2">
+                    <i class="fa-solid fa-right-from-bracket text-rose-500"></i> Đăng Xuất
+                </h3>
+                <button type="button" onclick="closeModal('modal-logout')" class="text-gray-400 hover:text-gray-600 text-lg"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-6 space-y-4 text-sm">
+                <p id="logout-message" class="text-slate-700"></p>
+                <div class="flex justify-end gap-2 pt-3 border-t border-gray-100">
+                    <button type="button" onclick="closeModal('modal-logout')" class="px-4 py-2 border border-gray-300 rounded-lg text-sm text-gray-600 hover:bg-gray-100 font-medium cursor-pointer">
+                        Ở lại hệ thống
+                    </button>
+                    <button type="button" onclick="confirmLogout()" class="px-5 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-sm font-medium shadow-sm cursor-pointer">
+                        Xác nhận đăng xuất
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- ================= MODAL THÊM ĐƠN VỊ / CHỨC VỤ / BAN CHUYÊN MÔN ================= -->
     <div id="modal-master" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center hidden z-50 p-4">
         <div class="bg-white rounded-xl w-full max-w-lg shadow-2xl overflow-hidden">
@@ -347,7 +421,7 @@
                         <input id="acc-password" type="password" value="123456" class="w-full border border-gray-300 p-2.5 rounded-lg text-sm focus:ring-2 focus:ring-cyan-500 focus:outline-none">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Đơn vị *</label>
+                        <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Đơn vị / Lớp *</label>
                         <select id="acc-unit" class="w-full border border-gray-300 p-2.5 rounded-lg text-sm focus:ring-2 focus:ring-cyan-500 focus:outline-none"></select>
                     </div>
                     <div>
@@ -454,32 +528,6 @@
         </div>
     </div>
 
-    <!-- ================= MODAL ĐĂNG KÝ THAM GIA HOẠT ĐỘNG ================= -->
-    <div id="modal-join-activity" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center hidden z-50 p-4">
-        <div class="bg-white rounded-xl w-full max-w-md shadow-2xl overflow-hidden">
-            <div class="px-6 py-4 bg-gray-50 border-b flex justify-between items-center">
-                <h3 class="font-bold text-gray-800 text-base">Đăng Ký Tham Gia Hoạt Động</h3>
-                <button type="button" onclick="closeModal('modal-join-activity')" class="text-gray-400 hover:text-gray-600 text-lg"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-            <form onsubmit="submitJoinActivity(event)" class="p-6 space-y-4">
-                <input id="join-activity-id" type="hidden">
-                <p id="join-activity-name" class="text-sm font-semibold text-indigo-700"></p>
-                <div>
-                    <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Họ và tên *</label>
-                    <input id="join-name" type="text" required placeholder="Nhập họ và tên..." class="w-full border border-gray-300 p-2.5 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Lớp *</label>
-                    <input id="join-class" type="text" required placeholder="VD: CNT26A1" class="w-full border border-gray-300 p-2.5 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
-                </div>
-                <div class="flex justify-end gap-2 pt-3 border-t border-gray-100">
-                    <button type="button" onclick="closeModal('modal-join-activity')" class="px-4 py-2 border border-gray-300 rounded-lg text-sm text-gray-600 hover:bg-gray-100 font-medium">Hủy</button>
-                    <button type="submit" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-medium shadow-sm">Xác nhận đăng ký</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
     <!-- ================= MODAL XEM CHI TIẾT HOẠT ĐỘNG ================= -->
     <div id="modal-activity-detail" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center hidden z-50 p-4">
         <div class="bg-white rounded-xl w-full max-w-3xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
@@ -529,16 +577,17 @@
         };
 
         let state = {
-            currentRole: 'Người đăng',
+            currentAccountId: 1,
+            currentRole: 'Quản trị viên',
             currentMasterType: 'boards',
             currentRegisterTab: 'Hoạt động thường kỳ',
             activityListFilter: 'Tất cả',
             selectedAccountIds: [],
             accounts: [
-                { id: 1, name: 'Nguyễn Hoàng Nhân', username: 'admin', unit: 'Ban Chấp Hành', role: 'Ủy viên Ban chấp hành', permission: 'Quản trị viên', subCommittee: 'Ban Tuyên giáo' },
-                { id: 2, name: 'Trần Trí Nguyên', username: 'tuyengiao', unit: 'Ban Thường Vụ', role: 'Ủy viên Ban Thường vụ', permission: 'Người đăng', subCommittee: '' },
-                { id: 3, name: 'Nguyễn Thị Trúc Ly', username: 'vanphong', unit: 'Chi đoàn Viên Chức', role: 'Ủy viên Ban chấp hành', permission: 'Người duyệt', subCommittee: 'Văn phòng Đoàn' },
-                { id: 4, name: 'Nguyễn Văn An', username: 'doanvien', unit: 'Chi Đoàn CNT26A1', role: 'Ủy viên', permission: 'Đoàn viên', subCommittee: '' }
+                { id: 1, name: 'Nguyễn Hoàng Nhân', username: 'admin', password: '123', unit: 'Ban Chấp Hành', className: 'Ban Chấp Hành', role: 'Ủy viên Ban chấp hành', permission: 'Quản trị viên', subCommittee: 'Ban Tuyên giáo' },
+                { id: 2, name: 'Trần Trí Nguyên', username: 'tuyengiao', password: '123', unit: 'Ban Thường Vụ', className: 'Ban Thường Vụ', role: 'Ủy viên Ban Thường vụ', permission: 'Người đăng', subCommittee: '' },
+                { id: 3, name: 'Nguyễn Thị Trúc Ly', username: 'vanphong', password: '123', unit: 'Chi đoàn Viên Chức', className: 'Viên Chức', role: 'Ủy viên Ban chấp hành', permission: 'Người duyệt', subCommittee: 'Văn phòng Đoàn' },
+                { id: 4, name: 'Nguyễn Văn An', username: 'doanvien', password: '123', unit: 'Chi Đoàn CNT26A1', className: 'CNT26A1', role: 'Ủy viên', permission: 'Đoàn viên', subCommittee: '' }
             ],
             units: [
                 { id: 1, name: 'Ban Chấp Hành', code: 'BCH', note: 'Điều hành chung' },
@@ -572,8 +621,7 @@
                     planDoc: 'KH-01/ĐTN: Kế hoạch tổ chức Ngày Chủ nhật xanh đợt 4.',
                     status: 'Đã duyệt',
                     registrations: [
-                        { name: 'Nguyễn Văn An', className: 'CNT26A1' },
-                        { name: 'Nguyễn Thị Trúc Ly', className: 'Viên Chức' }
+                        { username: 'doanvien', name: 'Nguyễn Văn An', className: 'CNT26A1' }
                     ]
                 },
                 {
@@ -594,6 +642,118 @@
             ]
         };
 
+        function getCurrentAccount() {
+            return state.accounts.find(a => Number(a.id) === Number(state.currentAccountId)) || state.accounts[0];
+        }
+
+        function refreshActiveAccountDropdown() {
+            const select = document.getElementById('active-account-select');
+            if (!select) return;
+            select.innerHTML = state.accounts.map(acc => {
+                const selected = Number(acc.id) === Number(state.currentAccountId) ? 'selected' : '';
+                return `<option value="${acc.id}" ${selected}>${escapeHtml(acc.name)} (${escapeHtml(acc.permission)})</option>`;
+            }).join('');
+        }
+
+        function updateHeaderUserInfo() {
+            const acc = getCurrentAccount();
+            if (!acc) return;
+            const initial = (acc.name || 'N').trim().charAt(0).toUpperCase();
+
+            document.getElementById('header-user-name').textContent = acc.name;
+            document.getElementById('header-user-role').textContent = acc.role || acc.permission;
+            document.getElementById('header-avatar').textContent = initial;
+
+            document.getElementById('sidebar-user-name').textContent = acc.name;
+            document.getElementById('sidebar-user-role').textContent = acc.role || acc.permission;
+            document.getElementById('sidebar-avatar').textContent = initial;
+
+            document.getElementById('current-role-select').value = state.currentRole;
+        }
+
+        function switchLoggedInAccount(accountId) {
+            state.currentAccountId = Number(accountId);
+            const acc = getCurrentAccount();
+            if (acc && acc.permission) {
+                state.currentRole = acc.permission;
+                if (!canApproveActivity() && state.currentRegisterTab === 'Chờ duyệt') {
+                    state.currentRegisterTab = 'Hoạt động thường kỳ';
+                }
+            }
+            updateHeaderUserInfo();
+            applyRolePermissionsUI();
+            renderRegisterActivities();
+            renderApprovedActivities();
+        }
+
+        function toggleProfileDropdown(event) {
+            event.stopPropagation();
+            const dd = document.getElementById('profile-dropdown');
+            dd.classList.toggle('hidden');
+        }
+
+        document.addEventListener('click', () => {
+            const dd = document.getElementById('profile-dropdown');
+            if (dd && !dd.classList.contains('hidden')) {
+                dd.classList.add('hidden');
+            }
+        });
+
+        function openChangePasswordModal() {
+            document.getElementById('profile-dropdown').classList.add('hidden');
+            document.getElementById('old-password').value = '';
+            document.getElementById('new-password').value = '';
+            document.getElementById('confirm-password').value = '';
+            openModal('modal-change-password');
+        }
+
+        function submitChangePassword(e) {
+            e.preventDefault();
+            const acc = getCurrentAccount();
+            if (!acc) return;
+
+            const oldPass = document.getElementById('old-password').value;
+            const newPass = document.getElementById('new-password').value;
+            const confirmPass = document.getElementById('confirm-password').value;
+
+            const currentStoredPass = acc.password || '123';
+            if (oldPass !== currentStoredPass) {
+                alert(`Mật khẩu hiện tại không đúng (mật khẩu mặc định hiện tại của tài khoản là "${currentStoredPass}").`);
+                return;
+            }
+            if (newPass !== confirmPass) {
+                alert('Xác nhận mật khẩu mới không khớp.');
+                return;
+            }
+
+            acc.password = newPass;
+            closeModal('modal-change-password');
+            alert('Đã thay đổi mật khẩu thành công.');
+        }
+
+        function openLogoutScreenModal() {
+            document.getElementById('profile-dropdown').classList.add('hidden');
+            const acc = getCurrentAccount();
+            document.getElementById('logout-message').innerHTML =
+                `Bạn đang đăng nhập tài khoản <strong>${escapeHtml(acc?.name || '')}</strong> (@${escapeHtml(acc?.username || '')}) — Chức vụ: <strong>${escapeHtml(acc?.role || '')}</strong>. Bạn có muốn đăng xuất không?`;
+            openModal('modal-logout');
+        }
+
+        function confirmLogout() {
+            closeModal('modal-logout');
+            const doanvienAcc = state.accounts.find(a => a.permission === 'Đoàn viên') || state.accounts[0];
+            if (doanvienAcc) {
+                state.currentAccountId = doanvienAcc.id;
+                state.currentRole = doanvienAcc.permission;
+                refreshActiveAccountDropdown();
+                updateHeaderUserInfo();
+                applyRolePermissionsUI();
+                renderRegisterActivities();
+                renderApprovedActivities();
+            }
+            alert('Bạn đã đăng xuất khỏi phiên làm việc trước đó.');
+        }
+
         async function loadInitialData() {
             try {
                 const [accRes, unitRes, posRes, boardRes, actRes] = await Promise.all([
@@ -603,7 +763,18 @@
                     fetch('/api/sub-committees'),
                     fetch('/api/activities')
                 ]);
-                if (accRes.ok) state.accounts = await accRes.json();
+                if (accRes.ok) {
+                    const serverAccs = await accRes.json();
+                    if (Array.isArray(serverAccs) && serverAccs.length) {
+                        state.accounts = serverAccs.map(a => ({
+                            ...a,
+                            password: a.password || '123',
+                            className: a.className || a.unit || ''
+                        }));
+                        state.currentAccountId = state.accounts[0].id;
+                        state.currentRole = state.accounts[0].permission || 'Quản trị viên';
+                    }
+                }
                 if (unitRes.ok) state.units = await unitRes.json();
                 if (posRes.ok) state.positions = await posRes.json();
                 if (boardRes.ok) state.boards = await boardRes.json();
@@ -619,6 +790,8 @@
                 }
             } catch (err) {}
 
+            refreshActiveAccountDropdown();
+            updateHeaderUserInfo();
             applyRolePermissionsUI();
             updateSummaryStats();
             refreshAccountSelectOptions();
@@ -667,15 +840,13 @@
             if (!canApproveActivity() && state.currentRegisterTab === 'Chờ duyệt') {
                 state.currentRegisterTab = 'Hoạt động thường kỳ';
             }
+            updateHeaderUserInfo();
             applyRolePermissionsUI();
             renderRegisterActivities();
             renderApprovedActivities();
         }
 
         function applyRolePermissionsUI() {
-            document.getElementById('sidebar-role-label').textContent = state.currentRole;
-            document.getElementById('header-role-label').textContent = state.currentRole;
-
             const addActBtn = document.getElementById('btn-open-add-activity');
             if (addActBtn) {
                 if (canCreateActivity()) {
@@ -860,7 +1031,7 @@
             renderApprovedActivities();
         }
 
-        /* ================= DANH MỤC (1. ĐƠN VỊ / 2. CHỨC VỤ / 3. BAN CHUYÊN MÔN) ================= */
+        /* ================= DANH MỤC ================= */
         function renderMasterTable() {
             const type = state.currentMasterType;
             const cfg = MASTER_CONFIG[type];
@@ -1067,6 +1238,7 @@
             state.selectedAccountIds = [];
 
             updateSummaryStats();
+            refreshActiveAccountDropdown();
             refreshBoardHeadDropdown();
             renderAccounts();
         }
@@ -1118,13 +1290,14 @@
             e.preventDefault();
             const name = document.getElementById('acc-name').value.trim();
             const username = document.getElementById('acc-username').value.trim().replace(/^@/, '');
+            const password = document.getElementById('acc-password').value || '123456';
             const unit = document.getElementById('acc-unit').value;
             const role = document.getElementById('acc-role').value;
             const permission = document.getElementById('acc-permission').value;
             const subCommittee = document.getElementById('acc-board').value;
             if (!name || !username) return;
 
-            const payload = { name, username, unit, role, permission, subCommittee };
+            const payload = { name, username, password, unit, className: unit, role, permission, subCommittee };
             let saved = { id: Date.now(), ...payload };
 
             try {
@@ -1136,8 +1309,9 @@
                 if (res.ok) saved = await res.json();
             } catch (err) {}
 
-            state.accounts.push(saved);
+            state.accounts.push({ ...saved, password: saved.password || password, className: saved.className || unit });
             updateSummaryStats();
+            refreshActiveAccountDropdown();
             refreshBoardHeadDropdown();
             renderAccounts();
             closeModal('modal-account');
@@ -1150,7 +1324,12 @@
             } catch (err) {}
             state.accounts = state.accounts.filter(a => Number(a.id) !== Number(id));
             state.selectedAccountIds = state.selectedAccountIds.filter(item => Number(item) !== Number(id));
+            if (Number(state.currentAccountId) === Number(id) && state.accounts.length) {
+                state.currentAccountId = state.accounts[0].id;
+                updateHeaderUserInfo();
+            }
             updateSummaryStats();
+            refreshActiveAccountDropdown();
             refreshBoardHeadDropdown();
             renderAccounts();
         }
@@ -1239,10 +1418,13 @@
                     const usernameRaw = String(row['Tên đăng nhập'] || row['username'] || '').trim().replace(/^@/, '');
                     if (!name) continue;
 
+                    const unitVal = String(row['Đơn vị'] || row['unit'] || 'Ban Chấp Hành').trim();
                     const payload = {
                         name,
                         username: usernameRaw || `doanvien_${Date.now()}_${addedCount + 1}`,
-                        unit: String(row['Đơn vị'] || row['unit'] || 'Ban Chấp Hành').trim(),
+                        password: '123',
+                        unit: unitVal,
+                        className: String(row['Lớp'] || row['className'] || unitVal).trim(),
                         role: String(row['Chức vụ'] || row['role'] || 'Ủy viên').trim(),
                         permission: String(row['Phân quyền'] || row['permission'] || 'Đoàn viên').trim(),
                         subCommittee: String(row['Ban chuyên môn'] || row['subCommittee'] || '').trim()
@@ -1263,6 +1445,7 @@
                 }
 
                 updateSummaryStats();
+                refreshActiveAccountDropdown();
                 refreshBoardHeadDropdown();
                 renderAccounts();
                 alert(`Đã nhập thành công ${addedCount} tài khoản từ file Excel.`);
@@ -1420,30 +1603,31 @@
             renderApprovedActivities();
         }
 
-        function openJoinActivityModal(activityId) {
-            const act = state.activities.find(a => Number(a.id) === Number(activityId));
-            if (!act) return;
-            document.getElementById('join-activity-id').value = act.id;
-            document.getElementById('join-activity-name').textContent = `Hoạt động: ${act.title}`;
-            document.getElementById('join-name').value = '';
-            document.getElementById('join-class').value = '';
-            openModal('modal-join-activity');
-        }
+        async function registerCurrentAccountForActivity(activityId) {
+            const acc = getCurrentAccount();
+            if (!acc) return;
 
-        async function submitJoinActivity(e) {
-            e.preventDefault();
-            const actId = Number(document.getElementById('join-activity-id').value);
-            const name = document.getElementById('join-name').value.trim();
-            const className = document.getElementById('join-class').value.trim();
-            if (!name || !className) return;
-
+            const actId = Number(activityId);
             const idx = state.activities.findIndex(a => Number(a.id) === actId);
             if (idx === -1) return;
 
             if (!Array.isArray(state.activities[idx].registrations)) {
                 state.activities[idx].registrations = [];
             }
-            state.activities[idx].registrations.push({ name, className });
+
+            const alreadyIndex = state.activities[idx].registrations.findIndex(
+                r => r.username === acc.username || (r.name === acc.name && r.className === (acc.className || acc.unit))
+            );
+
+            if (alreadyIndex !== -1) {
+                state.activities[idx].registrations.splice(alreadyIndex, 1);
+            } else {
+                state.activities[idx].registrations.push({
+                    username: acc.username,
+                    name: acc.name,
+                    className: acc.className || acc.unit || ''
+                });
+            }
 
             try {
                 await fetch(`/api/activities/${actId}`, {
@@ -1453,7 +1637,6 @@
                 });
             } catch (err) {}
 
-            closeModal('modal-join-activity');
             renderApprovedActivities();
             if (!document.getElementById('modal-activity-detail').classList.contains('hidden')) {
                 openActivityDetailModal(actId);
@@ -1464,7 +1647,11 @@
             const act = state.activities.find(a => Number(a.id) === Number(activityId));
             if (!act) return;
 
+            const acc = getCurrentAccount();
             const regs = Array.isArray(act.registrations) ? act.registrations : [];
+            const isRegistered = acc && regs.some(
+                r => r.username === acc.username || (r.name === acc.name && r.className === (acc.className || acc.unit))
+            );
             const canSeeDetails = canViewRegistrantDetails();
 
             let registrantSectionHtml = '';
@@ -1531,8 +1718,8 @@
                 </div>
                 ${registrantSectionHtml}
                 <div class="flex justify-end gap-2 pt-3 border-t border-gray-100">
-                    <button type="button" onclick="openJoinActivityModal(${act.id})" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-xs font-semibold cursor-pointer">
-                        + Đăng ký tham gia
+                    <button type="button" onclick="registerCurrentAccountForActivity(${act.id})" class="${isRegistered ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-indigo-600 hover:bg-indigo-700'} text-white px-4 py-2 rounded-lg text-xs font-semibold cursor-pointer">
+                        ${isRegistered ? '✓ Đã đăng ký (Bấm để hủy)' : 'Đăng ký'}
                     </button>
                     <button type="button" onclick="closeModal('modal-activity-detail')" class="px-4 py-2 border border-gray-300 rounded-lg text-xs font-medium text-gray-700 hover:bg-gray-100">
                         Đóng
@@ -1613,25 +1800,36 @@
         }
 
         function renderApprovedActivities() {
+            const acc = getCurrentAccount();
             const approved = state.activities.filter(a => {
                 if (a.status !== 'Đã duyệt') return false;
-                if (state.activityListFilter === 'Tất cả' || state.activityListFilter === 'Hoạt động đã tham gia') {
-                    return true;
+                if (state.activityListFilter === 'Hoạt động đã tham gia') {
+                    return acc && Array.isArray(a.registrations) && a.registrations.some(
+                        r => r.username === acc.username || (r.name === acc.name && r.className === (acc.className || acc.unit))
+                    );
                 }
+                if (state.activityListFilter === 'Tất cả') return true;
                 return a.category === state.activityListFilter;
             });
 
             const tbody = document.getElementById('approved-activities-tbody');
             if (!approved.length) {
-                tbody.innerHTML = `<tr><td colspan="7" class="p-5 text-center text-gray-400">Chưa có hoạt động đã duyệt nào.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="7" class="p-5 text-center text-gray-400">Chưa có hoạt động nào trong mục này.</td></tr>`;
                 return;
             }
 
             tbody.innerHTML = approved.map((act, idx) => {
-                const count = Array.isArray(act.registrations) ? act.registrations.length : 0;
+                const regs = Array.isArray(act.registrations) ? act.registrations : [];
+                const isRegistered = acc && regs.some(
+                    r => r.username === acc.username || (r.name === acc.name && r.className === (acc.className || acc.unit))
+                );
                 const countBadge = canViewRegistrantDetails()
-                    ? `<div class="text-[11px] text-indigo-600 font-semibold mt-1">Đã đăng ký: ${count} người</div>`
+                    ? `<div class="text-[11px] text-indigo-600 font-semibold mt-1">Đã đăng ký: ${regs.length} người</div>`
                     : '';
+
+                const joinBtnClass = isRegistered
+                    ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
+                    : 'bg-indigo-600 hover:bg-indigo-700 text-white';
 
                 return `
                     <tr class="hover:bg-gray-50 transition align-middle">
@@ -1651,8 +1849,8 @@
                             <button type="button" onclick="openActivityDetailModal(${act.id})" class="px-2.5 py-1.5 rounded-lg border border-gray-300 hover:bg-gray-100 text-xs font-medium text-gray-700 cursor-pointer">
                                 Chi tiết
                             </button>
-                            <button type="button" onclick="openJoinActivityModal(${act.id})" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition">
-                                Đăng ký
+                            <button type="button" onclick="registerCurrentAccountForActivity(${act.id})" class="${joinBtnClass} px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition">
+                                ${isRegistered ? '✓ Đã đăng ký' : 'Đăng ký'}
                             </button>
                         </td>
                     </tr>
