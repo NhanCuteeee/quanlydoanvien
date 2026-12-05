@@ -6,6 +6,8 @@
     <title>Hệ Thống Quản Lý Đoàn Viên</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- SheetJS hỗ trợ đọc & xuất file Excel (.xlsx) -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
     <style>
         body.modal-active {
             overflow: hidden;
@@ -19,15 +21,12 @@
         <!-- ================= SIDEBAR BÊN TRÁI ================= -->
         <aside class="w-64 bg-slate-900 text-white flex flex-col justify-between shrink-0">
             <div class="overflow-y-auto">
-                <!-- Header Sidebar -->
                 <div class="p-4 font-bold text-lg border-b border-slate-700 tracking-wide flex items-center gap-2">
                     <span class="font-bold text-cyan-400">Đ</span> QUẢN LÝ ĐOÀN VIÊN
                 </div>
                 <div class="px-4 py-2 text-xs text-gray-400 font-semibold uppercase tracking-wider">Ban Chấp Hành</div>
                 
-                <!-- Navigation -->
                 <nav class="p-2 space-y-1">
-                    
                     <!-- Menu 1: Danh sách hoạt động -->
                     <div>
                         <button type="button" onclick="toggleSubmenu('menu-hoatdong', 'icon-hoatdong')" class="w-full flex items-center justify-between p-3 rounded hover:bg-slate-800 transition text-left">
@@ -68,11 +67,9 @@
                             <button type="button" id="subnav-boards" onclick="selectMasterSection('boards')" class="w-full text-left block p-1.5 font-semibold text-cyan-300 hover:text-white hover:bg-slate-800 rounded transition">└ 3. Ban chuyên môn</button>
                         </div>
                     </div>
-
                 </nav>
             </div>
 
-            <!-- Footer Sidebar User Info -->
             <div class="p-3 border-t border-slate-800 flex items-center gap-3 shrink-0">
                 <div class="w-8 h-8 rounded-full bg-cyan-600 flex items-center justify-center font-bold text-xs">N</div>
                 <div class="overflow-hidden">
@@ -85,7 +82,6 @@
         <!-- ================= NỘI DUNG CHÍNH ================= -->
         <main class="flex-1 flex flex-col min-w-0 overflow-y-auto">
             
-            <!-- Topbar Header -->
             <header class="bg-white border-b px-6 py-3 flex justify-between items-center shrink-0">
                 <h1 class="text-base font-bold text-slate-800 uppercase flex items-center gap-2">
                     <i class="fa-solid fa-layer-group text-cyan-600"></i> Hệ Thống Quản Lý Đoàn Viên
@@ -142,7 +138,7 @@
                     </div>
                 </div>
 
-                <!-- ================= KHU VỰC ĐĂNG HOẠT ĐỘNG MỚI ================= -->
+                <!-- KHU VỰC ĐĂNG HOẠT ĐỘNG MỚI -->
                 <section id="section-register-activity" class="hidden bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
                     <div class="p-4 border-b border-gray-100 flex flex-wrap justify-between items-center gap-3">
                         <div>
@@ -174,7 +170,7 @@
                     </div>
                 </section>
 
-                <!-- ================= KHU VỰC DANH MỤC (1. ĐƠN VỊ / 2. CHỨC VỤ / 3. BAN CHUYÊN MÔN) ================= -->
+                <!-- KHU VỰC DANH MỤC (1. ĐƠN VỊ / 2. CHỨC VỤ / 3. BAN CHUYÊN MÔN) -->
                 <section id="section-master" class="hidden bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
                     <div class="p-4 border-b border-gray-100 flex flex-wrap justify-between items-center gap-3">
                         <div class="flex items-center gap-3">
@@ -183,9 +179,14 @@
                                 ← Quay lại danh sách tài khoản
                             </button>
                         </div>
-                        <button type="button" id="btn-add-master" onclick="openMasterModal()" class="bg-cyan-600 hover:bg-cyan-700 text-white px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-1.5 shadow-sm transition">
-                            <i class="fa-solid fa-plus"></i> Thêm mới
-                        </button>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="exportCurrentViewExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 rounded-lg text-sm flex items-center gap-1.5">
+                                <i class="fa-solid fa-file-export"></i> Xuất Excel
+                            </button>
+                            <button type="button" id="btn-add-master" onclick="openMasterModal()" class="bg-cyan-600 hover:bg-cyan-700 text-white px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-1.5 shadow-sm transition">
+                                <i class="fa-solid fa-plus"></i> Thêm mới
+                            </button>
+                        </div>
                     </div>
                     <div class="overflow-x-auto">
                         <table class="w-full text-left text-sm">
@@ -195,9 +196,8 @@
                     </div>
                 </section>
 
-                <!-- ================= KHU VỰC TÀI KHOẢN & PHÂN QUYỀN ================= -->
+                <!-- KHU VỰC TÀI KHOẢN & PHÂN QUYỀN -->
                 <section id="section-accounts" class="space-y-5">
-                    <!-- Thanh tìm kiếm & nút thao tác (Đã bỏ nút + Thêm hoạt động khỏi đây) -->
                     <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-200 flex flex-wrap justify-between items-center gap-3">
                         <div class="relative flex-1 min-w-[240px] max-w-md">
                             <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-gray-400 text-sm"></i>
@@ -208,19 +208,19 @@
                             <button type="button" onclick="openModal('modal-account')" class="bg-cyan-600 hover:bg-cyan-700 text-white px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-1.5 shadow-sm transition">
                                 <i class="fa-solid fa-plus"></i> Thêm tài khoản
                             </button>
-                            <a href="/file-mau-nhap-tai-khoan.xlsx" class="border border-gray-300 hover:bg-gray-50 text-gray-700 px-3 py-2 rounded-lg text-sm flex items-center gap-1.5">
+                            <a href="/file-mau-nhap-tai-khoan.xlsx" download class="border border-gray-300 hover:bg-gray-50 text-gray-700 px-3 py-2 rounded-lg text-sm flex items-center gap-1.5">
                                 <i class="fa-regular fa-file-excel text-green-600"></i> File excel mẫu
                             </a>
-                            <button type="button" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 rounded-lg text-sm flex items-center gap-1.5">
+                            <button type="button" onclick="exportAccountsExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 rounded-lg text-sm flex items-center gap-1.5 cursor-pointer">
                                 <i class="fa-solid fa-file-export"></i> Xuất Excel
                             </button>
-                            <button type="button" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-lg text-sm flex items-center gap-1.5">
+                            <button type="button" onclick="triggerImportExcel()" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-lg text-sm flex items-center gap-1.5 cursor-pointer">
                                 <i class="fa-solid fa-file-import"></i> Nhập Excel
                             </button>
+                            <input id="excel-file-input" type="file" accept=".xlsx,.xls,.csv" onchange="handleImportExcel(event)" class="hidden">
                         </div>
                     </div>
 
-                    <!-- Bảng danh sách tài khoản -->
                     <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
                         <div class="px-4 py-3 border-b border-gray-100 flex justify-between items-center">
                             <span class="text-sm font-semibold text-gray-700">Danh sách tài khoản hệ thống</span>
@@ -244,7 +244,7 @@
                     </div>
                 </section>
 
-                <!-- ================= KHU VỰC XEM DANH SÁCH HOẠT ĐỘNG ================= -->
+                <!-- KHU VỰC XEM DANH SÁCH HOẠT ĐỘNG -->
                 <section id="section-activity-list" class="hidden bg-white rounded-xl shadow-sm border border-gray-200 p-5">
                     <div class="flex items-center justify-between mb-3">
                         <h2 id="activity-list-title" class="text-base font-bold text-slate-800">Danh sách hoạt động</h2>
@@ -273,7 +273,10 @@
                 </div>
                 <div>
                     <label id="label-master-extra" class="block text-xs font-bold text-gray-700 uppercase mb-1">Thông tin bổ sung</label>
-                    <input id="input-master-extra" type="text" placeholder="Nhập thông tin..." class="w-full border border-gray-300 p-2.5 rounded-lg text-sm focus:ring-2 focus:ring-cyan-500 focus:outline-none">
+                    <!-- Ô nhập chữ dùng cho Đơn vị & Chức vụ -->
+                    <input id="input-master-extra-text" type="text" placeholder="Nhập thông tin..." class="w-full border border-gray-300 p-2.5 rounded-lg text-sm focus:ring-2 focus:ring-cyan-500 focus:outline-none">
+                    <!-- Dropdown thành viên dùng riêng cho Trưởng ban / Phụ trách của Ban chuyên môn -->
+                    <select id="input-master-extra-select" class="hidden w-full border border-gray-300 p-2.5 rounded-lg text-sm bg-white focus:ring-2 focus:ring-cyan-500 focus:outline-none"></select>
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Ghi chú</label>
@@ -390,6 +393,7 @@
                 extraPlaceholder: 'VD: BCH, BTV, CNT26A1',
                 extraField: 'code',
                 colExtra: 'Mã đơn vị',
+                useMemberDropdown: false,
                 api: '/api/units'
             },
             positions: {
@@ -400,6 +404,7 @@
                 extraPlaceholder: 'VD: Ban Chấp Hành / Chi đoàn',
                 extraField: 'level',
                 colExtra: 'Cấp quản lý',
+                useMemberDropdown: false,
                 api: '/api/positions'
             },
             boards: {
@@ -407,9 +412,10 @@
                 addText: '+ Thêm ban chuyên môn',
                 nameLabel: 'Tên ban chuyên môn *',
                 extraLabel: 'Trưởng ban / Phụ trách',
-                extraPlaceholder: 'VD: Nguyễn Văn A',
+                extraPlaceholder: '',
                 extraField: 'head',
                 colExtra: 'Trưởng ban',
+                useMemberDropdown: true,
                 api: '/api/sub-committees'
             }
         };
@@ -435,9 +441,9 @@
                 { id: 4, name: 'Ủy viên', level: 'Chi đoàn', note: 'Ủy viên chi đoàn' }
             ],
             boards: [
-                { id: 1, name: 'Ban Tuyên giáo', head: 'Trần Trí Nguyên', note: 'Truyền thông & tư tưởng' },
-                { id: 2, name: 'Văn phòng Đoàn', head: 'Nguyễn Thị Trúc Ly', note: 'Hành chính & lưu trữ' },
-                { id: 3, name: 'Ban Phong trào', head: 'Nguyễn Hoàng Nhân', note: 'Hoạt động & tình nguyện' }
+                { id: 1, name: 'Ban Tuyên giáo', head: 'Trần Trí Nguyên (@tuyengiao)', note: 'Truyền thông & tư tưởng' },
+                { id: 2, name: 'Văn phòng Đoàn', head: 'Nguyễn Thị Trúc Ly (@vanphong)', note: 'Hành chính & lưu trữ' },
+                { id: 3, name: 'Ban Phong trào', head: 'Nguyễn Hoàng Nhân (@admin)', note: 'Hoạt động & tình nguyện' }
             ],
             activities: [
                 { id: 1, title: 'Ra quân Ngày Chủ nhật xanh', category: 'Hoạt động thường kỳ', date: '2026-12-06', status: 'Đã mở đăng ký' },
@@ -459,13 +465,26 @@
                 if (posRes.ok) state.positions = await posRes.json();
                 if (boardRes.ok) state.boards = await boardRes.json();
                 if (actRes.ok) state.activities = await actRes.json();
-            } catch (err) {
-                // Chạy chế độ dữ liệu mẫu cục bộ nếu mở trực tiếp file HTML
-            }
+            } catch (err) {}
+
             refreshAccountSelectOptions();
+            refreshBoardHeadDropdown();
             renderAccounts();
             renderActivities();
             renderMasterTable();
+        }
+
+        function refreshBoardHeadDropdown() {
+            const select = document.getElementById('input-master-extra-select');
+            if (!select) return;
+
+            const options = ['<option value="">-- Chọn trưởng ban / phụ trách --</option>'];
+            state.accounts.forEach(acc => {
+                const cleanUser = (acc.username || '').replace(/^@/, '');
+                const label = cleanUser ? `${acc.name} (@${cleanUser})` : acc.name;
+                options.push(`<option value="${escapeHtml(label)}">${escapeHtml(label)}</option>`);
+            });
+            select.innerHTML = options.join('');
         }
 
         function toggleSubmenu(menuId, iconId, forceOpen = false) {
@@ -494,9 +513,7 @@
         function clearSubnavHighlight() {
             ['units', 'positions', 'boards'].forEach(key => {
                 const el = document.getElementById(`subnav-${key}`);
-                if (el) {
-                    el.classList.remove('bg-slate-800', 'text-cyan-300', 'font-semibold');
-                }
+                if (el) el.classList.remove('bg-slate-800', 'text-cyan-300', 'font-semibold');
             });
         }
 
@@ -514,9 +531,7 @@
             clearSubnavHighlight();
 
             const activeSub = document.getElementById(`subnav-${type}`);
-            if (activeSub) {
-                activeSub.classList.add('bg-slate-800', 'text-cyan-300', 'font-semibold');
-            }
+            if (activeSub) activeSub.classList.add('bg-slate-800', 'text-cyan-300', 'font-semibold');
 
             document.getElementById('section-master').classList.remove('hidden');
             renderMasterTable();
@@ -526,9 +541,7 @@
             if (toggle) toggleSubmenu('menu-danghoatdong', 'icon-danghoatdong');
             else toggleSubmenu('menu-danghoatdong', 'icon-danghoatdong', true);
 
-            if (presetCategory) {
-                document.getElementById('act-category').value = presetCategory;
-            }
+            if (presetCategory) document.getElementById('act-category').value = presetCategory;
 
             hideAllMainSections();
             clearSubnavHighlight();
@@ -585,13 +598,27 @@
 
         function openMasterModal() {
             const cfg = MASTER_CONFIG[state.currentMasterType];
+            const textInput = document.getElementById('input-master-extra-text');
+            const selectInput = document.getElementById('input-master-extra-select');
+
             document.getElementById('modal-master-title').textContent = cfg.addText;
             document.getElementById('label-master-name').textContent = cfg.nameLabel;
             document.getElementById('label-master-extra').textContent = cfg.extraLabel;
-            document.getElementById('input-master-extra').placeholder = cfg.extraPlaceholder;
             document.getElementById('input-master-name').value = '';
-            document.getElementById('input-master-extra').value = '';
             document.getElementById('input-master-note').value = '';
+
+            if (cfg.useMemberDropdown) {
+                refreshBoardHeadDropdown();
+                textInput.classList.add('hidden');
+                selectInput.classList.remove('hidden');
+                selectInput.value = '';
+            } else {
+                selectInput.classList.add('hidden');
+                textInput.classList.remove('hidden');
+                textInput.placeholder = cfg.extraPlaceholder;
+                textInput.value = '';
+            }
+
             openModal('modal-master');
         }
 
@@ -600,7 +627,9 @@
             const type = state.currentMasterType;
             const cfg = MASTER_CONFIG[type];
             const name = document.getElementById('input-master-name').value.trim();
-            const extra = document.getElementById('input-master-extra').value.trim();
+            const extra = cfg.useMemberDropdown
+                ? document.getElementById('input-master-extra-select').value.trim()
+                : document.getElementById('input-master-extra-text').value.trim();
             const note = document.getElementById('input-master-note').value.trim();
             if (!name) return;
 
@@ -705,6 +734,7 @@
             } catch (err) {}
 
             state.accounts.push(saved);
+            refreshBoardHeadDropdown();
             renderAccounts();
             closeModal('modal-account');
             e.target.reset();
@@ -715,9 +745,116 @@
                 await fetch(`/api/accounts/${id}`, { method: 'DELETE' });
             } catch (err) {}
             state.accounts = state.accounts.filter(a => a.id !== id);
+            refreshBoardHeadDropdown();
             renderAccounts();
         }
 
+        /* ================= XUẤT & NHẬP EXCEL ================= */
+        function exportAccountsExcel() {
+            if (typeof XLSX === 'undefined') {
+                alert('Không tải được thư viện xuất Excel. Kiểm tra kết nối mạng rồi thử lại.');
+                return;
+            }
+            const rows = state.accounts.map((acc, idx) => ({
+                'STT': idx + 1,
+                'Họ và tên': acc.name,
+                'Tên đăng nhập': (acc.username || '').replace(/^@/, ''),
+                'Đơn vị': acc.unit,
+                'Chức vụ': acc.role,
+                'Phân quyền': acc.permission,
+                'Ban chuyên môn': acc.subCommittee || ''
+            }));
+            const ws = XLSX.utils.json_to_sheet(rows);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'DanhSachTaiKhoan');
+            XLSX.writeFile(wb, 'danh-sach-tai-khoan-doan-vien.xlsx');
+        }
+
+        function exportCurrentViewExcel() {
+            if (typeof XLSX === 'undefined') return;
+            const type = state.currentMasterType;
+            const cfg = MASTER_CONFIG[type];
+            const rows = (state[type] || []).map((item, idx) => ({
+                'STT': idx + 1,
+                [cfg.title.slice(3)]: item.name,
+                [cfg.colExtra]: item[cfg.extraField] || '',
+                'Ghi chú': item.note || ''
+            }));
+            const ws = XLSX.utils.json_to_sheet(rows);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, type);
+            XLSX.writeFile(wb, `${type}.xlsx`);
+        }
+
+        function triggerImportExcel() {
+            const input = document.getElementById('excel-file-input');
+            input.value = '';
+            input.click();
+        }
+
+        async function handleImportExcel(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            if (typeof XLSX === 'undefined') {
+                alert('Không tải được thư viện đọc Excel. Kiểm tra kết nối mạng rồi thử lại.');
+                return;
+            }
+
+            try {
+                const data = await file.arrayBuffer();
+                const workbook = XLSX.read(data, { type: 'array' });
+                const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                const rawRows = XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
+
+                if (!rawRows.length) {
+                    alert('File Excel không có dữ liệu.');
+                    return;
+                }
+
+                let addedCount = 0;
+                for (const row of rawRows) {
+                    const name = String(
+                        row['Họ và tên'] || row['Họ tên đoàn viên'] || row['Họ tên'] || row['name'] || ''
+                    ).trim();
+                    const usernameRaw = String(
+                        row['Tên đăng nhập'] || row['username'] || ''
+                    ).trim().replace(/^@/, '');
+
+                    if (!name) continue;
+
+                    const username = usernameRaw || `doanvien_${Date.now()}_${addedCount + 1}`;
+                    const payload = {
+                        name,
+                        username,
+                        unit: String(row['Đơn vị'] || row['unit'] || 'Ban Chấp Hành').trim(),
+                        role: String(row['Chức vụ'] || row['role'] || 'Ủy viên').trim(),
+                        permission: String(row['Phân quyền'] || row['permission'] || 'Đoàn viên').trim(),
+                        subCommittee: String(row['Ban chuyên môn'] || row['subCommittee'] || '').trim()
+                    };
+
+                    let saved = { id: Date.now() + addedCount, ...payload };
+                    try {
+                        const res = await fetch('/api/accounts', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(payload)
+                        });
+                        if (res.ok) saved = await res.json();
+                    } catch (err) {}
+
+                    state.accounts.push(saved);
+                    addedCount++;
+                }
+
+                refreshBoardHeadDropdown();
+                renderAccounts();
+                alert(`Đã nhập thành công ${addedCount} tài khoản từ file Excel.`);
+            } catch (err) {
+                alert('Không đọc được file Excel. Vui lòng kiểm tra lại định dạng file (.xlsx, .xls, .csv).');
+            }
+        }
+
+        /* ================= HOẠT ĐỘNG & MODAL ================= */
         function renderActivities() {
             const tbody = document.getElementById('activities-tbody');
             tbody.innerHTML = state.activities.map((act, idx) => `
