@@ -1,0 +1,2550 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đoàn Trường Cao Đẳng Tiền Giang - Hệ Thống Quản Lý Đoàn Viên</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+    <style>
+        body.modal-active {
+            overflow: hidden;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 font-sans text-slate-800">
+
+    <!-- ================= MÀN HÌNH ĐĂNG NHẬP ================= -->
+    <div id="screen-login" class="fixed inset-0 bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 flex items-center justify-center z-50 p-4">
+        <div class="bg-white/95 backdrop-blur-md rounded-2xl w-full max-w-md shadow-2xl overflow-hidden border border-white/20">
+            <div class="px-8 pt-8 pb-6 text-center bg-slate-900 text-white relative">
+                <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-cyan-500 to-indigo-600 flex items-center justify-center font-extrabold text-2xl mx-auto shadow-lg shadow-cyan-500/30 mb-3">
+                    Đ
+                </div>
+                <div class="text-[11px] font-bold uppercase tracking-widest text-cyan-400">Đoàn Trường Cao Đẳng Tiền Giang</div>
+                <h2 class="text-lg font-bold tracking-wide uppercase mt-1">Hệ Thống Quản Lý Đoàn Viên</h2>
+                <p class="text-xs text-slate-400 mt-1">Đăng nhập tài khoản để truy cập hệ thống</p>
+            </div>
+
+            <div class="p-8 space-y-5">
+                <form id="login-form" onsubmit="submitLogin(event)" class="space-y-4">
+                    <div id="login-error-msg" class="hidden p-3 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-600 font-medium text-center"></div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Tên đăng nhập</label>
+                        <div class="relative">
+                            <i class="fa-solid fa-user absolute left-3.5 top-3.5 text-slate-400 text-sm"></i>
+                            <input id="login-username" type="text" required placeholder="Nhập tên đăng nhập..." class="w-full pl-10 pr-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:outline-none transition">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Mật khẩu</label>
+                        <div class="relative">
+                            <i class="fa-solid fa-lock absolute left-3.5 top-3.5 text-slate-400 text-sm"></i>
+                            <input id="login-password" type="password" required placeholder="Nhập mật khẩu..." class="w-full pl-10 pr-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:outline-none transition">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full py-3 bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-700 hover:to-cyan-700 text-white rounded-xl text-sm font-bold shadow-md shadow-indigo-500/20 transition cursor-pointer">
+                        Đăng Nhập Hệ Thống
+                    </button>
+                </form>
+
+                <div id="empty-account-helper" class="hidden pt-4 border-t border-slate-100 text-center space-y-2">
+                    <p class="text-xs text-slate-500">Chưa có tài khoản nào trong hệ thống?</p>
+                    <button type="button" onclick="createFirstAdminAccount()" class="w-full py-2 bg-slate-800 hover:bg-slate-900 text-white rounded-xl text-xs font-semibold transition cursor-pointer">
+                        + Tạo tài khoản Quản trị viên khởi tạo
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= ỨNG DỤNG CHÍNH ================= -->
+    <div id="app-shell" class="hidden flex h-screen overflow-hidden">
+        
+        <!-- ================= SIDEBAR BÊN TRÁI ================= -->
+        <aside id="sidebar-aside" class="w-64 bg-slate-900 text-white flex flex-col justify-between shrink-0 transition-all duration-200">
+            <div class="overflow-y-auto">
+                <div class="p-4 font-bold text-sm border-b border-slate-700 tracking-wide flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 overflow-hidden">
+                        <span class="font-bold text-cyan-400 shrink-0 text-base">Đ</span>
+                        <span class="sidebar-text truncate">ĐOÀN TRƯỜNG CĐ TIỀN GIANG</span>
+                    </div>
+                    <button type="button" onclick="toggleSidebarCollapse()" title="Thu gọn / Mở rộng menu" class="p-1.5 rounded hover:bg-slate-800 text-slate-300 hover:text-white cursor-pointer shrink-0">
+                        <i id="icon-sidebar-toggle" class="fa-solid fa-angles-left text-xs"></i>
+                    </button>
+                </div>
+
+                <div class="sidebar-text px-4 py-2 text-xs text-slate-400 font-semibold uppercase tracking-wider">Danh Mục Quản Lý</div>
+                
+                <nav class="p-2 space-y-1">
+                    <div id="menu-group-hoatdong">
+                        <button type="button" id="nav-danhsachhoatdong" onclick="showActivityList('Hoạt động thường kỳ')" class="w-full flex items-center justify-between p-3 bg-cyan-700 text-white rounded transition text-left cursor-pointer">
+                            <span class="flex items-center gap-2.5 text-sm font-medium overflow-hidden">
+                                <i class="fa-regular fa-calendar-days text-cyan-200 shrink-0"></i>
+                                <span class="sidebar-text truncate">Danh Sách Hoạt Động</span>
+                            </span>
+                        </button>
+                    </div>
+
+                    <div id="menu-group-danghoatdong" class="hidden">
+                        <button type="button" id="nav-danghoatdong" onclick="openRegisterActivitySection('Hoạt động thường kỳ')" class="w-full flex items-center justify-between p-3 rounded hover:bg-slate-800 transition text-left cursor-pointer">
+                            <span class="flex items-center gap-2.5 text-sm font-medium overflow-hidden">
+                                <i class="fa-regular fa-square-plus text-indigo-400 shrink-0"></i>
+                                <span class="sidebar-text truncate">Đăng Hoạt Động Mới</span>
+                            </span>
+                        </button>
+                    </div>
+
+                    <div id="menu-group-taikhoan" class="hidden">
+                        <button type="button" id="nav-taikhoan" onclick="openAccountsSection(true)" class="w-full flex items-center justify-between p-3 rounded hover:bg-slate-800 transition text-left cursor-pointer">
+                            <span class="flex items-center gap-2.5 text-sm font-medium overflow-hidden">
+                                <i class="fa-solid fa-user-gear shrink-0"></i>
+                                <span class="sidebar-text truncate">Tài Khoản & Phân Quyền</span>
+                            </span>
+                            <i id="icon-taikhoan" class="sidebar-text fa-solid fa-chevron-down text-xs text-slate-400 transition-transform duration-200 shrink-0"></i>
+                        </button>
+                        <div id="menu-taikhoan" class="sidebar-submenu hidden pl-6 space-y-1 text-sm text-slate-200 py-1.5">
+                            <button type="button" id="subnav-units" onclick="selectMasterSection('units')" class="w-full text-left block p-1.5 hover:text-white hover:bg-slate-800 rounded transition cursor-pointer">└ 1. Đơn vị</button>
+                            <button type="button" id="subnav-positions" onclick="selectMasterSection('positions')" class="w-full text-left block p-1.5 hover:text-white hover:bg-slate-800 rounded transition cursor-pointer">└ 2. Chức vụ</button>
+                            <button type="button" id="subnav-boards" onclick="selectMasterSection('boards')" class="w-full text-left block p-1.5 font-semibold text-cyan-300 hover:text-white hover:bg-slate-800 rounded transition cursor-pointer">└ 3. Ban chuyên môn</button>
+                        </div>
+                    </div>
+                </nav>
+            </div>
+
+            <div class="p-3 border-t border-slate-800 flex items-center gap-3 shrink-0">
+                <div id="sidebar-avatar" class="w-8 h-8 rounded-full bg-cyan-600 flex items-center justify-center font-bold text-xs shrink-0">—</div>
+                <div class="sidebar-text overflow-hidden">
+                    <p id="sidebar-user-name" class="text-xs font-semibold truncate">Chưa đăng nhập</p>
+                    <p id="sidebar-user-role" class="text-[10px] text-slate-400 truncate"></p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- ================= NỘI DUNG CHÍNH ================= -->
+        <main class="flex-1 flex flex-col min-w-0 overflow-y-auto">
+            
+            <header class="bg-white border-b px-6 py-3 flex flex-wrap justify-between items-center gap-3 shrink-0">
+                <div>
+                    <div class="text-[11px] font-bold text-cyan-700 uppercase tracking-wider">Đoàn Trường Cao Đẳng Tiền Giang</div>
+                    <h1 class="text-base font-bold text-slate-800 uppercase flex items-center gap-2">
+                        <i class="fa-solid fa-layer-group text-cyan-600"></i> Hệ Thống Quản Lý Đoàn Viên
+                    </h1>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-3">
+                    <div class="relative pl-3">
+                        <button type="button" onclick="toggleProfileDropdown(event)" class="flex items-center gap-2.5 text-left hover:bg-slate-50 px-2 py-1.5 rounded-xl transition cursor-pointer border border-slate-200">
+                            <div id="header-avatar" class="w-8 h-8 rounded-full bg-cyan-600 text-white flex items-center justify-center text-xs font-bold shrink-0">—</div>
+                            <div>
+                                <p id="header-user-name" class="text-xs font-bold text-slate-800 leading-tight">Chưa đăng nhập</p>
+                                <p id="header-user-role" class="text-[11px] text-slate-500 leading-tight"></p>
+                            </div>
+                            <i class="fa-solid fa-chevron-down text-[10px] text-slate-400 ml-1"></i>
+                        </button>
+
+                        <div id="profile-dropdown" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-xl shadow-lg border border-slate-200 py-1.5 z-40">
+                            <button type="button" onclick="openChangePasswordModal()" class="w-full px-4 py-2 text-left text-xs font-medium text-slate-700 hover:bg-slate-50 flex items-center gap-2 cursor-pointer">
+                                <i class="fa-solid fa-key text-amber-500 w-4"></i> Thay đổi mật khẩu
+                            </button>
+                            <button type="button" onclick="logoutImmediately()" class="w-full px-4 py-2 text-left text-xs font-medium text-rose-600 hover:bg-rose-50 flex items-center gap-2 cursor-pointer">
+                                <i class="fa-solid fa-right-from-bracket text-rose-500 w-4"></i> Đăng xuất
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <div class="p-6 space-y-5">
+                
+                <!-- THẺ THỐNG KÊ -->
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <div id="card-stat-accounts" onclick="openAccountsSection(false)" class="cursor-pointer bg-white p-4 rounded-xl shadow-sm border border-slate-100 border-l-4 border-l-blue-500 flex justify-between items-center hover:bg-blue-50/30 transition">
+                        <div>
+                            <p class="text-xs font-medium text-slate-500 uppercase">Tổng số tài khoản</p>
+                            <p id="stat-total-accounts" class="text-2xl font-extrabold text-slate-800 mt-1">0</p>
+                        </div>
+                        <div class="w-10 h-10 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center text-lg"><i class="fa-solid fa-users"></i></div>
+                    </div>
+
+                    <div id="card-stat-units" onclick="selectMasterSection('units')" class="cursor-pointer bg-white p-4 rounded-xl shadow-sm border border-slate-100 border-l-4 border-l-emerald-500 flex justify-between items-center hover:bg-emerald-50/30 transition">
+                        <div>
+                            <p class="text-xs font-medium text-slate-500 uppercase">Tổng số đơn vị</p>
+                            <p id="stat-total-units" class="text-2xl font-extrabold text-slate-800 mt-1">0</p>
+                        </div>
+                        <div class="w-10 h-10 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg"><i class="fa-solid fa-sitemap"></i></div>
+                    </div>
+
+                    <div onclick="showActivityList('Hoạt động thường kỳ')" class="cursor-pointer bg-white p-4 rounded-xl shadow-sm border border-slate-100 border-l-4 border-l-amber-500 flex justify-between items-center hover:bg-amber-50/30 transition">
+                        <div>
+                            <p class="text-xs font-medium text-slate-500 uppercase">Hoạt động đang diễn ra</p>
+                            <p id="stat-approved-activities" class="text-2xl font-extrabold text-slate-800 mt-1">0</p>
+                        </div>
+                        <div class="w-10 h-10 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center text-lg"><i class="fa-solid fa-circle-check"></i></div>
+                    </div>
+
+                    <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-100 border-l-4 border-l-purple-500 flex justify-between items-center">
+                        <div>
+                            <p class="text-xs font-medium text-slate-500 uppercase">Chờ duyệt</p>
+                            <p id="stat-pending-activities" class="text-2xl font-extrabold text-slate-800 mt-1">0</p>
+                        </div>
+                        <div class="w-10 h-10 rounded-full bg-purple-50 text-purple-600 flex items-center justify-center text-lg"><i class="fa-solid fa-hourglass-half"></i></div>
+                    </div>
+                </div>
+
+                <!-- THÔNG BÁO NHIỆM VỤ ĐƯỢC PHÂN CÔNG CHO BAN CHUYÊN MÔN -->
+                <div id="board-notification-banner" class="hidden bg-indigo-50 border border-indigo-200 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-start gap-3">
+                        <div class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center shrink-0 mt-0.5">
+                            <i class="fa-solid fa-bell text-xs"></i>
+                        </div>
+                        <div class="text-xs text-indigo-950">
+                            <div class="font-bold uppercase tracking-wide text-indigo-800">Thông báo phân công hoạt động thường kỳ</div>
+                            <p id="board-notification-text" class="mt-0.5 text-indigo-800"></p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="showActivityList('Hoạt động thường kỳ')" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-semibold cursor-pointer">
+                        Xem & nộp minh chứng
+                    </button>
+                </div>
+
+                <!-- ================= KHU VỰC DANH SÁCH HOẠT ĐỘNG ================= -->
+                <section id="section-activity-list" class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h2 id="activity-list-title" class="text-base font-bold text-slate-800">Danh sách hoạt động — Hoạt động thường kỳ</h2>
+                            <p class="text-xs text-slate-500">Các hoạt động nhỏ bên trong hiển thị trực tiếp để ban chủ trì bấm nộp minh chứng</p>
+                        </div>
+                    </div>
+
+                    <div class="px-4 pt-3 border-b border-slate-100 flex flex-wrap items-center gap-2 bg-slate-50/70">
+                        <button type="button" id="list-tab-regular" onclick="showActivityList('Hoạt động thường kỳ')" class="px-4 py-2 rounded-t-lg text-sm font-semibold bg-white text-indigo-700 border-t border-x border-slate-200 cursor-pointer">
+                            Hoạt động thường kỳ
+                        </button>
+                        <button type="button" id="list-tab-year" onclick="showActivityList('Hoạt động năm học')" class="px-4 py-2 rounded-t-lg text-sm font-medium text-slate-600 hover:text-slate-900 cursor-pointer">
+                            Hoạt động năm học
+                        </button>
+                        <button type="button" id="list-tab-joined" onclick="showActivityList('Hoạt động đã tham gia')" class="px-4 py-2 rounded-t-lg text-sm font-medium text-slate-600 hover:text-slate-900 cursor-pointer">
+                            Hoạt động đã tham gia
+                        </button>
+                    </div>
+
+                    <div class="p-4 overflow-x-auto">
+                        <table class="w-full text-left text-sm">
+                            <thead id="approved-activities-thead" class="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold text-xs uppercase tracking-wider"></thead>
+                            <tbody id="approved-activities-tbody" class="divide-y divide-slate-100 text-slate-700"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- ================= KHU VỰC ĐĂNG HOẠT ĐỘNG MỚI ================= -->
+                <section id="section-register-activity" class="hidden bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="p-4 border-b border-slate-100 flex flex-wrap justify-between items-center gap-3">
+                        <div>
+                            <h2 class="text-base font-bold text-slate-800">Đăng Hoạt Động Mới</h2>
+                            <p class="text-xs text-slate-500">Quản lý hoạt động thường kỳ, hoạt động năm học và quy trình duyệt hoạt động</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button type="button" id="btn-open-add-activity" onclick="openActivityModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-1.5 shadow-sm transition cursor-pointer">
+                                <i class="fa-solid fa-plus"></i> Thêm hoạt động
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="px-4 pt-3 border-b border-slate-100 flex flex-wrap items-center gap-2 bg-slate-50/60">
+                        <button type="button" id="tab-reg-thuongky" onclick="switchRegisterTab('Hoạt động thường kỳ')" class="px-4 py-2 rounded-t-lg text-sm font-semibold bg-white text-indigo-700 border-t border-x border-slate-200 cursor-pointer">
+                            Hoạt động thường kỳ
+                        </button>
+                        <button type="button" id="tab-reg-namhoc" onclick="switchRegisterTab('Hoạt động năm học')" class="px-4 py-2 rounded-t-lg text-sm font-medium text-slate-600 hover:text-slate-900 cursor-pointer">
+                            Hoạt động năm học
+                        </button>
+                        <button type="button" id="tab-reg-choduyet" onclick="switchRegisterTab('Chờ duyệt')" class="px-4 py-2 rounded-t-lg text-sm font-medium text-amber-700 hover:bg-amber-50 cursor-pointer">
+                            Chờ duyệt (<span id="badge-pending-count">0</span>)
+                        </button>
+                        <button type="button" id="tab-reg-daduyet" onclick="switchRegisterTab('Đã duyệt')" class="px-4 py-2 rounded-t-lg text-sm font-medium text-emerald-700 hover:bg-emerald-50 cursor-pointer">
+                            Đã duyệt (<span id="badge-approved-count">0</span>)
+                        </button>
+                    </div>
+
+                    <div id="role-permission-banner" class="mx-4 mt-4 p-3 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-800"></div>
+
+                    <div class="p-4 overflow-x-auto">
+                        <table class="w-full text-left text-sm">
+                            <thead id="register-activities-thead" class="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold text-xs uppercase tracking-wider"></thead>
+                            <tbody id="register-activities-tbody" class="divide-y divide-slate-100 text-slate-700"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- ================= KHU VỰC DANH MỤC ================= -->
+                <section id="section-master" class="hidden bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="p-4 border-b border-slate-100 flex flex-wrap justify-between items-center gap-3">
+                        <div class="flex items-center gap-3">
+                            <h2 id="master-title" class="text-base font-bold text-slate-800">Danh mục</h2>
+                            <button type="button" onclick="openAccountsSection(false)" class="text-xs text-cyan-700 hover:underline font-medium">
+                                ← Quay lại danh sách tài khoản
+                            </button>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="exportCurrentViewExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 rounded-lg text-sm flex items-center gap-1.5">
+                                <i class="fa-solid fa-file-export"></i> Xuất Excel
+                            </button>
+                            <button type="button" id="btn-add-master" onclick="openMasterModal()" class="bg-cyan-600 hover:bg-cyan-700 text-white px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-1.5 shadow-sm transition">
+                                <i class="fa-solid fa-plus"></i> Thêm mới
+                            </button>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm">
+                            <thead id="master-thead" class="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold text-xs uppercase tracking-wider"></thead>
+                            <tbody id="master-tbody" class="divide-y divide-slate-100 text-slate-700"></tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- ================= KHU VỰC TÀI KHOẢN & PHÂN QUYỀN ================= -->
+                <section id="section-accounts" class="hidden space-y-5">
+                    <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex flex-wrap justify-between items-center gap-3">
+                        <div class="relative flex-1 min-w-[240px] max-w-md">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-slate-400 text-sm"></i>
+                            <input id="search-account-input" oninput="renderAccounts()" type="text" placeholder="Tìm tài khoản, họ tên, đơn vị, chức vụ..." class="w-full pl-9 pr-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500">
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" id="btn-delete-selected" onclick="deleteSelectedAccounts()" class="hidden bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-1.5 shadow-sm transition cursor-pointer">
+                                <i class="fa-solid fa-trash"></i> <span id="delete-selected-label">Xóa (0) tài khoản đã chọn</span>
+                            </button>
+
+                            <button type="button" onclick="openModal('modal-account')" class="bg-cyan-600 hover:bg-cyan-700 text-white px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-1.5 shadow-sm transition">
+                                <i class="fa-solid fa-plus"></i> Thêm tài khoản
+                            </button>
+                            <a href="/file-mau-nhap-tai-khoan.xlsx" download class="border border-slate-300 hover:bg-slate-50 text-slate-700 px-3 py-2 rounded-lg text-sm flex items-center gap-1.5">
+                                <i class="fa-regular fa-file-excel text-green-600"></i> File excel mẫu
+                            </a>
+                            <button type="button" onclick="exportAccountsExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 rounded-lg text-sm flex items-center gap-1.5 cursor-pointer">
+                                <i class="fa-solid fa-file-export"></i> Xuất Excel
+                            </button>
+                            <button type="button" onclick="triggerImportExcel()" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 rounded-lg text-sm flex items-center gap-1.5 cursor-pointer">
+                                <i class="fa-solid fa-file-import"></i> Nhập Excel
+                            </button>
+                            <input id="excel-file-input" type="file" accept=".xlsx,.xls,.csv" onchange="handleImportExcel(event)" class="hidden">
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                        <div class="px-4 py-3 border-b border-slate-100 flex justify-between items-center">
+                            <span class="text-sm font-semibold text-slate-700">Danh sách tài khoản hệ thống</span>
+                            <span id="account-count-label" class="text-xs text-slate-500">Tổng: 0 tài khoản</span>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-sm">
+                                <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold text-xs uppercase tracking-wider">
+                                    <tr>
+                                        <th class="p-3 text-center w-11">
+                                            <input id="select-all-accounts" type="checkbox" onchange="toggleSelectAllAccounts(this.checked)" class="w-4 h-4 rounded border-slate-300 text-cyan-600 focus:ring-cyan-500 cursor-pointer">
+                                        </th>
+                                        <th class="p-3 text-center w-12">STT</th>
+                                        <th class="p-3">Họ tên đoàn viên</th>
+                                        <th class="p-3">Đơn vị</th>
+                                        <th class="p-3">Chức vụ</th>
+                                        <th class="p-3">Phân quyền</th>
+                                        <th class="p-3 text-center">Thao tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="accounts-tbody" class="divide-y divide-slate-100 text-slate-700"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- ================= MODAL THAY ĐỔI MẬT KHẨU ================= -->
+    <div id="modal-change-password" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center hidden z-50 p-4">
+        <div class="bg-white rounded-xl w-full max-w-md shadow-2xl overflow-hidden">
+            <div class="px-6 py-4 bg-slate-50 border-b flex justify-between items-center">
+                <h3 class="font-bold text-slate-800 text-base flex items-center gap-2">
+                    <i class="fa-solid fa-key text-amber-500"></i> Thay Đổi Mật Khẩu
+                </h3>
+                <button type="button" onclick="closeModal('modal-change-password')" class="text-slate-400 hover:text-slate-600 text-lg"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form onsubmit="submitChangePassword(event)" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Mật khẩu hiện tại *</label>
+                    <input id="old-password" type="password" required placeholder="Nhập mật khẩu hiện tại..." class="w-full border border-slate-300 p-2.5 rounded-lg text-sm focus:ring-2 focus:ring-cyan-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Mật khẩu mới *</label>
+                    <input id="new-password" type="password" required minlength="4" placeholder="Nhập mật khẩu mới..." class="w-full border border-slate-300 p-2.5 rounded-lg text-sm focus:ring-2 focus:ring-cyan-500 focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Xác nhận mật khẩu mới *</label>
+                    <input id="confirm-password" type="password" required minlength="4" placeholder="Nhập lại mật khẩu mới..." class="w-full border border-slate-300 p-2.5 rounded-lg text-sm focus:ring-2 focus:ring-cyan-500 focus:outline-none">
+                </div>
+                <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+                    <button type="button" onclick="closeModal('modal-change-password')" class="px-4 py-2 border border-slate-300 rounded-lg text-sm text-slate-600 hover:bg-slate-100 font-medium">Hủy</button>
+                    <button type="submit" class="px-5 py-2 bg-cyan-600 hover:bg-cyan-700 text-white rounded-lg text-sm font-medium shadow-sm">Cập nhật mật khẩu</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================= MODAL THÊM ĐƠN VỊ / CHỨC VỤ / BAN CHUYÊN MÔN ================= -->
+    <div id="modal-master" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center hidden z-50 p-4">
+        <div class="bg-white rounded-xl w-full max-w-lg shadow-2xl overflow-hidden">
+            <div class="px-6 py-4 bg-slate-50 border-b flex justify-between items-center">
+                <h3 id="modal-master-title" class="font-bold text-slate-800 text-base">Thêm danh mục</h3>
+                <button type="button" onclick="closeModal('modal-master')" class="text-slate-400 hover:text-slate-600 text-lg"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form onsubmit="submitMasterItem(event)" class="p-6 space-y-4">
+                <div>
+                    <label id="label-master-name" class="block text-xs font-bold text-slate-700 uppercase mb-1">Tên *</label>
+                    <input id="input-master-name" type="text" required placeholder="Nhập tên..." class="w-full border border-slate-300 p-2.5 rounded-lg text-sm focus:ring-2 focus:ring-cyan-500 focus:outline-none">
+                </div>
+                <div>
+                    <label id="label-master-extra" class="block text-xs font-bold text-slate-700 uppercase mb-1">Thông tin bổ sung</label>
+                    <input id="input-master-extra-text" type="text" placeholder="Nhập thông tin..." class="w-full border border-slate-300 p-2.5 rounded-lg text-sm focus:ring-2 focus:ring-cyan-500 focus:outline-none">
+                    <select id="input-master-extra-select" class="hidden w-full border border-slate-300 p-2.5 rounded-lg text-sm bg-white focus:ring-2 focus:ring-cyan-500 focus:outline-none"></select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Ghi chú</label>
+                    <input id="input-master-note" type="text" placeholder="Ghi chú thêm..." class="w-full border border-slate-300 p-2.5 rounded-lg text-sm focus:ring-2 focus:ring-cyan-500 focus:outline-none">
+                </div>
+                <div class="flex justify-end gap-2 pt-4 border-t border-slate-100">
+                    <button type="button" onclick="closeModal('modal-master')" class="px-4 py-2 border border-slate-300 rounded-lg text-sm text-slate-600 hover:bg-slate-100 font-medium">Hủy</button>
+                    <button type="submit" class="px-5 py-2 bg-cyan-600 hover:bg-cyan-700 text-white rounded-lg text-sm font-medium shadow-sm">Lưu lại</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================= MODAL FORM TẠO TÀI KHOẢN ================= -->
+    <div id="modal-account" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center hidden z-50 p-4">
+        <div class="bg-white rounded-xl w-full max-w-2xl shadow-2xl overflow-hidden">
+            <div class="px-6 py-4 bg-slate-50 border-b flex justify-between items-center">
+                <h3 class="font-bold text-slate-800 text-base flex items-center gap-2">
+                    <i class="fa-solid fa-user-plus text-cyan-600"></i> Tạo Tài Khoản Mới
+                </h3>
+                <button type="button" onclick="closeModal('modal-account')" class="text-slate-400 hover:text-slate-600 text-lg"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            
+            <form onsubmit="submitAccount(event)" class="p-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Họ và tên *</label>
+                        <input id="acc-name" type="text" required placeholder="Họ tên..." class="w-full border border-slate-300 p-2.5 rounded-lg text-sm focus:ring-2 focus:ring-cyan-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Tên đăng nhập *</label>
+                        <input id="acc-username" type="text" required placeholder="username..." class="w-full border border-slate-300 p-2.5 rounded-lg text-sm focus:ring-2 focus:ring-cyan-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Mật khẩu *</label>
+                        <input id="acc-password" type="password" value="123456" class="w-full border border-slate-300 p-2.5 rounded-lg text-sm focus:ring-2 focus:ring-cyan-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Đơn vị / Lớp *</label>
+                        <select id="acc-unit" class="w-full border border-slate-300 p-2.5 rounded-lg text-sm focus:ring-2 focus:ring-cyan-500 focus:outline-none"></select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Chức vụ *</label>
+                        <select id="acc-role" class="w-full border border-slate-300 p-2.5 rounded-lg text-sm focus:ring-2 focus:ring-cyan-500 focus:outline-none"></select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Phân quyền *</label>
+                        <select id="acc-permission" class="w-full border border-slate-300 p-2.5 rounded-lg text-sm focus:ring-2 focus:ring-cyan-500 focus:outline-none">
+                            <option value="Đoàn viên">Đoàn viên</option>
+                            <option value="Người đăng">Người đăng</option>
+                            <option value="Người duyệt">Người duyệt</option>
+                            <option value="Quản trị viên">Quản trị viên</option>
+                        </select>
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Ban chuyên môn (Không bắt buộc)</label>
+                        <select id="acc-board" class="w-full border border-slate-300 p-2.5 rounded-lg text-sm bg-slate-50 focus:ring-2 focus:ring-cyan-500 focus:outline-none"></select>
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-2 mt-6 pt-4 border-t border-slate-100">
+                    <button type="button" onclick="closeModal('modal-account')" class="px-4 py-2 border border-slate-300 rounded-lg text-sm text-slate-600 hover:bg-slate-100 font-medium">Hủy</button>
+                    <button type="submit" class="px-5 py-2 bg-cyan-600 hover:bg-cyan-700 text-white rounded-lg text-sm font-medium shadow-sm">+ Tạo tài khoản</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================= MODAL FORM THÊM HOẠT ĐỘNG (2 TAB) ================= -->
+    <div id="modal-activity" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center hidden z-50 p-4">
+        <div class="bg-white rounded-xl w-full max-w-3xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+            <div class="px-6 py-4 bg-slate-50 border-b flex justify-between items-center shrink-0">
+                <h3 id="modal-activity-title" class="font-bold text-slate-800 text-base flex items-center gap-2">
+                    <i class="fa-regular fa-calendar-plus text-indigo-600"></i> Thêm Hoạt Động Mới
+                </h3>
+                <button type="button" onclick="closeModal('modal-activity')" class="text-slate-400 hover:text-slate-600 text-lg"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <div class="px-6 pt-3 border-b border-slate-200 bg-slate-50/60 flex gap-2 shrink-0">
+                <button type="button" id="modal-tab-thuongky" onclick="switchActivityModalTab('Hoạt động thường kỳ')" class="px-4 py-2 rounded-t-lg text-xs font-bold bg-white text-indigo-700 border-t border-x border-slate-200 cursor-pointer">
+                    Hoạt động thường kỳ
+                </button>
+                <button type="button" id="modal-tab-namhoc" onclick="switchActivityModalTab('Hoạt động năm học')" class="px-4 py-2 rounded-t-lg text-xs font-semibold text-slate-600 hover:text-slate-900 cursor-pointer">
+                    Hoạt động năm học
+                </button>
+            </div>
+            
+            <div class="p-6 overflow-y-auto">
+                <input id="act-edit-id" type="hidden">
+
+                <!-- TAB 1: HOẠT ĐỘNG THƯỜNG KỲ (Chỉ Bí thư, Phó Bí thư, Quản trị viên) -->
+                <div id="regular-activity-permission-note" class="hidden mb-4 p-3 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-700 font-medium">
+                    Chỉ tài khoản có chức vụ <strong>Bí thư</strong>, <strong>Phó Bí thư</strong> hoặc quyền <strong>Quản trị viên</strong> mới được thêm hoạt động thường kỳ.
+                </div>
+
+                <form id="form-act-thuongky" onsubmit="submitRegularActivity(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Chủ đề hoạt động *</label>
+                        <input id="reg-act-topic" type="text" required placeholder="VD: Tuổi trẻ Cao đẳng Tiền Giang xung kích tình nguyện..." class="w-full border border-slate-300 p-2.5 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                    </div>
+
+                    <div class="flex items-center justify-between pt-1">
+                        <label class="block text-xs font-bold text-slate-700 uppercase">Các hoạt động nhỏ bên trong chủ đề *</label>
+                        <button type="button" onclick="addSubTaskRow()" class="px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid fa-plus"></i> Thêm hoạt động nhỏ
+                        </button>
+                    </div>
+
+                    <div id="subtasks-container" class="space-y-3"></div>
+
+                    <div class="flex justify-end gap-2 pt-4 border-t border-slate-100">
+                        <button type="button" onclick="closeModal('modal-activity')" class="px-4 py-2 border border-slate-300 rounded-lg text-sm text-slate-600 hover:bg-slate-100 font-medium">Hủy</button>
+                        <button type="submit" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-medium shadow-sm cursor-pointer">Gửi duyệt</button>
+                    </div>
+                </form>
+
+                <!-- TAB 2: HOẠT ĐỘNG NĂM HỌC -->
+                <form id="form-act-namhoc" onsubmit="submitActivity(event)" class="hidden space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Tên hoạt động *</label>
+                        <input id="act-title" type="text" required placeholder="Nhập tên hoạt động..." class="w-full border border-slate-300 p-2.5 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Nội dung *</label>
+                        <textarea id="act-content" required placeholder="Nhập nội dung hoạt động..." class="w-full border border-slate-300 p-2.5 rounded-lg text-sm h-20 focus:ring-2 focus:ring-indigo-500 focus:outline-none"></textarea>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Thời gian tổ chức (Chọn ngày) *</label>
+                            <input id="act-date" type="date" required class="w-full border border-slate-300 p-2.5 rounded-lg text-sm bg-white focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Người phụ trách (Trưởng ban chuyên môn) *</label>
+                            <select id="act-leader" required class="w-full border border-slate-300 p-2.5 rounded-lg text-sm bg-white focus:ring-2 focus:ring-indigo-500 focus:outline-none"></select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Thời gian đăng ký: Từ giờ - ngày *</label>
+                            <input id="act-reg-from" type="datetime-local" required class="w-full border border-slate-300 p-2.5 rounded-lg text-sm bg-white focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Thời gian đăng ký: Đến giờ - ngày *</label>
+                            <input id="act-reg-to" type="datetime-local" required class="w-full border border-slate-300 p-2.5 rounded-lg text-sm bg-white focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Địa điểm *</label>
+                        <input id="act-location" type="text" required placeholder="VD: Sân trường / Hội trường A" class="w-full border border-slate-300 p-2.5 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Đơn vị phối hợp (Không bắt buộc)</label>
+                        <input id="act-partner" type="text" placeholder="Có thể gõ đơn vị phối hợp hoặc để trống..." class="w-full border border-slate-300 p-2.5 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Nội dung kế hoạch / công văn</label>
+                        <textarea id="act-plan-doc" placeholder="Nhập nội dung kế hoạch, số công văn hoặc trích yếu..." class="w-full border border-slate-300 p-2.5 rounded-lg text-sm h-24 focus:ring-2 focus:ring-indigo-500 focus:outline-none"></textarea>
+                    </div>
+
+                    <div class="flex justify-end gap-2 pt-4 border-t border-slate-100">
+                        <button type="button" onclick="closeModal('modal-activity')" class="px-4 py-2 border border-slate-300 rounded-lg text-sm text-slate-600 hover:bg-slate-100 font-medium">Hủy</button>
+                        <button type="submit" id="btn-submit-activity" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-medium shadow-sm">Gửi duyệt hoạt động</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL LÝ DO YÊU CẦU BỔ SUNG ================= -->
+    <div id="modal-request-revision" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center hidden z-50 p-4">
+        <div class="bg-white rounded-xl w-full max-w-md shadow-2xl overflow-hidden">
+            <div class="px-6 py-4 bg-slate-50 border-b flex justify-between items-center">
+                <h3 class="font-bold text-slate-800 text-base flex items-center gap-2">
+                    <i class="fa-solid fa-comment-dots text-rose-600"></i> Lý Do Yêu Cầu Bổ Sung
+                </h3>
+                <button type="button" onclick="closeModal('modal-request-revision')" class="text-slate-400 hover:text-slate-600 text-lg"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <form onsubmit="submitRevisionReason(event)" class="p-6 space-y-4">
+                <input id="rev-activity-id" type="hidden">
+                <input id="rev-subtask-id" type="hidden">
+
+                <div class="p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs">
+                    <span class="font-bold text-slate-700">Nhiệm vụ:</span> <span id="rev-task-label" class="font-semibold text-slate-900"></span>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Nhập lý do yêu cầu bổ sung *</label>
+                    <textarea id="rev-reason-input" required placeholder="VD: Cần bổ sung ảnh chụp rõ số lượng đoàn viên tham gia hoặc link bài đăng công khai..." class="w-full border border-slate-300 p-2.5 rounded-lg text-sm h-24 focus:ring-2 focus:ring-rose-500 focus:outline-none"></textarea>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+                    <button type="button" onclick="closeModal('modal-request-revision')" class="px-4 py-2 border border-slate-300 rounded-lg text-sm text-slate-600 hover:bg-slate-100 font-medium">Hủy</button>
+                    <button type="submit" class="px-5 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-sm font-semibold shadow-sm cursor-pointer">
+                        Gửi yêu cầu bổ sung
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================= MODAL NỘP MINH CHỨNG ================= -->
+    <div id="modal-submit-evidence" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center hidden z-50 p-4">
+        <div class="bg-white rounded-xl w-full max-w-lg shadow-2xl overflow-hidden">
+            <div class="px-6 py-4 bg-slate-50 border-b flex justify-between items-center">
+                <h3 class="font-bold text-slate-800 text-base flex items-center gap-2">
+                    <i class="fa-solid fa-file-circle-check text-indigo-600"></i> Nộp Minh Chứng Hoạt Động
+                </h3>
+                <button type="button" onclick="closeModal('modal-submit-evidence')" class="text-slate-400 hover:text-slate-600 text-lg"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <form onsubmit="submitEvidenceForm(event)" class="p-6 space-y-4">
+                <input id="ev-activity-id" type="hidden">
+                <input id="ev-subtask-id" type="hidden">
+
+                <div class="p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs space-y-1">
+                    <div><span class="font-bold text-slate-700">Chủ đề:</span> <span id="ev-topic-label"></span></div>
+                    <div><span class="font-bold text-slate-700">Nhiệm vụ / Ban chủ trì:</span> <span id="ev-task-label" class="font-semibold text-indigo-700"></span></div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Nội dung minh chứng *</label>
+                    <textarea id="ev-content" required placeholder="Mô tả kết quả thực hiện, số lượng đoàn viên tham gia, hình ảnh..." class="w-full border border-slate-300 p-2.5 rounded-lg text-sm h-24 focus:ring-2 focus:ring-indigo-500 focus:outline-none"></textarea>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Link minh chứng (Link bài đăng FB) *</label>
+                    <input id="ev-fb-link" type="url" required placeholder="https://www.facebook.com/..." class="w-full border border-slate-300 p-2.5 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Link khác (Không bắt buộc)</label>
+                    <input id="ev-other-link" type="url" placeholder="https://drive.google.com/... (có thể để trống)" class="w-full border border-slate-300 p-2.5 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                </div>
+
+                <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+                    <button type="button" onclick="closeModal('modal-submit-evidence')" class="px-4 py-2 border border-slate-300 rounded-lg text-sm text-slate-600 hover:bg-slate-100 font-medium">Hủy</button>
+                    <button type="submit" class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-semibold shadow-sm cursor-pointer">
+                        Nộp
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ================= MODAL XEM CHI TIẾT HOẠT ĐỘNG ================= -->
+    <div id="modal-activity-detail" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center hidden z-50 p-4">
+        <div class="bg-white rounded-xl w-full max-w-3xl shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+            <div class="px-6 py-4 bg-slate-50 border-b flex justify-between items-center shrink-0">
+                <h3 id="detail-act-title" class="font-bold text-slate-800 text-base">Chi tiết hoạt động</h3>
+                <button type="button" onclick="closeModal('modal-activity-detail')" class="text-slate-400 hover:text-slate-600 text-lg"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="detail-act-body" class="p-6 space-y-4 overflow-y-auto text-sm"></div>
+        </div>
+    </div>
+
+    <script>
+        const MASTER_CONFIG = {
+            units: {
+                title: '1. Đơn vị',
+                addText: '+ Thêm đơn vị',
+                nameLabel: 'Tên đơn vị *',
+                extraLabel: 'Mã đơn vị',
+                extraPlaceholder: 'VD: BCH, BTV, CNT26A1',
+                extraField: 'code',
+                colExtra: 'Mã đơn vị',
+                useMemberDropdown: false,
+                api: '/api/units'
+            },
+            positions: {
+                title: '2. Chức vụ',
+                addText: '+ Thêm chức vụ',
+                nameLabel: 'Tên chức vụ *',
+                extraLabel: 'Cấp quản lý',
+                extraPlaceholder: 'VD: Ban Chấp Hành / Chi đoàn',
+                extraField: 'level',
+                colExtra: 'Cấp quản lý',
+                useMemberDropdown: false,
+                api: '/api/positions'
+            },
+            boards: {
+                title: '3. Ban chuyên môn',
+                addText: '+ Thêm ban chuyên môn',
+                nameLabel: 'Tên ban chuyên môn *',
+                extraLabel: 'Trưởng ban / Phụ trách',
+                extraPlaceholder: '',
+                extraField: 'head',
+                colExtra: 'Trưởng ban',
+                useMemberDropdown: true,
+                api: '/api/sub-committees'
+            }
+        };
+
+        let state = {
+            currentAccountId: null,
+            currentRole: 'Đoàn viên',
+            sidebarCollapsed: false,
+            currentMasterType: 'boards',
+            currentRegisterTab: 'Hoạt động thường kỳ',
+            activityListFilter: 'Hoạt động thường kỳ',
+            selectedAccountIds: [],
+            accounts: [],
+            units: [],
+            positions: [],
+            boards: [],
+            activities: []
+        };
+
+        function getCurrentAccount() {
+            return state.accounts.find(a => Number(a.id) === Number(state.currentAccountId)) || null;
+        }
+
+        function canCreateRegularActivity() {
+            const acc = getCurrentAccount();
+            if (!acc) return false;
+            if (state.currentRole === 'Quản trị viên') return true;
+            const roleText = String(acc.role || '').toLowerCase();
+            return roleText.includes('bí thư') || roleText.includes('phó bí thư');
+        }
+
+        function isSecretaryAccount() {
+            const acc = getCurrentAccount();
+            if (!acc) return false;
+            const roleText = String(acc.role || '').toLowerCase();
+            return roleText.includes('bí thư') || state.currentRole === 'Quản trị viên';
+        }
+
+        function getAccountBoardName(acc) {
+            if (!acc) return '';
+            if (acc.subCommittee) return String(acc.subCommittee).trim();
+            const matchedBoard = state.boards.find(b => {
+                const head = String(b.head || '').toLowerCase();
+                return head && (head.includes(String(acc.name || '').toLowerCase()) || (acc.username && head.includes(String(acc.username).toLowerCase())));
+            });
+            return matchedBoard ? String(matchedBoard.name).trim() : '';
+        }
+
+        function canUserSubmitBoardTask(boardName) {
+            const acc = getCurrentAccount();
+            if (!acc || !boardName) return false;
+            const accBoard = getAccountBoardName(acc);
+            if (!accBoard) return false;
+            return accBoard.toLowerCase() === String(boardName).trim().toLowerCase();
+        }
+
+        function isActivityExpired(act) {
+            const now = new Date();
+            if (act.date) {
+                const actDateEnd = new Date(act.date + 'T23:59:59');
+                if (now > actDateEnd) return true;
+            }
+            if (act.regTo) {
+                const regEnd = new Date(act.regTo);
+                if (now > regEnd) return true;
+            }
+            return false;
+        }
+
+        function updateHeaderUserInfo() {
+            const acc = getCurrentAccount();
+            if (!acc) {
+                document.getElementById('header-user-name').textContent = 'Chưa đăng nhập';
+                document.getElementById('header-user-role').textContent = '';
+                document.getElementById('header-avatar').textContent = '—';
+                document.getElementById('sidebar-user-name').textContent = 'Chưa đăng nhập';
+                document.getElementById('sidebar-user-role').textContent = '';
+                document.getElementById('sidebar-avatar').textContent = '—';
+                return;
+            }
+
+            state.currentRole = acc.permission || 'Đoàn viên';
+
+            const initial = (acc.name || 'U').trim().charAt(0).toUpperCase();
+            document.getElementById('header-user-name').textContent = acc.name;
+            document.getElementById('header-user-role').textContent = `${acc.role || ''} (${state.currentRole})`;
+            document.getElementById('header-avatar').textContent = initial;
+
+            document.getElementById('sidebar-user-name').textContent = acc.name;
+            document.getElementById('sidebar-user-role').textContent = `${acc.role || ''} (${state.currentRole})`;
+            document.getElementById('sidebar-avatar').textContent = initial;
+        }
+
+        function renderBoardNotificationBanner() {
+            const banner = document.getElementById('board-notification-banner');
+            const textEl = document.getElementById('board-notification-text');
+            const acc = getCurrentAccount();
+            if (!banner || !textEl || !acc) return;
+
+            const accBoard = getAccountBoardName(acc);
+            if (!accBoard) {
+                banner.classList.add('hidden');
+                return;
+            }
+
+            const assignedTasks = [];
+            state.activities.forEach(act => {
+                if (act.status === 'Đã duyệt' && act.category === 'Hoạt động thường kỳ' && Array.isArray(act.subTasks)) {
+                    act.subTasks.forEach(t => {
+                        if (String(t.board || '').toLowerCase() === accBoard.toLowerCase()) {
+                            assignedTasks.push({ topic: act.title, task: t });
+                        }
+                    });
+                }
+            });
+
+            if (!assignedTasks.length) {
+                banner.classList.add('hidden');
+                return;
+            }
+
+            const pendingEvCount = assignedTasks.filter(x => !x.task.evidence).length;
+            textEl.textContent = `Ban "${accBoard}" có ${assignedTasks.length} nhiệm vụ hoạt động thường kỳ được phân công (${pendingEvCount} nhiệm vụ chưa nộp minh chứng).`;
+            banner.classList.remove('hidden');
+        }
+
+        function applyRolePermissionsUI() {
+            const isAdmin = state.currentRole === 'Quản trị viên';
+            const isPoster = state.currentRole === 'Người đăng' || isAdmin;
+
+            const groupAccounts = document.getElementById('menu-group-taikhoan');
+            if (groupAccounts) {
+                if (isAdmin) groupAccounts.classList.remove('hidden');
+                else groupAccounts.classList.add('hidden');
+            }
+
+            const groupRegisterAct = document.getElementById('menu-group-danghoatdong');
+            if (groupRegisterAct) {
+                if (isPoster) groupRegisterAct.classList.remove('hidden');
+                else groupRegisterAct.classList.add('hidden');
+            }
+
+            const cardAccounts = document.getElementById('card-stat-accounts');
+            const cardUnits = document.getElementById('card-stat-units');
+            if (cardAccounts && cardUnits) {
+                if (isAdmin) {
+                    cardAccounts.classList.remove('hidden');
+                    cardUnits.classList.remove('hidden');
+                } else {
+                    cardAccounts.classList.add('hidden');
+                    cardUnits.classList.add('hidden');
+                }
+            }
+
+            const addActBtn = document.getElementById('btn-open-add-activity');
+            if (addActBtn) {
+                addActBtn.disabled = !isPoster;
+            }
+
+            const banner = document.getElementById('role-permission-banner');
+            if (banner) {
+                if (state.currentRole === 'Người đăng') {
+                    banner.className = 'mx-4 mt-4 p-3 rounded-lg bg-indigo-50 border border-indigo-200 text-xs text-indigo-800';
+                    banner.innerHTML = 'Bạn đang ở quyền <strong>Người đăng</strong>: Có thể tạo hoạt động năm học. Hoạt động thường kỳ chỉ dành cho <strong>Bí thư</strong>, <strong>Phó Bí thư</strong> và <strong>Quản trị viên</strong>.';
+                } else if (state.currentRole === 'Người duyệt') {
+                    banner.className = 'mx-4 mt-4 p-3 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-800';
+                    banner.innerHTML = 'Bạn đang ở quyền <strong>Người duyệt</strong>: Có thể duyệt/từ chối hoạt động chờ duyệt và phê duyệt minh chứng nộp lên.';
+                } else if (state.currentRole === 'Quản trị viên') {
+                    banner.className = 'mx-4 mt-4 p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-800';
+                    banner.innerHTML = 'Bạn đang ở quyền <strong>Quản trị viên</strong>: Toàn quyền quản lý tài khoản, duyệt hoạt động, nộp/phê duyệt minh chứng.';
+                } else {
+                    banner.className = 'mx-4 mt-4 p-3 rounded-lg bg-slate-100 border border-slate-200 text-xs text-slate-700';
+                    banner.innerHTML = 'Bạn đang ở quyền <strong>Đoàn viên</strong>: Xem hoạt động và nộp minh chứng nếu thuộc Ban chủ trì được phân công.';
+                }
+            }
+
+            renderBoardNotificationBanner();
+        }
+
+        function toggleProfileDropdown(event) {
+            event.stopPropagation();
+            const dd = document.getElementById('profile-dropdown');
+            dd.classList.toggle('hidden');
+        }
+
+        document.addEventListener('click', () => {
+            const dd = document.getElementById('profile-dropdown');
+            if (dd && !dd.classList.contains('hidden')) {
+                dd.classList.add('hidden');
+            }
+        });
+
+        function openChangePasswordModal() {
+            document.getElementById('profile-dropdown').classList.add('hidden');
+            document.getElementById('old-password').value = '';
+            document.getElementById('new-password').value = '';
+            document.getElementById('confirm-password').value = '';
+            openModal('modal-change-password');
+        }
+
+        function submitChangePassword(e) {
+            e.preventDefault();
+            const acc = getCurrentAccount();
+            if (!acc) return;
+
+            const oldPass = document.getElementById('old-password').value;
+            const newPass = document.getElementById('new-password').value;
+            const confirmPass = document.getElementById('confirm-password').value;
+
+            const currentStoredPass = acc.password || '123456';
+            if (oldPass !== currentStoredPass) {
+                alert('Mật khẩu hiện tại không đúng.');
+                return;
+            }
+            if (newPass !== confirmPass) {
+                alert('Xác nhận mật khẩu mới không khớp.');
+                return;
+            }
+
+            acc.password = newPass;
+            closeModal('modal-change-password');
+            alert('Đã thay đổi mật khẩu thành công.');
+        }
+
+        function logoutImmediately() {
+            document.getElementById('profile-dropdown').classList.add('hidden');
+            state.currentAccountId = null;
+            updateHeaderUserInfo();
+            document.getElementById('app-shell').classList.add('hidden');
+            document.getElementById('screen-login').classList.remove('hidden');
+            document.getElementById('login-username').value = '';
+            document.getElementById('login-password').value = '';
+            document.getElementById('login-error-msg').classList.add('hidden');
+
+            const helper = document.getElementById('empty-account-helper');
+            if (!state.accounts.length) helper.classList.remove('hidden');
+            else helper.classList.add('hidden');
+        }
+
+        function submitLogin(e) {
+            e.preventDefault();
+            const usernameInput = document.getElementById('login-username').value.trim().replace(/^@/, '').toLowerCase();
+            const passwordInput = document.getElementById('login-password').value;
+            const errorMsg = document.getElementById('login-error-msg');
+
+            const found = state.accounts.find(a =>
+                String(a.username || '').replace(/^@/, '').toLowerCase() === usernameInput &&
+                String(a.password || '123456') === passwordInput
+            );
+
+            if (!found) {
+                errorMsg.textContent = 'Tên đăng nhập hoặc mật khẩu không chính xác.';
+                errorMsg.classList.remove('hidden');
+                return;
+            }
+
+            errorMsg.classList.add('hidden');
+            state.currentAccountId = found.id;
+            state.currentRole = found.permission || 'Đoàn viên';
+            document.getElementById('screen-login').classList.add('hidden');
+            document.getElementById('app-shell').classList.remove('hidden');
+
+            updateHeaderUserInfo();
+            applyRolePermissionsUI();
+            showActivityList('Hoạt động thường kỳ');
+        }
+
+        function createFirstAdminAccount() {
+            const firstAdmin = {
+                id: Date.now(),
+                name: 'Quản trị hệ thống',
+                username: 'admin',
+                password: '123',
+                unit: 'Ban Chấp Hành',
+                className: 'Ban Chấp Hành',
+                role: 'Quản trị viên',
+                permission: 'Quản trị viên',
+                subCommittee: ''
+            };
+            state.accounts.push(firstAdmin);
+            state.currentAccountId = firstAdmin.id;
+            state.currentRole = firstAdmin.permission;
+            updateSummaryStats();
+            refreshBoardHeadDropdown();
+            renderAccounts();
+            document.getElementById('screen-login').classList.add('hidden');
+            document.getElementById('app-shell').classList.remove('hidden');
+            updateHeaderUserInfo();
+            applyRolePermissionsUI();
+            showActivityList('Hoạt động thường kỳ');
+        }
+
+        function toggleSidebarCollapse() {
+            state.sidebarCollapsed = !state.sidebarCollapsed;
+            const aside = document.getElementById('sidebar-aside');
+            const icon = document.getElementById('icon-sidebar-toggle');
+            const texts = document.querySelectorAll('.sidebar-text');
+            const submenus = document.querySelectorAll('.sidebar-submenu');
+
+            if (state.sidebarCollapsed) {
+                aside.classList.remove('w-64');
+                aside.classList.add('w-20');
+                icon.className = 'fa-solid fa-angles-right text-xs';
+                texts.forEach(el => el.classList.add('hidden'));
+                submenus.forEach(el => {
+                    el.classList.remove('block');
+                    el.classList.add('hidden');
+                });
+            } else {
+                aside.classList.remove('w-20');
+                aside.classList.add('w-64');
+                icon.className = 'fa-solid fa-angles-left text-xs';
+                texts.forEach(el => el.classList.remove('hidden'));
+            }
+        }
+
+        function collapseAllSubmenusExcept(keepMenuId = null) {
+            const configs = [
+                { menuId: 'menu-taikhoan', iconId: 'icon-taikhoan' }
+            ];
+
+            configs.forEach(({ menuId, iconId }) => {
+                if (menuId === keepMenuId) return;
+                const m = document.getElementById(menuId);
+                const ic = document.getElementById(iconId);
+                if (m) {
+                    m.classList.remove('block');
+                    m.classList.add('hidden');
+                }
+                if (ic) {
+                    ic.className = 'sidebar-text fa-solid fa-chevron-down text-xs text-slate-400 transition-transform duration-200 shrink-0';
+                }
+            });
+        }
+
+        function toggleExclusiveSubmenu(menuId, iconId, forceOpen = false) {
+            if (state.sidebarCollapsed) {
+                toggleSidebarCollapse();
+                forceOpen = true;
+            }
+
+            const menu = document.getElementById(menuId);
+            const icon = document.getElementById(iconId);
+            const shouldOpen = forceOpen ? true : menu.classList.contains('hidden');
+
+            collapseAllSubmenusExcept(shouldOpen ? menuId : null);
+
+            if (shouldOpen) {
+                menu.classList.remove('hidden');
+                menu.classList.add('block');
+                if (icon) icon.className = 'sidebar-text fa-solid fa-chevron-up text-xs text-slate-200 transition-transform duration-200 shrink-0';
+            } else {
+                menu.classList.remove('block');
+                menu.classList.add('hidden');
+                if (icon) icon.className = 'sidebar-text fa-solid fa-chevron-down text-xs text-slate-400 transition-transform duration-200 shrink-0';
+            }
+        }
+
+        function setActiveMainNav(navId) {
+            const ids = ['nav-danhsachhoatdong', 'nav-danghoatdong', 'nav-taikhoan'];
+            ids.forEach(id => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                if (id === navId) {
+                    el.className = 'w-full flex items-center justify-between p-3 bg-cyan-700 text-white rounded transition text-left cursor-pointer';
+                } else {
+                    el.className = 'w-full flex items-center justify-between p-3 rounded hover:bg-slate-800 transition text-left cursor-pointer';
+                }
+            });
+        }
+
+        async function loadInitialData() {
+            try {
+                const [accRes, unitRes, posRes, boardRes, actRes] = await Promise.all([
+                    fetch('/api/accounts'),
+                    fetch('/api/units'),
+                    fetch('/api/positions'),
+                    fetch('/api/sub-committees'),
+                    fetch('/api/activities')
+                ]);
+                if (accRes.ok) {
+                    const serverAccs = await accRes.json();
+                    if (Array.isArray(serverAccs)) {
+                        state.accounts = serverAccs.map(a => ({
+                            ...a,
+                            password: a.password || '123456',
+                            className: a.className || a.unit || ''
+                        }));
+                    }
+                }
+                if (unitRes.ok) {
+                    const u = await unitRes.json();
+                    if (Array.isArray(u)) state.units = u;
+                }
+                if (posRes.ok) {
+                    const p = await posRes.json();
+                    if (Array.isArray(p)) state.positions = p;
+                }
+                if (boardRes.ok) {
+                    const b = await boardRes.json();
+                    if (Array.isArray(b)) state.boards = b;
+                }
+                if (actRes.ok) {
+                    const serverActs = await actRes.json();
+                    if (Array.isArray(serverActs)) {
+                        state.activities = serverActs.map(a => ({
+                            ...a,
+                            status: a.status || 'Chờ duyệt',
+                            registrations: Array.isArray(a.registrations) ? a.registrations : [],
+                            subTasks: Array.isArray(a.subTasks) ? a.subTasks : []
+                        }));
+                    }
+                }
+            } catch (err) {}
+
+            updateSummaryStats();
+            refreshAccountSelectOptions();
+            refreshBoardHeadDropdown();
+            refreshActivityLeaderDropdown();
+
+            const helper = document.getElementById('empty-account-helper');
+            if (!state.accounts.length) helper.classList.remove('hidden');
+            else helper.classList.add('hidden');
+        }
+
+        function canCreateActivity() {
+            return state.currentRole === 'Người đăng' || state.currentRole === 'Quản trị viên';
+        }
+
+        function canApproveActivity() {
+            return state.currentRole === 'Người duyệt' || state.currentRole === 'Quản trị viên' || isSecretaryAccount();
+        }
+
+        function canViewRegistrantDetails() {
+            return state.currentRole !== 'Đoàn viên';
+        }
+
+        function formatDateOnly(dateStr) {
+            if (!dateStr) return 'Chưa chọn ngày';
+            const parts = String(dateStr).split('-');
+            if (parts.length === 3) return `${parts[2]}/${parts[1]}/${parts[0]}`;
+            return dateStr;
+        }
+
+        function formatDateTimeRange(fromStr, toStr) {
+            const fmt = (val) => {
+                if (!val) return '';
+                const [d, t] = String(val).split('T');
+                const dateFormatted = formatDateOnly(d);
+                return t ? `${t.slice(0, 5)} ${dateFormatted}` : dateFormatted;
+            };
+            const f = fmt(fromStr);
+            const t = fmt(toStr);
+            if (!f && !t) return 'Chưa thiết lập';
+            return `${f || '...'} → ${t || '...'}`;
+        }
+
+        function updateSummaryStats() {
+            const activeCount = state.activities.filter(a => a.status === 'Đã duyệt' && !isActivityExpired(a)).length;
+            const pendingCount = state.activities.filter(a => a.status === 'Chờ duyệt').length;
+            const approvedCount = state.activities.filter(a => a.status === 'Đã duyệt').length;
+
+            document.getElementById('stat-total-accounts').textContent = state.accounts.length;
+            document.getElementById('stat-total-units').textContent = state.units.length;
+            document.getElementById('stat-approved-activities').textContent = activeCount;
+            document.getElementById('stat-pending-activities').textContent = pendingCount;
+            document.getElementById('badge-pending-count').textContent = pendingCount;
+            document.getElementById('badge-approved-count').textContent = approvedCount;
+        }
+
+        function getBoardLeadersList() {
+            const leaders = state.boards.map(b => (b.head || '').trim()).filter(Boolean);
+            return Array.from(new Set(leaders));
+        }
+
+        function refreshActivityLeaderDropdown(selectedValue = '') {
+            const select = document.getElementById('act-leader');
+            if (!select) return;
+
+            const leaders = getBoardLeadersList();
+            if (!leaders.length) {
+                select.innerHTML = `<option value="">-- Chưa có trưởng ban chuyên môn --</option>`;
+                return;
+            }
+
+            const options = ['<option value="">-- Chọn trưởng ban chuyên môn phụ trách --</option>'];
+            leaders.forEach(leader => {
+                const selected = selectedValue === leader ? 'selected' : '';
+                options.push(`<option value="${escapeHtml(leader)}" ${selected}>${escapeHtml(leader)}</option>`);
+            });
+            select.innerHTML = options.join('');
+        }
+
+        function refreshBoardHeadDropdown() {
+            const select = document.getElementById('input-master-extra-select');
+            if (!select) return;
+
+            const options = ['<option value="">-- Chọn trưởng ban / phụ trách --</option>'];
+            state.accounts.forEach(acc => {
+                const cleanUser = (acc.username || '').replace(/^@/, '');
+                const label = cleanUser ? `${acc.name} (@${cleanUser})` : acc.name;
+                options.push(`<option value="${escapeHtml(label)}">${escapeHtml(label)}</option>`);
+            });
+            select.innerHTML = options.join('');
+        }
+
+        function getBoardsSelectHtml(selectedBoard = '') {
+            const opts = ['<option value="">-- Chọn ban chủ trì --</option>'];
+            state.boards.forEach(b => {
+                const sel = b.name === selectedBoard ? 'selected' : '';
+                opts.push(`<option value="${escapeHtml(b.name)}" ${sel}>${escapeHtml(b.name)}</option>`);
+            });
+            return opts.join('');
+        }
+
+        function hideAllMainSections() {
+            document.getElementById('section-accounts').classList.add('hidden');
+            document.getElementById('section-master').classList.add('hidden');
+            document.getElementById('section-register-activity').classList.add('hidden');
+            document.getElementById('section-activity-list').classList.add('hidden');
+        }
+
+        function clearSubnavHighlight() {
+            ['units', 'positions', 'boards'].forEach(key => {
+                const el = document.getElementById(`subnav-${key}`);
+                if (el) el.classList.remove('bg-slate-800', 'text-cyan-300', 'font-semibold');
+            });
+        }
+
+        function openAccountsSection(toggle = false) {
+            if (state.currentRole !== 'Quản trị viên') return;
+            setActiveMainNav('nav-taikhoan');
+            if (toggle) toggleExclusiveSubmenu('menu-taikhoan', 'icon-taikhoan');
+            else toggleExclusiveSubmenu('menu-taikhoan', 'icon-taikhoan', true);
+
+            hideAllMainSections();
+            clearSubnavHighlight();
+            document.getElementById('section-accounts').classList.remove('hidden');
+            renderAccounts();
+        }
+
+        function selectMasterSection(type) {
+            if (state.currentRole !== 'Quản trị viên') return;
+            setActiveMainNav('nav-taikhoan');
+            state.currentMasterType = type;
+            toggleExclusiveSubmenu('menu-taikhoan', 'icon-taikhoan', true);
+            hideAllMainSections();
+            clearSubnavHighlight();
+
+            const activeSub = document.getElementById(`subnav-${type}`);
+            if (activeSub) activeSub.classList.add('bg-slate-800', 'text-cyan-300', 'font-semibold');
+
+            document.getElementById('section-master').classList.remove('hidden');
+            renderMasterTable();
+        }
+
+        function openRegisterActivitySection(tabName = 'Hoạt động thường kỳ') {
+            setActiveMainNav('nav-danghoatdong');
+            collapseAllSubmenusExcept(null);
+
+            state.currentRegisterTab = tabName;
+            hideAllMainSections();
+            clearSubnavHighlight();
+            document.getElementById('section-register-activity').classList.remove('hidden');
+            applyRolePermissionsUI();
+            renderRegisterActivities();
+        }
+
+        function switchRegisterTab(tabName) {
+            state.currentRegisterTab = tabName;
+            updateTabStyles();
+            renderRegisterActivities();
+        }
+
+        function updateTabStyles() {
+            const tabs = {
+                'Hoạt động thường kỳ': 'tab-reg-thuongky',
+                'Hoạt động năm học': 'tab-reg-namhoc',
+                'Chờ duyệt': 'tab-reg-choduyet',
+                'Đã duyệt': 'tab-reg-daduyet'
+            };
+
+            Object.entries(tabs).forEach(([key, id]) => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                if (state.currentRegisterTab === key) {
+                    el.className = 'px-4 py-2 rounded-t-lg text-sm font-semibold bg-white text-indigo-700 border-t border-x border-slate-200 cursor-pointer';
+                } else if (key === 'Chờ duyệt') {
+                    el.className = 'px-4 py-2 rounded-t-lg text-sm font-medium text-amber-700 hover:bg-amber-50 cursor-pointer';
+                } else if (key === 'Đã duyệt') {
+                    el.className = 'px-4 py-2 rounded-t-lg text-sm font-medium text-emerald-700 hover:bg-emerald-50 cursor-pointer';
+                } else {
+                    el.className = 'px-4 py-2 rounded-t-lg text-sm font-medium text-slate-600 hover:text-slate-900 cursor-pointer';
+                }
+            });
+        }
+
+        function updateActivityListTabsUI(activeFilter) {
+            const map = {
+                'Hoạt động thường kỳ': 'list-tab-regular',
+                'Hoạt động năm học': 'list-tab-year',
+                'Hoạt động đã tham gia': 'list-tab-joined'
+            };
+
+            Object.entries(map).forEach(([label, id]) => {
+                const btn = document.getElementById(id);
+                if (!btn) return;
+                if (label === activeFilter) {
+                    btn.className = 'px-4 py-2 rounded-t-lg text-sm font-semibold bg-white text-indigo-700 border-t border-x border-slate-200 cursor-pointer';
+                } else {
+                    btn.className = 'px-4 py-2 rounded-t-lg text-sm font-medium text-slate-600 hover:text-slate-900 cursor-pointer';
+                }
+            });
+        }
+
+        function showActivityList(filterLabel = 'Hoạt động thường kỳ') {
+            setActiveMainNav('nav-danhsachhoatdong');
+            collapseAllSubmenusExcept(null);
+            state.activityListFilter = filterLabel;
+            hideAllMainSections();
+            clearSubnavHighlight();
+            updateActivityListTabsUI(filterLabel);
+            document.getElementById('section-activity-list').classList.remove('hidden');
+            document.getElementById('activity-list-title').textContent = `Danh sách hoạt động — ${filterLabel}`;
+            renderApprovedActivities();
+        }
+
+        /* ================= DANH MỤC ================= */
+        function renderMasterTable() {
+            const type = state.currentMasterType;
+            const cfg = MASTER_CONFIG[type];
+            const items = state[type] || [];
+
+            document.getElementById('master-title').textContent = `Quản lý ${cfg.title}`;
+            document.getElementById('btn-add-master').innerHTML = `<i class="fa-solid fa-plus"></i> ${cfg.addText}`;
+
+            document.getElementById('master-thead').innerHTML = `
+                <tr>
+                    <th class="p-3 text-center w-12">STT</th>
+                    <th class="p-3">${cfg.title.slice(3)}</th>
+                    <th class="p-3">${cfg.colExtra}</th>
+                    <th class="p-3">Ghi chú</th>
+                    <th class="p-3 text-center w-24">Thao tác</th>
+                </tr>
+            `;
+
+            const tbody = document.getElementById('master-tbody');
+            if (!items.length) {
+                tbody.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-slate-400">Chưa có dữ liệu</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = items.map((item, idx) => `
+                <tr class="hover:bg-slate-50 transition">
+                    <td class="p-3 text-center font-medium">${idx + 1}</td>
+                    <td class="p-3 font-semibold text-slate-900">${escapeHtml(item.name)}</td>
+                    <td class="p-3">${escapeHtml(item[cfg.extraField] || '')}</td>
+                    <td class="p-3 text-slate-600">${escapeHtml(item.note || '')}</td>
+                    <td class="p-3 text-center">
+                        <button type="button" onclick="deleteMasterItem('${type}', ${item.id})" class="bg-red-500 hover:bg-red-600 text-white p-1.5 rounded-lg text-xs" title="Xóa">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function openMasterModal() {
+            const cfg = MASTER_CONFIG[state.currentMasterType];
+            const textInput = document.getElementById('input-master-extra-text');
+            const selectInput = document.getElementById('input-master-extra-select');
+
+            document.getElementById('modal-master-title').textContent = cfg.addText;
+            document.getElementById('label-master-name').textContent = cfg.nameLabel;
+            document.getElementById('label-master-extra').textContent = cfg.extraLabel;
+            document.getElementById('input-master-name').value = '';
+            document.getElementById('input-master-note').value = '';
+
+            if (cfg.useMemberDropdown) {
+                refreshBoardHeadDropdown();
+                textInput.classList.add('hidden');
+                selectInput.classList.remove('hidden');
+                selectInput.value = '';
+            } else {
+                selectInput.classList.add('hidden');
+                textInput.classList.remove('hidden');
+                textInput.placeholder = cfg.extraPlaceholder;
+                textInput.value = '';
+            }
+
+            openModal('modal-master');
+        }
+
+        async function submitMasterItem(e) {
+            e.preventDefault();
+            const type = state.currentMasterType;
+            const cfg = MASTER_CONFIG[type];
+            const name = document.getElementById('input-master-name').value.trim();
+            const extra = cfg.useMemberDropdown
+                ? document.getElementById('input-master-extra-select').value.trim()
+                : document.getElementById('input-master-extra-text').value.trim();
+            const note = document.getElementById('input-master-note').value.trim();
+            if (!name) return;
+
+            const payload = { name, [cfg.extraField]: extra, note };
+            let savedItem = { id: Date.now(), ...payload };
+
+            try {
+                const res = await fetch(cfg.api, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (res.ok) savedItem = await res.json();
+            } catch (err) {}
+
+            state[type].push(savedItem);
+            updateSummaryStats();
+            refreshAccountSelectOptions();
+            refreshActivityLeaderDropdown();
+            renderMasterTable();
+            closeModal('modal-master');
+        }
+
+        async function deleteMasterItem(type, id) {
+            const cfg = MASTER_CONFIG[type];
+            try {
+                await fetch(`${cfg.api}/${id}`, { method: 'DELETE' });
+            } catch (err) {}
+            state[type] = state[type].filter(item => item.id !== id);
+            updateSummaryStats();
+            refreshAccountSelectOptions();
+            refreshActivityLeaderDropdown();
+            renderMasterTable();
+        }
+
+        function refreshAccountSelectOptions() {
+            const unitSelect = document.getElementById('acc-unit');
+            const roleSelect = document.getElementById('acc-role');
+            const boardSelect = document.getElementById('acc-board');
+
+            unitSelect.innerHTML = `<option value="">-- Chọn đơn vị / lớp --</option>` +
+                state.units.map(u => `<option value="${escapeHtml(u.name)}">${escapeHtml(u.name)}</option>`).join('');
+            roleSelect.innerHTML = `<option value="">-- Chọn chức vụ --</option>` +
+                state.positions.map(p => `<option value="${escapeHtml(p.name)}">${escapeHtml(p.name)}</option>`).join('');
+            boardSelect.innerHTML = `<option value="">-- Không chọn --</option>` +
+                state.boards.map(b => `<option value="${escapeHtml(b.name)}">${escapeHtml(b.name)}</option>`).join('');
+        }
+
+        /* ================= TÀI KHOẢN ================= */
+        function getFilteredAccounts() {
+            const q = (document.getElementById('search-account-input').value || '').toLowerCase().trim();
+            return state.accounts.filter(acc =>
+                (acc.name || '').toLowerCase().includes(q) ||
+                (acc.username || '').toLowerCase().includes(q) ||
+                (acc.unit || '').toLowerCase().includes(q) ||
+                (acc.role || '').toLowerCase().includes(q)
+            );
+        }
+
+        function updateBulkDeleteUI() {
+            const validIds = new Set(
+                state.accounts
+                    .filter(a => (a.username || '').replace(/^@/, '') !== 'admin')
+                    .map(a => Number(a.id))
+            );
+            state.selectedAccountIds = state.selectedAccountIds.filter(id => validIds.has(Number(id)));
+
+            const count = state.selectedAccountIds.length;
+            const btn = document.getElementById('btn-delete-selected');
+            const label = document.getElementById('delete-selected-label');
+            const selectAll = document.getElementById('select-all-accounts');
+
+            if (btn && label) {
+                if (count > 0) {
+                    btn.classList.remove('hidden');
+                    label.textContent = `Xóa (${count}) tài khoản đã chọn`;
+                } else {
+                    btn.classList.add('hidden');
+                }
+            }
+
+            if (selectAll) {
+                const selectableFiltered = getFilteredAccounts().filter(
+                    a => (a.username || '').replace(/^@/, '') !== 'admin'
+                );
+                selectAll.checked =
+                    selectableFiltered.length > 0 &&
+                    selectableFiltered.every(a => state.selectedAccountIds.includes(Number(a.id)));
+            }
+        }
+
+        function toggleAccountSelection(id, checked) {
+            const numId = Number(id);
+            const acc = state.accounts.find(a => Number(a.id) === numId);
+            if (!acc || (acc.username || '').replace(/^@/, '') === 'admin') return;
+
+            if (checked) {
+                if (!state.selectedAccountIds.includes(numId)) state.selectedAccountIds.push(numId);
+            } else {
+                state.selectedAccountIds = state.selectedAccountIds.filter(item => Number(item) !== numId);
+            }
+            updateBulkDeleteUI();
+        }
+
+        function toggleSelectAllAccounts(checked) {
+            const selectableFiltered = getFilteredAccounts().filter(
+                a => (a.username || '').replace(/^@/, '') !== 'admin'
+            );
+            const targetIds = selectableFiltered.map(a => Number(a.id));
+
+            if (checked) {
+                state.selectedAccountIds = Array.from(new Set([...state.selectedAccountIds.map(Number), ...targetIds]));
+            } else {
+                const removeSet = new Set(targetIds);
+                state.selectedAccountIds = state.selectedAccountIds.filter(id => !removeSet.has(Number(id)));
+            }
+            renderAccounts();
+        }
+
+        async function deleteSelectedAccounts() {
+            const idsToDelete = [...state.selectedAccountIds];
+            if (!idsToDelete.length) return;
+            if (!confirm(`Bạn có chắc muốn xóa ${idsToDelete.length} tài khoản đã chọn không?`)) return;
+
+            for (const id of idsToDelete) {
+                try {
+                    await fetch(`/api/accounts/${id}`, { method: 'DELETE' });
+                } catch (err) {}
+            }
+
+            const deleteSet = new Set(idsToDelete.map(Number));
+            state.accounts = state.accounts.filter(a => !deleteSet.has(Number(a.id)));
+            state.selectedAccountIds = [];
+
+            updateSummaryStats();
+            refreshBoardHeadDropdown();
+            renderAccounts();
+        }
+
+        function renderAccounts() {
+            const list = getFilteredAccounts();
+            document.getElementById('account-count-label').textContent = `Tổng: ${list.length} tài khoản`;
+            const tbody = document.getElementById('accounts-tbody');
+
+            if (!list.length) {
+                tbody.innerHTML = `<tr><td colspan="7" class="p-5 text-center text-slate-400">Chưa có tài khoản nào.</td></tr>`;
+                updateBulkDeleteUI();
+                return;
+            }
+
+            tbody.innerHTML = list.map((acc, idx) => {
+                let badgeClass = 'bg-slate-100 text-slate-600';
+                if (acc.permission === 'Quản trị viên') badgeClass = 'bg-rose-100 text-rose-600';
+                else if (acc.permission === 'Người đăng') badgeClass = 'bg-blue-100 text-blue-600';
+                else if (acc.permission === 'Người duyệt') badgeClass = 'bg-amber-100 text-amber-700';
+
+                const cleanUser = (acc.username || '').replace(/^@/, '');
+                const isAdmin = cleanUser === 'admin';
+                const isChecked = state.selectedAccountIds.includes(Number(acc.id));
+
+                const checkboxHtml = isAdmin
+                    ? `<span class="text-xs text-slate-300">—</span>`
+                    : `<input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleAccountSelection(${acc.id}, this.checked)" class="w-4 h-4 rounded border-slate-300 text-cyan-600 focus:ring-cyan-500 cursor-pointer">`;
+
+                const deleteBtn = isAdmin
+                    ? ''
+                    : `<button type="button" onclick="deleteAccount(${acc.id})" class="bg-red-500 hover:bg-red-600 text-white p-1.5 rounded-lg text-xs" title="Xóa"><i class="fa-solid fa-trash"></i></button>`;
+
+                return `
+                    <tr class="hover:bg-slate-50 transition ${isChecked ? 'bg-cyan-50/40' : ''}">
+                        <td class="p-3 text-center">${checkboxHtml}</td>
+                        <td class="p-3 text-center font-medium">${idx + 1}</td>
+                        <td class="p-3 font-semibold text-slate-900">${escapeHtml(acc.name)} <span class="text-xs text-slate-400 font-normal">(@${escapeHtml(cleanUser)})</span></td>
+                        <td class="p-3">${escapeHtml(acc.unit)}</td>
+                        <td class="p-3">${escapeHtml(acc.role)}</td>
+                        <td class="p-3"><span class="${badgeClass} px-2.5 py-1 rounded-full text-xs font-semibold">${escapeHtml(acc.permission)}</span></td>
+                        <td class="p-3 text-center space-x-1">
+                            ${deleteBtn}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            updateBulkDeleteUI();
+        }
+
+        async function submitAccount(e) {
+            e.preventDefault();
+            const name = document.getElementById('acc-name').value.trim();
+            const username = document.getElementById('acc-username').value.trim().replace(/^@/, '');
+            const password = document.getElementById('acc-password').value || '123456';
+            const unit = document.getElementById('acc-unit').value;
+            const role = document.getElementById('acc-role').value;
+            const permission = document.getElementById('acc-permission').value;
+            const subCommittee = document.getElementById('acc-board').value;
+            if (!name || !username) return;
+
+            const payload = { name, username, password, unit, className: unit, role, permission, subCommittee };
+            let saved = { id: Date.now(), ...payload };
+
+            try {
+                const res = await fetch('/api/accounts', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (res.ok) saved = await res.json();
+            } catch (err) {}
+
+            const finalAccount = { ...saved, password: saved.password || password, className: saved.className || unit };
+            state.accounts.push(finalAccount);
+            updateSummaryStats();
+            refreshBoardHeadDropdown();
+            renderAccounts();
+            closeModal('modal-account');
+            e.target.reset();
+        }
+
+        async function deleteAccount(id) {
+            try {
+                await fetch(`/api/accounts/${id}`, { method: 'DELETE' });
+            } catch (err) {}
+            state.accounts = state.accounts.filter(a => Number(a.id) !== Number(id));
+            state.selectedAccountIds = state.selectedAccountIds.filter(item => Number(item) !== Number(id));
+            updateSummaryStats();
+            refreshBoardHeadDropdown();
+            renderAccounts();
+        }
+
+        /* ================= EXCEL EXPORT / IMPORT ================= */
+        function exportAccountsExcel() {
+            if (typeof XLSX === 'undefined') return;
+            const rows = state.accounts.map((acc, idx) => ({
+                'STT': idx + 1,
+                'Họ và tên': acc.name,
+                'Tên đăng nhập': (acc.username || '').replace(/^@/, ''),
+                'Đơn vị': acc.unit,
+                'Chức vụ': acc.role,
+                'Phân quyền': acc.permission,
+                'Ban chuyên môn': acc.subCommittee || ''
+            }));
+            const ws = XLSX.utils.json_to_sheet(rows);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'DanhSachTaiKhoan');
+            XLSX.writeFile(wb, 'danh-sach-tai-khoan-doan-vien.xlsx');
+        }
+
+        function exportCurrentViewExcel() {
+            if (typeof XLSX === 'undefined') return;
+            const type = state.currentMasterType;
+            const cfg = MASTER_CONFIG[type];
+            const rows = (state[type] || []).map((item, idx) => ({
+                'STT': idx + 1,
+                [cfg.title.slice(3)]: item.name,
+                [cfg.colExtra]: item[cfg.extraField] || '',
+                'Ghi chú': item.note || ''
+            }));
+            const ws = XLSX.utils.json_to_sheet(rows);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, type);
+            XLSX.writeFile(wb, `${type}.xlsx`);
+        }
+
+        function exportRegistrationsExcel(activityId) {
+            if (!canViewRegistrantDetails()) {
+                alert('Quyền Đoàn viên không được xuất danh sách chi tiết người đăng ký.');
+                return;
+            }
+            if (typeof XLSX === 'undefined') return;
+            const act = state.activities.find(a => Number(a.id) === Number(activityId));
+            if (!act) return;
+
+            const regs = Array.isArray(act.registrations) ? act.registrations : [];
+            const rows = regs.map((r, idx) => ({
+                'STT': idx + 1,
+                'Hoạt động': act.title,
+                'Họ và tên': r.name || '',
+                'Lớp': r.className || ''
+            }));
+            const ws = XLSX.utils.json_to_sheet(rows.length ? rows : [{ 'STT': '', 'Hoạt động': act.title, 'Họ và tên': 'Chưa có người đăng ký', 'Lớp': '' }]);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'DanhSachDangKy');
+            XLSX.writeFile(wb, `danh-sach-dang-ky-hoat-dong-${act.id}.xlsx`);
+        }
+
+        function triggerImportExcel() {
+            const input = document.getElementById('excel-file-input');
+            input.value = '';
+            input.click();
+        }
+
+        async function handleImportExcel(event) {
+            const file = event.target.files?.[0];
+            if (!file || typeof XLSX === 'undefined') return;
+
+            try {
+                const data = await file.arrayBuffer();
+                const workbook = XLSX.read(data, { type: 'array' });
+                const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                const rawRows = XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
+
+                let addedCount = 0;
+                for (const row of rawRows) {
+                    const name = String(row['Họ và tên'] || row['Họ tên đoàn viên'] || row['Họ tên'] || row['name'] || '').trim();
+                    const usernameRaw = String(row['Tên đăng nhập'] || row['username'] || '').trim().replace(/^@/, '');
+                    if (!name) continue;
+
+                    const unitVal = String(row['Đơn vị'] || row['unit'] || '').trim();
+                    const payload = {
+                        name,
+                        username: usernameRaw || `user_${Date.now()}_${addedCount + 1}`,
+                        password: '123',
+                        unit: unitVal,
+                        className: String(row['Lớp'] || row['className'] || unitVal).trim(),
+                        role: String(row['Chức vụ'] || row['role'] || '').trim(),
+                        permission: String(row['Phân quyền'] || row['permission'] || 'Đoàn viên').trim(),
+                        subCommittee: String(row['Ban chuyên môn'] || row['subCommittee'] || '').trim()
+                    };
+
+                    let saved = { id: Date.now() + addedCount, ...payload };
+                    try {
+                        const res = await fetch('/api/accounts', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(payload)
+                        });
+                        if (res.ok) saved = await res.json();
+                    } catch (err) {}
+
+                    state.accounts.push(saved);
+                    addedCount++;
+                }
+
+                updateSummaryStats();
+                refreshBoardHeadDropdown();
+                renderAccounts();
+                alert(`Đã nhập thành công ${addedCount} tài khoản từ file Excel.`);
+            } catch (err) {
+                alert('Không đọc được file Excel.');
+            }
+        }
+
+        /* ================= MODAL THÊM HOẠT ĐỘNG (2 TAB) ================= */
+        function updateRegularActivityFormAccess() {
+            const allowed = canCreateRegularActivity();
+            const formReg = document.getElementById('form-act-thuongky');
+            const noteReg = document.getElementById('regular-activity-permission-note');
+            if (allowed) {
+                formReg.classList.remove('hidden');
+                noteReg.classList.add('hidden');
+            } else {
+                formReg.classList.add('hidden');
+                noteReg.classList.remove('hidden');
+            }
+        }
+
+        function switchActivityModalTab(tabName) {
+            const tRegular = document.getElementById('modal-tab-thuongky');
+            const tYear = document.getElementById('modal-tab-namhoc');
+            const fYear = document.getElementById('form-act-namhoc');
+            const fReg = document.getElementById('form-act-thuongky');
+            const noteReg = document.getElementById('regular-activity-permission-note');
+
+            if (tabName === 'Hoạt động thường kỳ') {
+                tRegular.className = 'px-4 py-2 rounded-t-lg text-xs font-bold bg-white text-indigo-700 border-t border-x border-slate-200 cursor-pointer';
+                tYear.className = 'px-4 py-2 rounded-t-lg text-xs font-semibold text-slate-600 hover:text-slate-900 cursor-pointer';
+                fYear.classList.add('hidden');
+                updateRegularActivityFormAccess();
+            } else {
+                tYear.className = 'px-4 py-2 rounded-t-lg text-xs font-bold bg-white text-indigo-700 border-t border-x border-slate-200 cursor-pointer';
+                tRegular.className = 'px-4 py-2 rounded-t-lg text-xs font-semibold text-slate-600 hover:text-slate-900 cursor-pointer';
+                fReg.classList.add('hidden');
+                noteReg.classList.add('hidden');
+                fYear.classList.remove('hidden');
+            }
+        }
+
+        function addSubTaskRow(preset = null) {
+            const container = document.getElementById('subtasks-container');
+            const rowId = 'subtask-' + Date.now() + '-' + Math.floor(Math.random() * 1000);
+            const div = document.createElement('div');
+            div.id = rowId;
+            div.className = 'p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-3 relative';
+            div.innerHTML = `
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-indigo-700 uppercase">Hoạt động nhỏ</span>
+                    <button type="button" onclick="removeSubTaskRow('${rowId}')" class="text-xs text-rose-600 hover:underline font-medium cursor-pointer">
+                        <i class="fa-solid fa-xmark"></i> Xóa
+                    </button>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Nội dung hoạt động *</label>
+                    <input type="text" required value="${escapeHtml(preset?.content || '')}" placeholder="Nhập nội dung hoạt động nhỏ..." class="subtask-content w-full border border-slate-300 bg-white p-2 rounded-lg text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Ban chủ trì *</label>
+                        <select required class="subtask-board w-full border border-slate-300 bg-white p-2 rounded-lg text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                            ${getBoardsSelectHtml(preset?.board || '')}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Hạn nộp *</label>
+                        <input type="date" required value="${escapeHtml(preset?.deadline || '')}" class="subtask-deadline w-full border border-slate-300 bg-white p-2 rounded-lg text-xs focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                    </div>
+                </div>
+            `;
+            container.appendChild(div);
+        }
+
+        function removeSubTaskRow(rowId) {
+            const container = document.getElementById('subtasks-container');
+            if (container.children.length <= 1) {
+                alert('Chủ đề hoạt động cần có ít nhất 1 hoạt động nhỏ bên trong.');
+                return;
+            }
+            const el = document.getElementById(rowId);
+            if (el) el.remove();
+        }
+
+        function openActivityModal(editId = null) {
+            if (!editId && !canCreateActivity()) {
+                alert('Chỉ tài khoản có phân quyền "Người đăng" hoặc "Quản trị viên" mới được thêm hoạt động.');
+                return;
+            }
+
+            document.getElementById('act-edit-id').value = '';
+            document.getElementById('reg-act-topic').value = '';
+            document.getElementById('subtasks-container').innerHTML = '';
+            addSubTaskRow();
+
+            document.getElementById('act-title').value = '';
+            document.getElementById('act-content').value = '';
+            document.getElementById('act-date').value = '';
+            refreshActivityLeaderDropdown('');
+            document.getElementById('act-reg-from').value = '';
+            document.getElementById('act-reg-to').value = '';
+            document.getElementById('act-location').value = '';
+            document.getElementById('act-partner').value = '';
+            document.getElementById('act-plan-doc').value = '';
+
+            if (state.currentRegisterTab === 'Hoạt động năm học') {
+                switchActivityModalTab('Hoạt động năm học');
+            } else {
+                switchActivityModalTab('Hoạt động thường kỳ');
+            }
+
+            openModal('modal-activity');
+        }
+
+        async function submitRegularActivity(e) {
+            e.preventDefault();
+            if (!canCreateRegularActivity()) {
+                alert('Chỉ Bí thư, Phó Bí thư hoặc Quản trị viên mới được thêm hoạt động thường kỳ.');
+                return;
+            }
+
+            const topic = document.getElementById('reg-act-topic').value.trim();
+            const rows = Array.from(document.querySelectorAll('#subtasks-container > div'));
+            if (!topic || !rows.length) return;
+
+            const subTasks = rows.map((row, i) => ({
+                id: Date.now() + i,
+                content: row.querySelector('.subtask-content').value.trim(),
+                board: row.querySelector('.subtask-board').value.trim(),
+                deadline: row.querySelector('.subtask-deadline').value,
+                evidence: null
+            })).filter(t => t.content && t.board && t.deadline);
+
+            if (!subTasks.length) return;
+
+            const firstDeadline = subTasks.map(t => t.deadline).sort()[0] || '';
+            const boardsSummary = Array.from(new Set(subTasks.map(t => t.board))).join(', ');
+
+            const payload = {
+                title: topic,
+                category: 'Hoạt động thường kỳ',
+                content: subTasks.map((t, idx) => `${idx + 1}. ${t.content} (Ban chủ trì: ${t.board} - Hạn nộp: ${formatDateOnly(t.deadline)})`).join('\n'),
+                date: firstDeadline,
+                leader: boardsSummary,
+                location: 'Đoàn Trường CĐ Tiền Giang',
+                status: 'Chờ duyệt',
+                registrations: [],
+                subTasks
+            };
+
+            let saved = { id: Date.now(), ...payload };
+            try {
+                const res = await fetch('/api/activities', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (res.ok) {
+                    const created = await res.json();
+                    saved = { ...payload, ...created, status: created.status || 'Chờ duyệt', subTasks };
+                }
+            } catch (err) {}
+
+            state.activities.unshift(saved);
+            state.currentRegisterTab = 'Chờ duyệt';
+            updateSummaryStats();
+            renderRegisterActivities();
+            renderApprovedActivities();
+            closeModal('modal-activity');
+        }
+
+        async function submitActivity(e) {
+            e.preventDefault();
+            const title = document.getElementById('act-title').value.trim();
+            const category = 'Hoạt động năm học';
+            const content = document.getElementById('act-content').value.trim();
+            const date = document.getElementById('act-date').value;
+            const leader = document.getElementById('act-leader').value.trim();
+            const regFrom = document.getElementById('act-reg-from').value;
+            const regTo = document.getElementById('act-reg-to').value;
+            const location = document.getElementById('act-location').value.trim();
+            const partner = document.getElementById('act-partner').value.trim();
+            const planDoc = document.getElementById('act-plan-doc').value.trim();
+
+            if (!title || !content || !date || !leader || !location || !regFrom || !regTo) return;
+
+            const payload = {
+                title,
+                category,
+                content,
+                date,
+                leader,
+                regFrom,
+                regTo,
+                location,
+                partner,
+                planDoc,
+                status: 'Chờ duyệt',
+                registrations: [],
+                subTasks: []
+            };
+            let saved = { id: Date.now(), ...payload };
+
+            try {
+                const res = await fetch('/api/activities', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (res.ok) {
+                    const created = await res.json();
+                    saved = { ...payload, ...created, status: created.status || 'Chờ duyệt', registrations: [] };
+                }
+            } catch (err) {}
+
+            state.activities.unshift(saved);
+            state.currentRegisterTab = 'Chờ duyệt';
+            updateSummaryStats();
+            renderRegisterActivities();
+            renderApprovedActivities();
+            closeModal('modal-activity');
+        }
+
+        async function updateActivityStatus(id, newStatus) {
+            if (!canApproveActivity()) {
+                alert('Chỉ tài khoản có phân quyền "Người duyệt" hoặc "Quản trị viên" mới được thực hiện.');
+                return;
+            }
+
+            const idx = state.activities.findIndex(a => Number(a.id) === Number(id));
+            if (idx === -1) return;
+
+            state.activities[idx].status = newStatus;
+            try {
+                await fetch(`/api/activities/${id}`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status: newStatus })
+                });
+            } catch (err) {}
+
+            updateSummaryStats();
+            renderBoardNotificationBanner();
+            renderRegisterActivities();
+            renderApprovedActivities();
+        }
+
+        /* ================= NỘP MINH CHỨNG & BÍ THƯ PHÊ DUYỆT / YÊU CẦU BỔ SUNG ================= */
+        function openSubmitEvidenceModal(activityId, subtaskId) {
+            const act = state.activities.find(a => Number(a.id) === Number(activityId));
+            if (!act || !Array.isArray(act.subTasks)) return;
+            const task = act.subTasks.find(t => Number(t.id) === Number(subtaskId));
+            if (!task) return;
+
+            if (!canUserSubmitBoardTask(task.board)) {
+                alert(`Chỉ Trưởng ban / thành viên của Ban chủ trì "${task.board}" mới được nộp minh chứng cho nhiệm vụ này.`);
+                return;
+            }
+
+            document.getElementById('ev-activity-id').value = act.id;
+            document.getElementById('ev-subtask-id').value = task.id;
+            document.getElementById('ev-topic-label').textContent = act.title;
+            document.getElementById('ev-task-label').textContent = `${task.content} (${task.board})`;
+            document.getElementById('ev-content').value = task.evidence?.content || '';
+            document.getElementById('ev-fb-link').value = task.evidence?.fbLink || '';
+            document.getElementById('ev-other-link').value = task.evidence?.otherLink || '';
+
+            openModal('modal-submit-evidence');
+        }
+
+        async function submitEvidenceForm(e) {
+            e.preventDefault();
+            const actId = Number(document.getElementById('ev-activity-id').value);
+            const taskId = Number(document.getElementById('ev-subtask-id').value);
+            const content = document.getElementById('ev-content').value.trim();
+            const fbLink = document.getElementById('ev-fb-link').value.trim();
+            const otherLink = document.getElementById('ev-other-link').value.trim();
+            const acc = getCurrentAccount();
+
+            const actIdx = state.activities.findIndex(a => Number(a.id) === actId);
+            if (actIdx === -1) return;
+
+            const taskIdx = (state.activities[actIdx].subTasks || []).findIndex(t => Number(t.id) === taskId);
+            if (taskIdx === -1) return;
+
+            state.activities[actIdx].subTasks[taskIdx].evidence = {
+                content,
+                fbLink,
+                otherLink,
+                submittedBy: acc ? acc.name : 'Trưởng ban',
+                submittedAt: new Date().toLocaleString('vi-VN'),
+                approvalStatus: 'Chờ Bí thư phê duyệt',
+                revisionReason: ''
+            };
+
+            try {
+                await fetch(`/api/activities/${actId}`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ subTasks: state.activities[actIdx].subTasks })
+                });
+            } catch (err) {}
+
+            closeModal('modal-submit-evidence');
+            renderBoardNotificationBanner();
+            renderRegisterActivities();
+            renderApprovedActivities();
+            alert('Đã nộp minh chứng thành công. Đang chờ Bí thư phê duyệt.');
+        }
+
+        async function secretaryApproveEvidence(actId, taskId) {
+            if (!isSecretaryAccount()) {
+                alert('Chỉ Bí thư (hoặc Quản trị viên) mới có quyền phê duyệt minh chứng.');
+                return;
+            }
+
+            const actIdx = state.activities.findIndex(a => Number(a.id) === Number(actId));
+            if (actIdx === -1) return;
+
+            const taskIdx = (state.activities[actIdx].subTasks || []).findIndex(t => Number(t.id) === Number(taskId));
+            if (taskIdx === -1) return;
+
+            if (!state.activities[actIdx].subTasks[taskIdx].evidence) {
+                state.activities[actIdx].subTasks[taskIdx].evidence = {
+                    content: 'Đã được Bí thư phê duyệt',
+                    fbLink: '',
+                    otherLink: '',
+                    submittedBy: 'Bí thư',
+                    submittedAt: new Date().toLocaleString('vi-VN')
+                };
+            }
+            state.activities[actIdx].subTasks[taskIdx].evidence.approvalStatus = 'Đã phê duyệt';
+            state.activities[actIdx].subTasks[taskIdx].evidence.revisionReason = '';
+
+            try {
+                await fetch(`/api/activities/${actId}`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ subTasks: state.activities[actIdx].subTasks })
+                });
+            } catch (err) {}
+
+            renderRegisterActivities();
+            renderApprovedActivities();
+        }
+
+        function openRequestRevisionModal(actId, taskId) {
+            if (!isSecretaryAccount()) {
+                alert('Chỉ Bí thư (hoặc Quản trị viên) mới có quyền yêu cầu bổ sung.');
+                return;
+            }
+
+            const act = state.activities.find(a => Number(a.id) === Number(actId));
+            const task = act?.subTasks?.find(t => Number(t.id) === Number(taskId));
+            if (!act || !task) return;
+
+            document.getElementById('rev-activity-id').value = act.id;
+            document.getElementById('rev-subtask-id').value = task.id;
+            document.getElementById('rev-task-label').textContent = `${task.content} (${task.board})`;
+            document.getElementById('rev-reason-input').value = task.evidence?.revisionReason || '';
+
+            openModal('modal-request-revision');
+        }
+
+        async function submitRevisionReason(e) {
+            e.preventDefault();
+            if (!isSecretaryAccount()) return;
+
+            const actId = Number(document.getElementById('rev-activity-id').value);
+            const taskId = Number(document.getElementById('rev-subtask-id').value);
+            const reason = document.getElementById('rev-reason-input').value.trim();
+            if (!reason) return;
+
+            const actIdx = state.activities.findIndex(a => Number(a.id) === actId);
+            if (actIdx === -1) return;
+
+            const taskIdx = (state.activities[actIdx].subTasks || []).findIndex(t => Number(t.id) === taskId);
+            if (taskIdx === -1) return;
+
+            if (!state.activities[actIdx].subTasks[taskIdx].evidence) {
+                state.activities[actIdx].subTasks[taskIdx].evidence = {
+                    content: '',
+                    fbLink: '',
+                    otherLink: '',
+                    submittedBy: '',
+                    submittedAt: ''
+                };
+            }
+            state.activities[actIdx].subTasks[taskIdx].evidence.approvalStatus = 'Yêu cầu bổ sung';
+            state.activities[actIdx].subTasks[taskIdx].evidence.revisionReason = reason;
+
+            try {
+                await fetch(`/api/activities/${actId}`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ subTasks: state.activities[actIdx].subTasks })
+                });
+            } catch (err) {}
+
+            closeModal('modal-request-revision');
+            renderRegisterActivities();
+            renderApprovedActivities();
+        }
+
+        async function registerCurrentAccountForActivity(activityId) {
+            const acc = getCurrentAccount();
+            if (!acc) {
+                alert('Vui lòng đăng nhập tài khoản trước.');
+                return;
+            }
+
+            const actId = Number(activityId);
+            const idx = state.activities.findIndex(a => Number(a.id) === actId);
+            if (idx === -1) return;
+
+            const act = state.activities[idx];
+            if (isActivityExpired(act)) {
+                alert('Hoạt động này đã kết thúc thời hạn đăng ký.');
+                return;
+            }
+
+            if (!Array.isArray(act.registrations)) {
+                act.registrations = [];
+            }
+
+            const alreadyIndex = act.registrations.findIndex(
+                r => r.username === acc.username || (r.name === acc.name && r.className === (acc.className || acc.unit))
+            );
+
+            if (alreadyIndex !== -1) {
+                act.registrations.splice(alreadyIndex, 1);
+            } else {
+                act.registrations.push({
+                    username: acc.username,
+                    name: acc.name,
+                    className: acc.className || acc.unit || ''
+                });
+            }
+
+            try {
+                await fetch(`/api/activities/${actId}`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ registrations: act.registrations })
+                });
+            } catch (err) {}
+
+            renderApprovedActivities();
+            if (!document.getElementById('modal-activity-detail').classList.contains('hidden')) {
+                openActivityDetailModal(actId);
+            }
+        }
+
+        function openActivityDetailModal(activityId) {
+            const act = state.activities.find(a => Number(a.id) === Number(activityId));
+            if (!act) return;
+
+            const acc = getCurrentAccount();
+            const expired = isActivityExpired(act);
+            const regs = Array.isArray(act.registrations) ? act.registrations : [];
+            const isRegistered = acc && regs.some(
+                r => r.username === acc.username || (r.name === acc.name && r.className === (acc.className || acc.unit))
+            );
+            const canSeeDetails = canViewRegistrantDetails();
+
+            let registrantSectionHtml = '';
+            if (canSeeDetails && act.category !== 'Hoạt động thường kỳ') {
+                const rowsHtml = regs.length
+                    ? regs.map((r, i) => `
+                        <tr class="border-t border-slate-200">
+                            <td class="p-2 text-center">${i + 1}</td>
+                            <td class="p-2 font-medium">${escapeHtml(r.name)}</td>
+                            <td class="p-2">${escapeHtml(r.className)}</td>
+                        </tr>
+                    `).join('')
+                    : `<tr><td colspan="3" class="p-3 text-center text-slate-400">Chưa có người đăng ký</td></tr>`;
+
+                registrantSectionHtml = `
+                    <div class="pt-4 border-t border-slate-200">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <div class="text-sm font-bold text-slate-800">
+                                Danh sách người đăng ký (Tổng: <span class="text-indigo-600">${regs.length}</span> người)
+                            </div>
+                            <button type="button" onclick="exportRegistrationsExcel(${act.id})" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 cursor-pointer">
+                                <i class="fa-solid fa-file-export"></i> Xuất Excel danh sách đăng ký
+                            </button>
+                        </div>
+                        <div class="overflow-x-auto border rounded-lg border-slate-200">
+                            <table class="w-full text-left text-xs">
+                                <thead class="bg-slate-50 text-slate-600 uppercase">
+                                    <tr>
+                                        <th class="p-2 text-center w-12">STT</th>
+                                        <th class="p-2">Họ và tên</th>
+                                        <th class="p-2">Lớp</th>
+                                    </tr>
+                                </thead>
+                                <tbody>${rowsHtml}</tbody>
+                            </table>
+                        </div>
+                    </div>
+                `;
+            }
+
+            let actionBtnHtml = '';
+            if (act.category !== 'Hoạt động thường kỳ') {
+                if (expired) {
+                    actionBtnHtml = `<span class="bg-slate-200 text-slate-500 px-4 py-2 rounded-lg text-xs font-semibold cursor-not-allowed">Hết hạn đăng ký</span>`;
+                } else {
+                    actionBtnHtml = `
+                        <button type="button" onclick="registerCurrentAccountForActivity(${act.id})" class="${isRegistered ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-indigo-600 hover:bg-indigo-700'} text-white px-4 py-2 rounded-lg text-xs font-semibold cursor-pointer">
+                            ${isRegistered ? '✓ Đã đăng ký (Bấm để hủy)' : 'Đăng ký'}
+                        </button>
+                    `;
+                }
+            }
+
+            document.getElementById('detail-act-title').textContent = act.title;
+            document.getElementById('detail-act-body').innerHTML = `
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 bg-slate-50 p-4 rounded-lg border border-slate-200 text-xs">
+                    <div><span class="font-bold text-slate-700">Loại hoạt động:</span> ${escapeHtml(act.category)}</div>
+                    <div><span class="font-bold text-slate-700">Thời gian / Hạn:</span> ${escapeHtml(formatDateOnly(act.date))}</div>
+                    <div><span class="font-bold text-slate-700">Phụ trách / Ban chủ trì:</span> ${escapeHtml(act.leader || '—')}</div>
+                    <div><span class="font-bold text-slate-700">Địa điểm:</span> ${escapeHtml(act.location || '—')}</div>
+                </div>
+                <div>
+                    <div class="text-xs font-bold uppercase text-slate-700 mb-1">Nội dung</div>
+                    <p class="text-slate-700 whitespace-pre-line">${escapeHtml(act.content || '—')}</p>
+                </div>
+                ${registrantSectionHtml}
+                <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+                    ${actionBtnHtml}
+                    <button type="button" onclick="closeModal('modal-activity-detail')" class="px-4 py-2 border border-slate-300 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-100">
+                        Đóng
+                    </button>
+                </div>
+            `;
+
+            openModal('modal-activity-detail');
+        }
+
+        function renderSubTasksCompactRow(act, isApproved) {
+            if (!Array.isArray(act.subTasks) || !act.subTasks.length) {
+                return `<div class="text-xs text-slate-500 mt-1">${escapeHtml(act.content || '')}</div>`;
+            }
+
+            return `
+                <div class="mt-2 space-y-1.5">
+                    ${act.subTasks.map((t, idx) => {
+                        const canSubmit = isApproved && canUserSubmitBoardTask(t.board);
+                        const ev = t.evidence;
+
+                        const statusLabel = ev
+                            ? (ev.approvalStatus === 'Đã phê duyệt'
+                                ? `<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 text-[11px] font-semibold">Đã phê duyệt</span>`
+                                : ev.approvalStatus === 'Yêu cầu bổ sung'
+                                    ? `<span class="px-2 py-0.5 rounded bg-rose-100 text-rose-700 text-[11px] font-semibold">Yêu cầu bổ sung</span>`
+                                    : `<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-[11px] font-semibold">Chờ phê duyệt</span>`)
+                            : `<span class="px-2 py-0.5 rounded bg-slate-200 text-slate-600 text-[11px] font-semibold">Chưa nộp</span>`;
+
+                        const submitBtn = canSubmit
+                            ? `<button type="button" onclick="openSubmitEvidenceModal(${act.id}, ${t.id})" class="px-2.5 py-1 bg-indigo-600 hover:bg-indigo-700 text-white rounded text-[11px] font-semibold cursor-pointer">${ev ? 'Nộp lại' : 'Nộp hoạt động'}</button>`
+                            : '';
+
+                        const secButtons = isSecretaryAccount()
+                            ? `
+                                <button type="button" onclick="secretaryApproveEvidence(${act.id}, ${t.id})" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded text-[11px] font-semibold cursor-pointer">Bí thư phê duyệt</button>
+                                <button type="button" onclick="openRequestRevisionModal(${act.id}, ${t.id})" class="px-2.5 py-1 bg-rose-600 hover:bg-rose-700 text-white rounded text-[11px] font-semibold cursor-pointer">Yêu cầu bổ sung</button>
+                            `
+                            : '';
+
+                        const evMetaLine = ev
+                            ? `
+                                <div class="mt-1.5 pt-1.5 border-t border-slate-200/80 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-600">
+                                    <span><strong class="text-slate-800">Minh chứng:</strong> ${escapeHtml(ev.content)}</span>
+                                    ${ev.fbLink ? `<a href="${escapeHtml(ev.fbLink)}" target="_blank" class="text-indigo-600 underline font-medium">Link bài đăng FB</a>` : ''}
+                                    ${ev.otherLink ? `<a href="${escapeHtml(ev.otherLink)}" target="_blank" class="text-indigo-600 underline font-medium">Link khác</a>` : ''}
+                                    ${ev.revisionReason ? `<span class="text-rose-700 font-semibold">Lý do bổ sung: ${escapeHtml(ev.revisionReason)}</span>` : ''}
+                                </div>
+                            `
+                            : '';
+
+                        return `
+                            <div class="px-3 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+                                        <span class="font-bold text-slate-900">${idx + 1}. ${escapeHtml(t.content)}</span>
+                                        <span class="text-[11px] text-slate-500">· Ban: <strong class="text-indigo-700">${escapeHtml(t.board)}</strong></span>
+                                        <span class="text-[11px] text-slate-500">· Hạn: <strong>${escapeHtml(formatDateOnly(t.deadline))}</strong></span>
+                                    </div>
+                                    <div class="flex flex-wrap items-center gap-1.5">
+                                        ${statusLabel}
+                                        ${submitBtn}
+                                        ${secButtons}
+                                    </div>
+                                </div>
+                                ${evMetaLine}
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+        }
+
+        function renderRegisterActivities() {
+            const tab = state.currentRegisterTab;
+            updateTabStyles();
+
+            let list = [];
+            if (tab === 'Chờ duyệt') {
+                list = state.activities.filter(a => a.status === 'Chờ duyệt');
+            } else if (tab === 'Đã duyệt') {
+                list = state.activities.filter(a => a.status === 'Đã duyệt');
+            } else {
+                list = state.activities.filter(a => a.category === tab);
+            }
+
+            const isRegularTab = tab === 'Hoạt động thường kỳ';
+
+            document.getElementById('register-activities-thead').innerHTML = isRegularTab
+                ? `
+                    <tr>
+                        <th class="p-3 text-center w-12">STT</th>
+                        <th class="p-3">Chủ đề & Các hoạt động nhỏ</th>
+                    </tr>
+                `
+                : `
+                    <tr>
+                        <th class="p-3 text-center w-12">STT</th>
+                        <th class="p-3">Tên hoạt động & Nội dung</th>
+                        <th class="p-3">Thời gian & Phụ trách</th>
+                        <th class="p-3 text-center">Trạng thái & Thao tác</th>
+                    </tr>
+                `;
+
+            const tbody = document.getElementById('register-activities-tbody');
+            const colSpan = isRegularTab ? 2 : 4;
+
+            if (!list.length) {
+                tbody.innerHTML = `<tr><td colspan="${colSpan}" class="p-5 text-center text-slate-400">Chưa có hoạt động nào trong mục này.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = list.map((act, idx) => {
+                if (isRegularTab) {
+                    return `
+                        <tr class="hover:bg-slate-50 transition align-top">
+                            <td class="p-3 text-center font-medium">${idx + 1}</td>
+                            <td class="p-3">
+                                <div class="font-bold text-slate-900">${escapeHtml(act.title)}</div>
+                                ${renderSubTasksCompactRow(act, act.status === 'Đã duyệt')}
+                            </td>
+                        </tr>
+                    `;
+                }
+
+                const expired = isActivityExpired(act);
+                let statusBadge = 'bg-amber-100 text-amber-800';
+                if (act.status === 'Đã duyệt') statusBadge = 'bg-emerald-100 text-emerald-700';
+                else if (act.status === 'Từ chối') statusBadge = 'bg-rose-100 text-rose-700';
+
+                const approveButtons = canApproveActivity()
+                    ? `
+                        <div class="mt-2 flex flex-wrap justify-center gap-1">
+                            ${act.status !== 'Đã duyệt' ? `<button type="button" onclick="updateActivityStatus(${act.id}, 'Đã duyệt')" class="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium cursor-pointer">Duyệt</button>` : ''}
+                            ${act.status !== 'Từ chối' ? `<button type="button" onclick="updateActivityStatus(${act.id}, 'Từ chối')" class="px-2.5 py-1 rounded bg-rose-600 hover:bg-rose-700 text-white text-xs font-medium cursor-pointer">Từ chối</button>` : ''}
+                        </div>
+                    `
+                    : '';
+
+                return `
+                    <tr class="hover:bg-slate-50 transition align-top">
+                        <td class="p-3 text-center font-medium">${idx + 1}</td>
+                        <td class="p-3">
+                            <div class="font-bold text-slate-900">${escapeHtml(act.title)}</div>
+                            <div class="text-xs text-slate-500 mt-1">${escapeHtml(act.content || '')}</div>
+                        </td>
+                        <td class="p-3 text-xs">
+                            <div><span class="font-semibold">Ngày:</span> ${escapeHtml(formatDateOnly(act.date))}</div>
+                            <div class="mt-1"><span class="font-semibold">Phụ trách:</span> ${escapeHtml(act.leader || '')}</div>
+                        </td>
+                        <td class="p-3 text-center">
+                            <span class="${statusBadge} px-2.5 py-1 rounded-full text-xs font-semibold">${expired && act.status === 'Đã duyệt' ? 'Đã kết thúc' : escapeHtml(act.status || 'Chờ duyệt')}</span>
+                            ${approveButtons}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function renderApprovedActivities() {
+            const acc = getCurrentAccount();
+            const approved = state.activities.filter(a => {
+                if (a.status !== 'Đã duyệt') return false;
+                if (state.activityListFilter === 'Hoạt động đã tham gia') {
+                    return acc && Array.isArray(a.registrations) && a.registrations.some(
+                        r => r.username === acc.username || (r.name === acc.name && r.className === (acc.className || acc.unit))
+                    );
+                }
+                return a.category === state.activityListFilter;
+            });
+
+            const isRegularView = state.activityListFilter === 'Hoạt động thường kỳ';
+
+            document.getElementById('approved-activities-thead').innerHTML = isRegularView
+                ? `
+                    <tr>
+                        <th class="p-3 text-center w-12">STT</th>
+                        <th class="p-3">Chủ đề & Các hoạt động nhỏ</th>
+                    </tr>
+                `
+                : `
+                    <tr>
+                        <th class="p-3 text-center w-12">STT</th>
+                        <th class="p-3">Tên hoạt động</th>
+                        <th class="p-3">Loại</th>
+                        <th class="p-3">Thời gian tổ chức</th>
+                        <th class="p-3">Địa điểm</th>
+                        <th class="p-3 text-center">Trạng thái</th>
+                        <th class="p-3 text-center">Thao tác</th>
+                    </tr>
+                `;
+
+            const tbody = document.getElementById('approved-activities-tbody');
+            const colSpan = isRegularView ? 2 : 7;
+
+            if (!approved.length) {
+                tbody.innerHTML = `<tr><td colspan="${colSpan}" class="p-5 text-center text-slate-400">Chưa có hoạt động nào trong mục này.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = approved.map((act, idx) => {
+                if (isRegularView) {
+                    return `
+                        <tr class="hover:bg-slate-50 transition align-top">
+                            <td class="p-3 text-center font-medium">${idx + 1}</td>
+                            <td class="p-3">
+                                <div class="font-bold text-slate-900">${escapeHtml(act.title)}</div>
+                                ${renderSubTasksCompactRow(act, true)}
+                            </td>
+                        </tr>
+                    `;
+                }
+
+                const expired = isActivityExpired(act);
+                const regs = Array.isArray(act.registrations) ? act.registrations : [];
+                const isRegistered = acc && regs.some(
+                    r => r.username === acc.username || (r.name === acc.name && r.className === (acc.className || acc.unit))
+                );
+
+                const statusBadgeHtml = expired
+                    ? `<span class="bg-slate-200 text-slate-600 px-2.5 py-1 rounded-full text-xs font-semibold">Đã kết thúc</span>`
+                    : `<span class="bg-emerald-100 text-emerald-700 px-2.5 py-1 rounded-full text-xs font-semibold">Đang mở đăng ký</span>`;
+
+                const joinBtnClass = isRegistered
+                    ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
+                    : 'bg-indigo-600 hover:bg-indigo-700 text-white';
+
+                const joinBtnHtml = expired
+                    ? `<span class="bg-slate-100 text-slate-400 border border-slate-200 px-3 py-1.5 rounded-lg text-xs font-medium cursor-not-allowed">Hết hạn đăng ký</span>`
+                    : `<button type="button" onclick="registerCurrentAccountForActivity(${act.id})" class="${joinBtnClass} px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition">${isRegistered ? '✓ Đã đăng ký' : 'Đăng ký'}</button>`;
+
+                return `
+                    <tr class="hover:bg-slate-50 transition align-middle">
+                        <td class="p-3 text-center font-medium">${idx + 1}</td>
+                        <td class="p-3">
+                            <button type="button" onclick="openActivityDetailModal(${act.id})" class="font-bold text-indigo-700 hover:underline text-left cursor-pointer">
+                                ${escapeHtml(act.title)}
+                            </button>
+                            <div class="text-xs text-slate-500 mt-0.5">${escapeHtml(act.content || '')}</div>
+                        </td>
+                        <td class="p-3 text-xs font-medium">${escapeHtml(act.category)}</td>
+                        <td class="p-3 text-xs">${escapeHtml(formatDateOnly(act.date))}</td>
+                        <td class="p-3 text-xs">${escapeHtml(act.location || '')}</td>
+                        <td class="p-3 text-center whitespace-nowrap">${statusBadgeHtml}</td>
+                        <td class="p-3 text-center space-x-1 whitespace-nowrap">
+                            <button type="button" onclick="openActivityDetailModal(${act.id})" class="px-2.5 py-1.5 rounded-lg border border-slate-300 hover:bg-slate-100 text-xs font-medium text-slate-700 cursor-pointer">Chi tiết</button>
+                            ${joinBtnHtml}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.remove('hidden');
+            document.body.classList.add('modal-active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.add('hidden');
+            document.body.classList.remove('modal-active');
+        }
+
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        loadInitialData();
+    </script>
+</body>
+</html>
